@@ -1,0 +1,44 @@
+cmake_minimum_required(VERSION 3.16)
+project(NovaMenuFramework VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(NOVA_BUILD_SIM "Build desktop simulation frontend" ON)
+
+file(GLOB_RECURSE NOVA_SOURCES
+    "src/*.cpp"
+)
+
+add_executable(nova_menu ${NOVA_SOURCES})
+
+target_include_directories(nova_menu PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+if (MSVC)
+    target_compile_options(nova_menu PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(nova_menu PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# Optional scripting (Lua) - enabled automatically if found
+find_package(Lua QUIET)
+if (Lua_FOUND)
+    target_compile_definitions(nova_menu PRIVATE NOVA_HAS_LUA=1)
+    target_include_directories(nova_menu PRIVATE ${LUA_INCLUDE_DIR})
+    target_link_libraries(nova_menu PRIVATE ${LUA_LIBRARIES})
+    message(STATUS "Lua found: scripting enabled")
+else()
+    target_compile_definitions(nova_menu PRIVATE NOVA_HAS_LUA=0)
+    message(STATUS "Lua not found: scripting stub mode")
+endif()
+
+if (NOVA_BUILD_SIM)
+    target_compile_definitions(nova_menu PRIVATE NOVA_SIM_BACKEND=1)
+endif()
+
+# pthreads for std::thread on Linux
+find_package(Threads REQUIRED)
+target_link_libraries(nova_menu PRIVATE Threads::Threads)
