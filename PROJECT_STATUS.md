@@ -34,6 +34,8 @@ include/nova/core/
   menu.hpp             Item/Toggle/IntRange/Choice/Submenu model
   menu_manager.hpp     navigation state machine
   events.hpp           typed pub/sub EventBus
+  module.hpp           abstract Module interface (lifecycle hooks)
+  module_registry.hpp  registration, lookup, enable/disable, updateAll
 src/
   main.cpp             app entry (nova_menu target)
   core/logger.cpp      logging implementation
@@ -45,9 +47,142 @@ tests/
 ```
 All components are header-only except Logger and MenuManager. No third-party dependencies.
 
-## Milestone 2 roadmap
-- Input layer: keyboard/hook event capture mapped onto MenuManager directions (replace the sim backend).
-- Rendering: backend abstraction over the menu tree (depth-indented text, then native overlay), driven by `MenuManager` change callbacks.
-- Menu persistence: serialize/deserialize menu state (values of Toggle/IntRange/Choice) to disk via Logger-style file handling.
-- Settings integration: bridge `CommandRegistry` commands to menu item actions so settings changes are executable from both console and menu.
-- Expand test suite as each component lands; keep CTest green at every step.
+**Test suite status: 242 checks, 0 failures** (185 Milestone 1 + 57 Milestone 2 Component 1), verified via `./build/nova_tests` and `ctest` (100% passed).
+
+## Milestone 2 progress
+
+| # | Component | Status |
+|---|-----------|--------|
+| 1 | Module System | **Complete** — `nova::Module` interface + `nova::ModuleRegistry` (registration, lookup, enable/disable, deterministic `updateAll`), 57 new checks |
+| 2 | Application Lifecycle | Not started |
+| 3 | Backend Interface | Not started |
+| 4 | Input Handling | Not started |
+| 5 | Dear ImGui GUI prototype | Stretch goal — deferred until core is stable; backend choice (GLFW/OpenGL3 vs SDL vs null) pending user OK |
+
+# NovaMenuFramework — Milestone 2
+
+## Overall objective
+
+Build the modular application foundation that will eventually power a GTA V Story Mode / online mod menu.
+
+The framework must remain independent of GTA-specific functionality wherever possible. We want a clean, reusable C++17 architecture that can be developed, tested, and demonstrated independently.
+
+## 1. Module System
+
+Create a standardized module architecture.
+
+Requirements:
+
+- Abstract Module interface.
+- Module registration and lookup.
+- Module enable/disable state.
+- Module initialization and shutdown lifecycle.
+- Module update callbacks.
+- Duplicate registration protection.
+- Safe handling of unknown modules.
+- Unit tests for registration, lookup, lifecycle, and state changes.
+
+## 2. Application Lifecycle
+
+Create a central application controller.
+
+Requirements:
+
+- Application initialization.
+- Module initialization coordination.
+- Central update loop.
+- Controlled shutdown.
+- Error handling during initialization.
+- Predictable lifecycle ordering.
+- Unit tests for lifecycle behavior.
+
+## 3. Backend Interface
+
+Create an abstraction between the core framework and the eventual GTA-specific implementation.
+
+Requirements:
+
+- Define a clean backend interface.
+- Avoid GTA-specific dependencies in core code.
+- Support a future standalone/testing backend.
+- Allow future GTA integration without rewriting the framework.
+- Keep backend responsibilities separate from menu and module logic.
+
+Do not implement GTA injection or game integration in this milestone.
+
+## 4. Input Handling
+
+Create centralized input handling.
+
+Requirements:
+
+- Keyboard input abstraction.
+- Controller support should be considered in the interface design.
+- Key press, release, and repeat handling.
+- Input state tracking.
+- Integration with the existing EventBus.
+- Configurable menu navigation bindings.
+- Unit tests for input behavior.
+
+## 5. GUI Prototype — Dear ImGui
+
+This is an additional visual goal, not a reason to compromise the core architecture.
+
+Create a standalone Linux desktop GUI demonstration using Dear ImGui.
+
+Desired appearance and functionality:
+
+- Dark theme.
+- Left-side category navigation.
+- Main content panel.
+- Toggle controls.
+- Integer and floating-point sliders.
+- Dropdown/choice controls.
+- Submenus.
+- Keyboard navigation.
+- Clean, polished game-menu appearance.
+
+Important:
+
+- Keep GUI code separate from the core framework.
+- Reuse existing Menu, MenuManager, and menu item structures wherever practical.
+- Do not create a disconnected hardcoded demo if existing framework structures can be used.
+- Do not implement GTA rendering integration yet.
+- Check dependencies and report installation requirements before installing anything.
+
+## Development rules
+
+1. Work in small, independently testable tasks.
+2. Inspect existing code before modifying it.
+3. Preserve working functionality.
+4. Do not perform broad rewrites.
+5. Add tests for every new core component.
+6. Build and run tests after each component.
+7. Avoid unnecessary architecture discussions once a reasonable design is established.
+8. Do not spend excessive time theorizing. After two unsuccessful debugging attempts, switch to concrete diagnostics.
+9. Keep generated output concise.
+10. Update PROJECT_STATUS.md after each completed component.
+
+## Scope restrictions
+
+- C++17.
+- Maintain the existing namespace and directory conventions.
+- NO GTA Online functionality.
+- NO anti-cheat bypass.
+- No game injection or GTA-specific implementation in Milestone 2.
+- No Lua implementation unless separately approved.
+- No unrelated features or unapproved dependencies.
+
+## Milestone 2 completion criteria
+
+- Module system implemented and tested.
+- Application lifecycle implemented and tested.
+- Backend abstraction implemented and tested.
+- Input handling implemented and tested.
+- Existing Milestone 1 tests continue passing.
+- CMake builds successfully.
+- CTest passes.
+- Documentation updated.
+- Git checkpoint created.
+
+The Dear ImGui prototype is a stretch goal and should be attempted after the core architecture is stable.

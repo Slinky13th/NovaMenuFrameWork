@@ -16,6 +16,7 @@ void runMenuItemTests();
 void runMenuManagerTests();
 void runEventBusTests();
 void runLoggerTests();
+void runModuleTests();
 
 int main() {
     runCommandRegistryTests();
@@ -23,6 +24,7 @@ int main() {
     runMenuManagerTests();
     runEventBusTests();
     runLoggerTests();
+    runModuleTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";
