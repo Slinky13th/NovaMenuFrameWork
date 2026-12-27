@@ -1,0 +1,35 @@
+// tests/test_main.cpp
+//
+// Single entry point for the nova_tests executable.
+// Owns the shared counter definitions (declared in test_harness.hpp)
+// and runs every test group, reporting combined totals.
+
+#include "test_harness.hpp"
+
+#include <iostream>
+
+int g_checks = 0;
+int g_failures = 0;
+
+void runCommandRegistryTests();
+void runMenuItemTests();
+void runMenuManagerTests();
+void runEventBusTests();
+void runLoggerTests();
+
+int main() {
+    runCommandRegistryTests();
+    runMenuItemTests();
+    runMenuManagerTests();
+    runEventBusTests();
+    runLoggerTests();
+
+    std::cout << "Ran " << g_checks << " checks, " << g_failures
+              << " failure(s)\n";
+    if (g_failures == 0) {
+        std::cout << "ALL TESTS PASSED\n";
+        return 0;
+    }
+    std::cout << "TESTS FAILED\n";
+    return 1;
+}

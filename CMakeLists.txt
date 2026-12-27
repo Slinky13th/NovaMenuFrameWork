@@ -42,3 +42,18 @@ endif()
 # pthreads for std::thread on Linux
 find_package(Threads REQUIRED)
 target_link_libraries(nova_menu PRIVATE Threads::Threads)
+
+# Unit tests
+add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp)
+target_include_directories(nova_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+if (MSVC)
+    target_compile_options(nova_tests PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(nova_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+target_link_libraries(nova_tests PRIVATE Threads::Threads)
+
+enable_testing()
+add_test(NAME nova_tests COMMAND nova_tests)

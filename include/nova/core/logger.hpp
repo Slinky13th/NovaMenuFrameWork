@@ -17,6 +17,7 @@ public:
     void warn(const std::string& m)  { log(LogLevel::Warn, m); }
     void error(const std::string& m) { log(LogLevel::Error, m); }
     void setLevel(LogLevel level) { minLevel_ = level; }
+    void flush();
 
 private:
     Logger() = default;
