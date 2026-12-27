@@ -32,6 +32,48 @@ struct InputState {
     bool accept{false}, back{false}, toggleMenu{false};
 };
 
+// A physical key, independent of any particular host library (SDL/GLFW/etc).
+// The framework's keyboard abstraction: backends translate raw host keys
+// into this, and InputManager binds NavActions to it.
+enum class KeyCode {
+    Unknown = 0,
+    // Letters
+    A, B, C, D, E, F, G, H, I, J, K, L, M,
+    N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
+    // Digits (top row)
+    D0, D1, D2, D3, D4, D5, D6, D7, D8, D9,
+    // Function keys
+    F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12,
+    // Arrows
+    Up, Down, Left, Right,
+    // Punctuation / symbols
+    Comma, Minus, Period, Slash, Semicolon, Apostrophe, Backquote,
+    BracketLeft, Backslash, BracketRight,
+    // Special keys
+    Enter, Escape, Space, Tab, Backspace, Delete,
+    Home, End, PageUp, PageDown,
+    // Modifiers
+    ShiftLeft, ShiftRight, ControlLeft, ControlRight, AltLeft, AltRight
+};
+
+// Where an input event originated. Keyboard and controller input both flow
+// through InputManager, so the same action can be driven from either source.
+enum class InputSource { Keyboard, Gamepad, Mouse, Unknown };
+
+// A semantic navigation action a menu responds to. Menus bind to these
+// rather than to raw keys, so they never depend on the hardware.
+enum class NavAction {
+    MoveUp, MoveDown, MoveLeft, MoveRight,
+    Accept, Back, ToggleMenu
+};
+
+// A key press/release identified by both the key and where it came from.
+// Carried by the EventBus's key slots so subscribers know the source.
+struct KeyEvent {
+    KeyCode key{KeyCode::Unknown};
+    InputSource source{InputSource::Unknown};
+};
+
 struct Rect { float x{0}, y{0}, w{0}, h{0}; };
 
 } // namespace nova

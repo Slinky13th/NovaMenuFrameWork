@@ -18,6 +18,21 @@
 - `ctest --test-dir build`: `1/1 nova_tests ... Passed`.
 - Coverage: command_registry, menu_item, menu_manager, event_bus, logger (init/reinit, append, levels, parent-dir creation), module_registry, application, backend (incl. sim_backend).
 
+### Milestone 2, Component 4: Input Handling (complete)
+
+#### Completed
+- **InputManager** (`src/input/input_manager.cpp`, `include/nova/input/input_manager.hpp`) — action binding with collision rejection, multi-source hold tracking (keyboard+gamepad overlap), Press/Release/Repeat dispatch via `onAction` sink, `attach()`/`detach()` EventBus wiring, default bindings (Up/Down/Left/Right arrows, Enter=Accept, Escape=Back, F5=ToggleMenu), and public `InputState` reflecting union of all holding sources.
+- **KeyEvent** — added `source` field to `KeyEvent` struct; `EventBus` key callbacks now receive full `KeyEvent` (key + source).
+- **SimBackend** — extended `keyDown()`/`keyRepeat()`/`keyUp()` with optional `KeyCode` and `InputSource` params.
+
+#### Bugs fixed during implementation
+1. **`InputManager::bind()` used `emplace` instead of assignment** — stale key mappings persisted after rebinding an action to a new key because `std::map::emplace` silently ignores insertions for existing keys. Fixed by erasing the old key mapping before assigning the new one.
+2. **Multi-source release emitted Release prematurely** — `release()` called `emit()` after `removeHolder()` unconditionally, but the contract is that Release should only fire when the *last* holder is removed (other sources may still hold the action). Added a check: emit only if `held_[action]` is empty after removal.
+
+#### Test status
+- **512 checks, 0 failures** — verified via direct binary run and CTest.
+- `tests/input_tests.cpp`: 24 tests covering default bindings, bind/unbind, collision rejection, rebinding frees old key, keydown/keyup dispatch, unbound key handling, gamepad press/release, release-no-op when not held, keyboard+gamepad overlap, repeat behavior, always-emits-press on repeated keyDown, EventBus attach/detach, double attach/detach safety, state queries (isBound/keyFor/actionFor), multi-source state union, SimBackend integration, resetToDefaults clears state.
+
 ### Build
 ```sh
 cmake -S . -B build            # clean configure (C++17, no external deps)

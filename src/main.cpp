@@ -78,7 +78,7 @@ int main() {
     // 4. Composition seam: the bus drives the application each frame.
     int keyHits = 0;
     backend.eventBus().onUpdate([&app] { app.update(); });
-    backend.eventBus().onKeyDown([&] {
+    backend.eventBus().onKeyDown([&](nova::KeyEvent) {
         ++keyHits;
         std::cout << "[input] keyDown injected (total " << keyHits << ")"
                   << std::endl;

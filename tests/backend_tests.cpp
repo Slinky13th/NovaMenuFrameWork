@@ -150,8 +150,8 @@ void test_update_before_draw_ordering() {
 void test_key_events_unconditional() {
     nova::SimBackend backend;
     int down = 0, repeat = 0;
-    backend.eventBus().onKeyDown([&] { ++down; });
-    backend.eventBus().onKeyRepeat([&] { ++repeat; });
+    backend.eventBus().onKeyDown([&](nova::KeyEvent) { ++down; });
+    backend.eventBus().onKeyRepeat([&](nova::KeyEvent) { ++repeat; });
 
     // Before start(): the sim backend still injects the input.
     backend.keyDown();
@@ -225,7 +225,7 @@ void test_composition_end_to_end() {
     backend.eventBus().onUpdate([&app] { app.update(); });
     // A key subscriber coexists with the update wiring.
     int keys = 0;
-    backend.eventBus().onKeyDown([&] { ++keys; });
+    backend.eventBus().onKeyDown([&](nova::KeyEvent) { ++keys; });
 
     CHECK(app.init() == true);
     backend.start();

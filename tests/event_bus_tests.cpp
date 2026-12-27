@@ -42,26 +42,42 @@ void test_draw_register_and_fire() {
 void test_keydown_register_and_fire() {
     nova::EventBus bus;
     int presses = 0;
-    bus.onKeyDown([&presses]() { ++presses; });
+    nova::KeyCode capturedKey{nova::KeyCode::Unknown};
+    nova::InputSource capturedSrc{nova::InputSource::Unknown};
+    bus.onKeyDown([&presses, &capturedKey, &capturedSrc](nova::KeyEvent ev) {
+        ++presses;
+        capturedKey = ev.key;
+        capturedSrc = ev.source;
+    });
 
     CHECK(presses == 0);
-    bus.fireKeyDown();
+    bus.fireKeyDown(nova::KeyEvent{nova::KeyCode::Enter, nova::InputSource::Keyboard});
     CHECK(presses == 1);
-    bus.fireKeyDown();
+    CHECK(capturedKey == nova::KeyCode::Enter);
+    CHECK(capturedSrc == nova::InputSource::Keyboard);
+    bus.fireKeyDown(nova::KeyEvent{nova::KeyCode::Escape, nova::InputSource::Gamepad});
     CHECK(presses == 2);
+    CHECK(capturedKey == nova::KeyCode::Escape);
+    CHECK(capturedSrc == nova::InputSource::Gamepad);
 }
 
 // 4. Register and invoke the keyRepeat callback.
 void test_keyrepeat_register_and_fire() {
     nova::EventBus bus;
     int repeats = 0;
-    bus.onKeyRepeat([&repeats]() { ++repeats; });
+    nova::KeyCode capturedKey{nova::KeyCode::Unknown};
+    bus.onKeyRepeat([&repeats, &capturedKey](nova::KeyEvent ev) {
+        ++repeats;
+        capturedKey = ev.key;
+    });
 
     CHECK(repeats == 0);
-    bus.fireKeyRepeat();
+    bus.fireKeyRepeat(nova::KeyEvent{nova::KeyCode::Up, nova::InputSource::Keyboard});
     CHECK(repeats == 1);
-    bus.fireKeyRepeat();
+    CHECK(capturedKey == nova::KeyCode::Up);
+    bus.fireKeyRepeat(nova::KeyEvent{nova::KeyCode::Down, nova::InputSource::Gamepad});
     CHECK(repeats == 2);
+    CHECK(capturedKey == nova::KeyCode::Down);
 }
 
 // 5. Callbacks capture context: the closure's state is exactly what
@@ -91,15 +107,15 @@ void test_fire_without_callbacks_is_safe() {
     int side = 0;
     bus.fireUpdate();
     bus.fireDraw();
-    bus.fireKeyDown();
-    bus.fireKeyRepeat();
+    bus.fireKeyDown(nova::KeyEvent{});
+    bus.fireKeyRepeat(nova::KeyEvent{});
     CHECK(side == 0);             // reached here: no crash, no side effects
 
     // Still fine after registering one callback but firing other slots.
     bus.onUpdate([&side]() { ++side; });
     bus.fireDraw();              // draw slot empty: safe
-    bus.fireKeyDown();           // keydown slot empty: safe
-    bus.fireKeyRepeat();         // keyrepeat slot empty: safe
+    bus.fireKeyDown(nova::KeyEvent{});   // keydown slot empty: safe
+    bus.fireKeyRepeat(nova::KeyEvent{}); // keyrepeat slot empty: safe
     CHECK(side == 0);
     bus.fireUpdate();
     CHECK(side == 1);
@@ -126,13 +142,13 @@ void test_callback_replacement() {
     int c = 0;
     int d = 0;
     bus.onDraw([&c]() { ++c; });
-    bus.onKeyDown([&d]() { ++d; });
-    bus.onKeyRepeat([&c]() { ++c; });   // replace keyrepeat slot (was empty)
+    bus.onKeyDown([&d](nova::KeyEvent) { ++d; });
+    bus.onKeyRepeat([&c](nova::KeyEvent) { ++c; });   // replace keyrepeat slot (was empty)
     bus.onDraw([&d]() { ++d; });        // replace draw slot
 
     bus.fireDraw();
-    bus.fireKeyDown();
-    bus.fireKeyRepeat();
+    bus.fireKeyDown(nova::KeyEvent{});
+    bus.fireKeyRepeat(nova::KeyEvent{});
     CHECK(d == 2);                // draw (replaced) + keydown
     CHECK(c == 1);                // keyrepeat only
 }
