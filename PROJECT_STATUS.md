@@ -36,25 +36,28 @@ include/nova/core/
   events.hpp           typed pub/sub EventBus
   module.hpp           abstract Module interface (lifecycle hooks)
   module_registry.hpp  registration, lookup, enable/disable, updateAll
+include/nova/app/
+  application.hpp      Application controller (init/update/shutdown)
 src/
   main.cpp             app entry (nova_menu target)
   core/logger.cpp      logging implementation
   core/menu_manager.cpp navigation implementation
+  app/application.cpp  application lifecycle implementation
 tests/
   test_harness.hpp     CHECK macro + counters
   test_main.cpp        single main(), aggregates all suites
   *_tests.cpp          per-component suites
 ```
-All components are header-only except Logger and MenuManager. No third-party dependencies.
+All components are header-only except Logger, MenuManager, and Application. No third-party dependencies.
 
-**Test suite status: 242 checks, 0 failures** (185 Milestone 1 + 57 Milestone 2 Component 1), verified via `./build/nova_tests` and `ctest` (100% passed).
+**Test suite status: 349 checks, 0 failures** (242 prior + 107 Milestone 2 Component 2), verified via `./build/nova_tests` and `ctest` (100% passed).
 
 ## Milestone 2 progress
 
 | # | Component | Status |
 |---|-----------|--------|
 | 1 | Module System | **Complete** — `nova::Module` interface + `nova::ModuleRegistry` (registration, lookup, enable/disable, deterministic `updateAll`), 57 new checks |
-| 2 | Application Lifecycle | Not started |
+| 2 | Application Lifecycle | **Complete** — `nova::app::Application` controller (init with rollback on failure, central `update()` loop, reverse-order shutdown, restart, idempotent shutdown/destructor cleanup), 107 new checks |
 | 3 | Backend Interface | Not started |
 | 4 | Input Handling | Not started |
 | 5 | Dear ImGui GUI prototype | Stretch goal — deferred until core is stable; backend choice (GLFW/OpenGL3 vs SDL vs null) pending user OK |

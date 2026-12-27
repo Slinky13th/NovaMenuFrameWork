@@ -44,7 +44,7 @@ find_package(Threads REQUIRED)
 target_link_libraries(nova_menu PRIVATE Threads::Threads)
 
 # Unit tests
-add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp)
+add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp)
 target_include_directories(nova_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )

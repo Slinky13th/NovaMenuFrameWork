@@ -56,6 +56,15 @@ public:
     // Number of registered modules.
     std::size_t size() const { return modules_.size(); }
 
+    // Module names in registration order (read-only).
+    std::vector<std::string> orderedNames() const {
+        std::vector<std::string> names;
+        names.reserve(modules_.size());
+        for (const auto& mod : modules_)
+            names.push_back(mod->name());
+        return names;
+    }
+
     // Remove a registered module.
     // If the module is enabled it is shut down first (onShutdown()).
     // Returns false if no such module is registered.
