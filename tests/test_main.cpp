@@ -18,6 +18,7 @@ void runEventBusTests();
 void runLoggerTests();
 void runModuleTests();
 void runApplicationTests();
+void runBackendTests();
 
 int main() {
     runCommandRegistryTests();
@@ -27,6 +28,7 @@ int main() {
     runLoggerTests();
     runModuleTests();
     runApplicationTests();
+    runBackendTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";

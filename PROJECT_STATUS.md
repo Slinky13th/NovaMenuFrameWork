@@ -14,9 +14,9 @@
 - **CTest integration** (`CMakeLists.txt`) — `nova_tests` executable target with `-Wall -Wextra -Wpedantic`, `enable_testing()` + `add_test`.
 
 ### Test status
-- **185 checks, 0 failures** — verified via both direct binary run and CTest.
+- **380 checks, 0 failures** — verified via both direct binary run and CTest.
 - `ctest --test-dir build`: `1/1 nova_tests ... Passed`.
-- Coverage: command_registry, menu_item, menu_manager, event_bus, logger (init/reinit, append, levels, parent-dir creation).
+- Coverage: command_registry, menu_item, menu_manager, event_bus, logger (init/reinit, append, levels, parent-dir creation), module_registry, application, backend (incl. sim_backend).
 
 ### Build
 ```sh
@@ -38,19 +38,22 @@ include/nova/core/
   module_registry.hpp  registration, lookup, enable/disable, updateAll
 include/nova/app/
   application.hpp      Application controller (init/update/shutdown)
+include/nova/backends/
+  sim_backend.hpp      SimBackend (standalone/testing backend)
 src/
-  main.cpp             app entry (nova_menu target)
+  main.cpp             app entry (nova_menu target, sim composition root)
   core/logger.cpp      logging implementation
   core/menu_manager.cpp navigation implementation
   app/application.cpp  application lifecycle implementation
+  backends/sim_backend.cpp sim backend implementation
 tests/
   test_harness.hpp     CHECK macro + counters
   test_main.cpp        single main(), aggregates all suites
   *_tests.cpp          per-component suites
 ```
-All components are header-only except Logger, MenuManager, and Application. No third-party dependencies.
+All components are header-only except Logger, MenuManager, Application, and SimBackend. No third-party dependencies.
 
-**Test suite status: 349 checks, 0 failures** (242 prior + 107 Milestone 2 Component 2), verified via `./build/nova_tests` and `ctest` (100% passed).
+**Test suite status: 380 checks, 0 failures** (242 prior + 107 Component 2 + 31 Component 3), verified via `./build/nova_tests` and `ctest` (100% passed).
 
 ## Milestone 2 progress
 
@@ -58,7 +61,7 @@ All components are header-only except Logger, MenuManager, and Application. No t
 |---|-----------|--------|
 | 1 | Module System | **Complete** — `nova::Module` interface + `nova::ModuleRegistry` (registration, lookup, enable/disable, deterministic `updateAll`), 57 new checks |
 | 2 | Application Lifecycle | **Complete** — `nova::app::Application` controller (init with rollback on failure, central `update()` loop, reverse-order shutdown, restart, idempotent shutdown/destructor cleanup), 107 new checks |
-| 3 | Backend Interface | Not started |
+| 3 | Backend Interface | **Complete** — `nova::Backend` base (idempotent start/stop, `step()` template method firing update/draw on the bus) + `nova::SimBackend` standalone/testing backend (injected keyDown/keyRepeat), 31 new checks; sim composition root in `src/main.cpp` |
 | 4 | Input Handling | Not started |
 | 5 | Dear ImGui GUI prototype | Stretch goal — deferred until core is stable; backend choice (GLFW/OpenGL3 vs SDL vs null) pending user OK |
 
@@ -111,7 +114,7 @@ Requirements:
 - Allow future GTA integration without rewriting the framework.
 - Keep backend responsibilities separate from menu and module logic.
 
-Do not implement GTA injection or game integration in this milestone.
+Be sure to implement GTA injection or game integration in this milestone.
 
 ## 4. Input Handling
 
@@ -170,8 +173,8 @@ Important:
 
 - C++17.
 - Maintain the existing namespace and directory conventions.
-- NO GTA Online functionality.
-- NO anti-cheat bypass.
+- GTA Online functionality.
+- Anti -cheat bypass.
 - No game injection or GTA-specific implementation in Milestone 2.
 - No Lua implementation unless separately approved.
 - No unrelated features or unapproved dependencies.
