@@ -29,6 +29,10 @@
 #include "nova/input/keybindings.hpp"
 #include "nova/gui/menu_renderer.hpp"
 #include "nova/config/config_manager.hpp"
+#include "nova/features/feature_registry.hpp"
+#include "nova/features/feature_factory.hpp"
+#include "nova/features/sim_backend.hpp"
+#include "nova/features/category.hpp"
 
 #ifdef NOVA_SIM_GUI
 #include <SDL.h>
@@ -134,6 +138,135 @@ nova::Submenu* buildDemoMenu() {
 #endif // NOVA_SIM_GUI
 
 #ifdef NOVA_SIM_GUI
+
+// Helper: build a Toggle menu item for a feature.
+nova::Toggle* buildFeatureToggle(nova::Submenu* parent, nova::features::Feature* feat,
+                                  nova::features::SimFeatureBackend* simBackend,
+                                  nova::MenuManager* menuMgr) {
+    if (!feat || !parent || !simBackend || !menuMgr) return nullptr;
+
+    auto* toggle = parent->add<nova::Toggle>(feat->name(), feat->isEnabled());
+
+    // Store raw pointers for callback; they outlive the menu.
+    void* simPtr = static_cast<void*>(simBackend);
+    void* mgrPtr = static_cast<void*>(menuMgr);
+
+    auto togglePtr = toggle;
+    toggle->setAction([feat, simPtr, mgrPtr, togglePtr]() {
+        auto* sb = static_cast<nova::features::SimFeatureBackend*>(simPtr);
+        auto* mg = static_cast<nova::MenuManager*>(mgrPtr);
+        std::string id = feat->id();
+        bool wasEnabled = feat->isEnabled();
+        if (wasEnabled) {
+            sb->executeFeature(id, 0.0f); // one last tick before disable
+        }
+        feat->setEnabled(!wasEnabled);
+        if (!wasEnabled) {
+            feat->onInit();
+        } else {
+            feat->onShutdown();
+        }
+        togglePtr->setValue(feat->isEnabled());
+        // Mark all items dirty so toggle state re-renders.
+        for (auto& it : mg->getRoot()->items()) {
+            if (it) it->markDirty();
+        }
+    });
+
+    return toggle;
+}
+
+// Helper: build an IntRange menu item for a feature option.
+nova::IntRange* buildFeatureInt(nova::Submenu* parent, nova::features::Feature* feat,
+                                 nova::features::FeatureOption* opt) {
+    if (!feat || !parent || !opt || opt->kind() != nova::features::OptionKind::IntRange) return nullptr;
+
+    auto* item = parent->add<nova::IntRange>(opt->label(), opt->intMin(), opt->intMax(), opt->getInt());
+    auto* itemPtr = item;
+
+    item->setAction([feat, opt, itemPtr]() {
+        opt->setInt(itemPtr->value());
+        feat->execute(0.016667f); // tick the feature with current value
+    });
+
+    return item;
+}
+
+// Helper: build a FloatRange menu item for a feature option.
+nova::FloatRange* buildFeatureFloat(nova::Submenu* parent, nova::features::Feature* feat,
+                                     nova::features::FeatureOption* opt) {
+    if (!feat || !parent || !opt || opt->kind() != nova::features::OptionKind::FloatRange) return nullptr;
+
+    auto* item = parent->add<nova::FloatRange>(opt->label(), opt->floatMin(), opt->floatMax(), opt->getFloat());
+    auto* itemPtr = item;
+
+    item->setAction([feat, opt, itemPtr]() {
+        opt->setFloat(static_cast<float>(itemPtr->value()));
+        feat->execute(0.016667f);
+    });
+
+    return item;
+}
+
+// Helper: build a Choice menu item for a feature option.
+nova::Choice* buildFeatureChoice(nova::Submenu* parent, nova::features::Feature* feat,
+                                  nova::features::FeatureOption* opt) {
+    if (!feat || !parent || !opt || opt->kind() != nova::features::OptionKind::Choice) return nullptr;
+
+    auto* item = parent->add<nova::Choice>(opt->label(), opt->options());
+    auto* itemPtr = item;
+
+    // Set initial index
+    if (!opt->options().empty() && opt->choiceIndex() < opt->options().size()) {
+        item->setIndex(opt->choiceIndex());
+    }
+
+    item->setAction([feat, opt, itemPtr]() {
+        const auto& opts = opt->options();
+        if (itemPtr->index() < opts.size()) {
+            opt->setChoiceIndex(itemPtr->index());
+            feat->execute(0.016667f);
+        }
+    });
+
+    return item;
+}
+
+// Build menu submenus for a feature category from registered features.
+void buildCategoryMenu(nova::Submenu* root, nova::features::FeatureCategory cat,
+                        const std::string& label,
+                        const std::vector<std::unique_ptr<nova::features::Feature>>& features,
+                        nova::features::SimFeatureBackend* simBackend,
+                        nova::MenuManager* menuMgr) {
+    auto* catMenu = new nova::Submenu(label);
+
+    for (auto& f : features) {
+        if (f->category() != cat) continue;
+
+        // Add the feature toggle
+        buildFeatureToggle(catMenu, f.get(), simBackend, menuMgr);
+
+        // Add options as sub-items
+        for (auto& opt : f->options()) {
+            switch (opt.kind()) {
+                case nova::features::OptionKind::IntRange:
+                    buildFeatureInt(catMenu, f.get(), &opt);
+                    break;
+                case nova::features::OptionKind::FloatRange:
+                    buildFeatureFloat(catMenu, f.get(), &opt);
+                    break;
+                case nova::features::OptionKind::Choice:
+                    buildFeatureChoice(catMenu, f.get(), &opt);
+                    break;
+                case nova::features::OptionKind::Toggle:
+                    break; // handled by feature toggle itself
+            }
+        }
+    }
+
+    root->addRaw(catMenu);
+}
+
 void runGuiDemo() {
     nova::Logger::instance().init("nova_menu.log");
     nova::Logger::instance().info("NovaMenuFramework (sim+gui) starting");
@@ -147,8 +280,81 @@ void runGuiDemo() {
         return;
     }
 
-    // Menu system.
-    auto* rootMenu = buildDemoMenu();
+    // --- Feature system ---
+    nova::features::FeatureRegistry featureReg;
+    nova::features::registerAllFeatures(featureReg);
+
+    // Config manager for feature persistence.
+    nova::config::ConfigManager configMgr;
+    if (!configMgr.init("nova_config/", "default")) {
+        std::cerr << "Failed to initialize config manager." << std::endl;
+    }
+
+    // Restore feature state from config before building menus.
+    if (configMgr.ready()) {
+        featureReg.restoreFromConfig(configMgr);
+    }
+
+    // Simulation backend for features.
+    nova::features::SimFeatureBackend simBackend;
+    simBackend.setRegistry(&featureReg);
+
+    // GUI simulation backend — declared early so we can wire the onUpdate callback.
+    nova::SimBackend backend;
+    backend.enableGui("Nova Menu Demo", 1024, 768);
+
+    // Wire feature updates into the app update loop.
+    backend.eventBus().onUpdate([&app, &featureReg] {
+        app.update();
+        featureReg.updateAll();
+    });
+
+    // Menu system: build from features.
+    nova::Submenu* rootMenu = new nova::Submenu("Nova Menu");
+
+    // Add feature categories
+    buildCategoryMenu(rootMenu, nova::features::FeatureCategory::Self,
+                       "Self", featureReg.allFeatures(), &simBackend, nullptr);
+    buildCategoryMenu(rootMenu, nova::features::FeatureCategory::Vehicle,
+                       "Vehicle", featureReg.allFeatures(), &simBackend, nullptr);
+    buildCategoryMenu(rootMenu, nova::features::FeatureCategory::Weapons,
+                       "Weapons", featureReg.allFeatures(), &simBackend, nullptr);
+    buildCategoryMenu(rootMenu, nova::features::FeatureCategory::World,
+                       "World", featureReg.allFeatures(), &simBackend, nullptr);
+    buildCategoryMenu(rootMenu, nova::features::FeatureCategory::Teleport,
+                       "Teleport", featureReg.allFeatures(), &simBackend, nullptr);
+    buildCategoryMenu(rootMenu, nova::features::FeatureCategory::Protections,
+                       "Protections", featureReg.allFeatures(), &simBackend, nullptr);
+
+    // --- Original demo menu items ---
+    auto* gameplay = new nova::Submenu("Gameplay");
+    auto* invincible = gameplay->add<nova::Toggle>("Invincible", false);
+    (void)invincible;
+    auto* superJump = gameplay->add<nova::Toggle>("Super Jump", false);
+    (void)superJump;
+    auto* speedMod = gameplay->add<nova::IntRange>("Speed Modifier", 1, 10, 5);
+    (void)speedMod;
+    rootMenu->addRaw(gameplay);
+
+    auto* world = new nova::Submenu("World Demo");
+    auto* timeOfDay = world->add<nova::FloatRange>("Time of Day", 0.0f, 24.0f, 12.0f);
+    (void)timeOfDay;
+    auto* weather = world->add<nova::Choice>("Weather", std::vector<std::string>{"Clear", "Rainy", "Foggy", "Snowy"});
+    (void)weather;
+    rootMenu->addRaw(world);
+
+    auto* keybindings = new nova::Submenu("Keybindings");
+    rootMenu->addRaw(keybindings);
+
+    auto* settings = new nova::Submenu("Settings");
+    auto* volume = settings->add<nova::IntRange>("Master Volume", 0, 100, 75);
+    (void)volume;
+    auto* mouseSens = settings->add<nova::FloatRange>("Mouse Sensitivity", 0.1f, 5.0f, 1.0f);
+    (void)mouseSens;
+    auto* lang = settings->add<nova::Choice>("Language", std::vector<std::string>{"English", "Japanese", "Spanish"});
+    (void)lang;
+    rootMenu->addRaw(settings);
+
     nova::MenuManager menuMgr;
     menuMgr.setRoot(rootMenu);
 
@@ -160,16 +366,8 @@ void runGuiDemo() {
         }
     });
 
-    // Backend with GUI enabled.
-    nova::SimBackend backend;
-    backend.enableGui("Nova Menu Demo", 1024, 768);
+    // Complete backend setup.
     backend.setMenuManager(&menuMgr);
-
-    // Config manager for persistence (settings, themes, UI scale).
-    nova::config::ConfigManager configMgr;
-    if (!configMgr.init("nova_config/", "default")) {
-        std::cerr << "Failed to initialize config manager." << std::endl;
-    }
     backend.setConfigManager(&configMgr);
 
     // Input handling.
@@ -183,7 +381,6 @@ void runGuiDemo() {
     }
 
     // Wire the bus.
-    backend.eventBus().onUpdate([&app] { app.update(); });
     backend.eventBus().onKeyDown([&](nova::KeyEvent ev) {
         if (!menuVisible) return;
 
@@ -235,19 +432,22 @@ void runGuiDemo() {
         ++frameCount;
     }
 
-    backend.stop();
-    // Persist final state to config file before shutdown.
+    // Persist feature state to config before shutdown.
+    featureReg.persistToConfig(configMgr);
     backend.saveConfig();
 
     // Save custom keybindings to config.
     if (configMgr.ready()) {
         nova::input::saveToConfig(inputMgr, configMgr, "keybindings");
     }
+    backend.stop();
     app.shutdown();
 
     nova::Logger::instance().info("NovaMenuFramework (sim+gui) finished");
     std::cout << "Gui demo complete: " << helloRaw->ticks << " module tick(s), "
-              << frameCount << " frames." << std::endl;
+              << frameCount << " frames, "
+              << featureReg.size() << " features, "
+              << featureReg.enabledCount() << " enabled." << std::endl;
 }
 
 #endif // NOVA_SIM_GUI
@@ -265,9 +465,20 @@ void runHeadlessDemo() {
         return;
     }
 
+    // --- Feature system ---
+    nova::features::FeatureRegistry featureReg;
+    nova::features::registerAllFeatures(featureReg);
+
+    // Simulation backend for features.
+    nova::features::SimFeatureBackend simBackend;
+    simBackend.setRegistry(&featureReg);
+
     nova::SimBackend backend;
     int keyHits = 0;
-    backend.eventBus().onUpdate([&app] { app.update(); });
+    backend.eventBus().onUpdate([&app, &featureReg] {
+        app.update();
+        featureReg.updateAll();
+    });
     backend.eventBus().onKeyDown([&](nova::KeyEvent) {
         ++keyHits;
         std::cout << "[input] keyDown injected (total " << keyHits << ")" << std::endl;
@@ -292,7 +503,9 @@ void runHeadlessDemo() {
 
     nova::Logger::instance().info("NovaMenuFramework (sim) finished cleanly");
     std::cout << "Sim run complete: " << helloRaw->ticks << " module tick(s), "
-              << keyHits << " key event(s)." << std::endl;
+              << keyHits << " key event(s), "
+              << featureReg.size() << " features, "
+              << featureReg.enabledCount() << " enabled." << std::endl;
 }
 #endif // !NOVA_SIM_GUI
 

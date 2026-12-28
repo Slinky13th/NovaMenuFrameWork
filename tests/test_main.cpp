@@ -8,6 +8,20 @@
 
 #include <iostream>
 
+// Milestone 4: Feature system tests
+void runFeatureCategoryTests();
+void runFeatureOptionTests();
+void runFeatureRegistryTests();
+void runFeatureFactoryTests();
+void runSimBackendTests();
+void runSelfFeatureTests();
+void runVehicleFeatureTests();
+void runWeaponFeatureTests();
+void runWorldFeatureTests();
+void runTeleportFeatureTests();
+void runProtectionFeatureTests();
+void runFeatureConfigPersistenceTests();
+
 int g_checks = 0;
 int g_failures = 0;
 
@@ -41,6 +55,20 @@ int main() {
     runGuiTests();
     runKeybindingTests();
     runGlobalSearchTests();
+
+    // Milestone 4: Feature system tests
+    runFeatureCategoryTests();
+    runFeatureOptionTests();
+    runFeatureRegistryTests();
+    runFeatureFactoryTests();
+    runSimBackendTests();
+    runSelfFeatureTests();
+    runVehicleFeatureTests();
+    runWeaponFeatureTests();
+    runWorldFeatureTests();
+    runTeleportFeatureTests();
+    runProtectionFeatureTests();
+    runFeatureConfigPersistenceTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";

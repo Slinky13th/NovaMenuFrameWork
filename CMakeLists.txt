@@ -76,7 +76,7 @@ find_package(Threads REQUIRED)
 target_link_libraries(nova_menu PRIVATE Threads::Threads)
 
 # Unit tests
-add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp tests/backend_tests.cpp tests/input_tests.cpp tests/config_tests.cpp tests/notification_tests.cpp tests/keybinding_tests.cpp tests/global_search_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp src/backends/sim_backend.cpp src/input/input_manager.cpp src/input/keybindings.cpp src/config/json_helper.cpp src/config/profile_manager.cpp src/config/config_manager.cpp)
+add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp tests/backend_tests.cpp tests/input_tests.cpp tests/config_tests.cpp tests/notification_tests.cpp tests/keybinding_tests.cpp tests/global_search_tests.cpp tests/feature_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp src/backends/sim_backend.cpp src/input/input_manager.cpp src/input/keybindings.cpp src/config/json_helper.cpp src/config/profile_manager.cpp src/config/config_manager.cpp src/features/sim_backend.cpp src/features/feature_factory.cpp)
 target_include_directories(nova_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )

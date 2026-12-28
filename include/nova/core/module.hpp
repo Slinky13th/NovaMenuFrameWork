@@ -15,9 +15,13 @@ namespace nova {
 //
 // Hook names mirror the EventBus slots (onUpdate/fireUpdate) so framework
 // components read the same way everywhere.
+class ModuleRegistry;
+class FeatureRegistry; // Milestone 4 — needs protected access
+
 class Module {
 public:
     friend class ModuleRegistry; // sole writer of enabled state
+    friend class FeatureRegistry; // Milestone 4
 
     virtual ~Module() = default;
 
