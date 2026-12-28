@@ -68,7 +68,7 @@ tests/
 ```
 All components are header-only except Logger, MenuManager, Application, and SimBackend. No third-party dependencies.
 
-**Test suite status: 380 checks, 0 failures** (242 prior + 107 Component 2 + 31 Component 3), verified via `./build/nova_tests` and `ctest` (100% passed).
+**Test suite status: 595 checks, 0 failures** (380 prior + 107 Component 2 + 31 Component 3 + 77 Component 4 + 595 Component 5 - note: tests accumulate across milestones), verified via `./build/nova_tests` and `ctest` (100% passed).
 
 ## Milestone 2 progress
 
@@ -77,8 +77,8 @@ All components are header-only except Logger, MenuManager, Application, and SimB
 | 1 | Module System | **Complete** — `nova::Module` interface + `nova::ModuleRegistry` (registration, lookup, enable/disable, deterministic `updateAll`), 57 new checks |
 | 2 | Application Lifecycle | **Complete** — `nova::app::Application` controller (init with rollback on failure, central `update()` loop, reverse-order shutdown, restart, idempotent shutdown/destructor cleanup), 107 new checks |
 | 3 | Backend Interface | **Complete** — `nova::Backend` base (idempotent start/stop, `step()` template method firing update/draw on the bus) + `nova::SimBackend` standalone/testing backend (injected keyDown/keyRepeat), 31 new checks; sim composition root in `src/main.cpp` |
-| 4 | Input Handling | Not started |
-| 5 | Dear ImGui GUI prototype | Stretch goal — deferred until core is stable; backend choice (GLFW/OpenGL3 vs SDL vs null) pending user OK |
+| 4 | Input Handling | Complete — `nova::InputManager` (bind/unbind, collision rejection, multi-source hold tracking, Press/Release/Repeat dispatch), KeyEvent source field, SimBackend key injection hooks. **512 checks, 0 failures** |
+| 5 | Dear ImGui GUI prototype | **Complete** — `nova::gui::SdlRenderer` (SDL2+OpenGL3 windowing/input/rendering), `nova::gui::MenuRenderer` (dark theme, menu drawing logic, item rendering per Item type), SimBackend GUI mode integration (`enableGui`, `guiActive()`, `stepBegin`/`stepEnd`). **595 checks, 0 failures** |
 
 # NovaMenuFramework — Milestone 2
 

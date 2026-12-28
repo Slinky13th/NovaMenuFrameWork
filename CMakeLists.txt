@@ -37,6 +37,39 @@ endif()
 
 if (NOVA_BUILD_SIM)
     target_compile_definitions(nova_menu PRIVATE NOVA_SIM_BACKEND=1)
+
+    # SDL2 + Dear ImGui for GUI mode.
+    find_package(PkgConfig QUIET)
+    if (PKGCONFIG_FOUND)
+        pkg_check_modules(SDL2 REQUIRED sdl2)
+        find_package(OpenGL QUIET)
+        set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
+        target_compile_definitions(nova_menu PRIVATE NOVA_SIM_GUI=1)
+        target_include_directories(nova_menu PRIVATE
+            ${SDL2_INCLUDE_DIRS}
+            ${IMGUI_DIR}
+            ${IMGUI_DIR}/backends
+        )
+        target_sources(nova_menu PRIVATE
+            ${IMGUI_DIR}/imgui.cpp
+            ${IMGUI_DIR}/imgui_demo.cpp
+            ${IMGUI_DIR}/imgui_draw.cpp
+            ${IMGUI_DIR}/imgui_tables.cpp
+            ${IMGUI_DIR}/imgui_widgets.cpp
+            ${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp
+            ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+        )
+        target_link_libraries(nova_menu PRIVATE ${SDL2_LDFLAGS})
+        if (OpenGL_FOUND)
+            target_link_libraries(nova_menu PRIVATE ${OPENGL_LIBRARIES})
+            target_include_directories(nova_menu PRIVATE ${OPENGL_INCLUDE_DIR})
+        else()
+            target_link_libraries(nova_menu PRIVATE GL)
+        endif()
+        message(STATUS "SDL2 + ImGui found: GUI mode enabled")
+    else()
+        message(STATUS "SDL2 not found: GUI mode disabled (headless only)")
+    endif()
 endif()
 
 # pthreads for std::thread on Linux
@@ -54,6 +87,38 @@ else()
     target_compile_options(nova_tests PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 target_link_libraries(nova_tests PRIVATE Threads::Threads)
+
+# Component 5: GUI tests (requires SDL2 + ImGui)
+if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
+    pkg_check_modules(SDL2 QUIET sdl2)
+    if (SDL2_FOUND)
+        find_package(OpenGL QUIET)
+        target_sources(nova_tests PRIVATE tests/gui_tests.cpp src/gui/sdl_renderer.cpp src/gui/menu_renderer.cpp)
+        set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
+        target_compile_definitions(nova_tests PRIVATE NOVA_SIM_GUI=1)
+        target_include_directories(nova_tests PRIVATE
+            ${SDL2_INCLUDE_DIRS}
+            ${IMGUI_DIR}
+            ${IMGUI_DIR}/backends
+        )
+        target_sources(nova_tests PRIVATE
+            ${IMGUI_DIR}/imgui.cpp
+            ${IMGUI_DIR}/imgui_demo.cpp
+            ${IMGUI_DIR}/imgui_draw.cpp
+            ${IMGUI_DIR}/imgui_tables.cpp
+            ${IMGUI_DIR}/imgui_widgets.cpp
+            ${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp
+            ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+        )
+        target_link_libraries(nova_tests PRIVATE ${SDL2_LDFLAGS})
+        if (OpenGL_FOUND)
+            target_link_libraries(nova_tests PRIVATE ${OPENGL_LIBRARIES})
+            target_include_directories(nova_tests PRIVATE ${OPENGL_INCLUDE_DIR})
+        else()
+            target_link_libraries(nova_tests PRIVATE GL)
+        endif()
+    endif()
+endif()
 
 enable_testing()
 add_test(NAME nova_tests COMMAND nova_tests)

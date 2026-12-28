@@ -13,12 +13,12 @@
 extern int g_checks;
 extern int g_failures;
 
-#define CHECK(cond)                                                          \
+#define CHECK(cond, ...)                                                       \
     do {                                                                     \
         ++g_checks;                                                          \
         if (!(cond)) {                                                       \
             ++g_failures;                                                    \
             std::cout << "FAIL: " << __FILE__ << ":" << __LINE__ << "  "    \
-                      << #cond << "\n";                                      \
+                      << #cond << " ## " << #__VA_ARGS__ "\n";              \
         }                                                                    \
     } while (0)

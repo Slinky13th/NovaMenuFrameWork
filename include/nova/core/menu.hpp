@@ -129,6 +129,10 @@ public:
         return item;
     }
 
+    void addRaw(Item* item) {
+        if (item) items_.push_back(std::unique_ptr<Item>(item));
+    }
+
     const std::vector<std::unique_ptr<Item>>& items() const { return items_; }
     size_t size() const { return items_.size(); }
     const Item* at(size_t i) const { return items_.empty() ? nullptr : items_[i].get(); }

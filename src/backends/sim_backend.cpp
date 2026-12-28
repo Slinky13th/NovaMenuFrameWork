@@ -1,6 +1,6 @@
 // src/backends/sim_backend.cpp
 //
-// NovaMenuFramework — Milestone 2, Component 3: Simulation backend.
+// NovaMenuFramework — Milestone 2, Components 3+5: Simulation backend.
 //
 // Member definitions for nova::SimBackend. The class lives in a source
 // file (not inline in the header) to match the "header-only except a
@@ -8,8 +8,70 @@
 // and now the backends.
 
 #include "nova/backends/sim_backend.hpp"
+#include "nova/core/menu_manager.hpp"
+
+#if NOVA_SIM_GUI
+#include "nova/gui/sdl_renderer.hpp"
+#include "nova/gui/menu_renderer.hpp"
+#include <SDL.h>
+#endif
 
 namespace nova {
+
+SimBackend::SimBackend() = default;
+SimBackend::~SimBackend() {
+#if NOVA_SIM_GUI
+    if (renderer_) {
+        renderer_->destroy();
+        delete renderer_;
+        renderer_ = nullptr;
+    }
+#endif
+}
+
+bool SimBackend::enableGui(const char* title, int width, int height) {
+#if NOVA_SIM_GUI
+    guiActive_ = true;
+    renderer_ = new gui::SdlRenderer();
+    if (!renderer_->create(title, width, height)) {
+        guiActive_ = false;
+        delete renderer_;
+        renderer_ = nullptr;
+        return false;
+    }
+    return true;
+#else
+    (void)title; (void)width; (void)height;
+    return false;
+#endif
+}
+
+void SimBackend::setMenuManager(MenuManager* mgr) {
+    menuMgr_ = mgr;
+}
+
+#if NOVA_SIM_GUI
+void SimBackend::stepBegin() {
+    if (!renderer_) return;
+    renderer_->pollEvents();
+    renderer_->beginFrame();
+}
+
+void SimBackend::stepEnd() {
+    if (!renderer_) return;
+    // Render GUI overlay if menu manager is set.
+    if (menuMgr_ && guiActive_) {
+        gui::MenuRenderer menuRend;
+        menuRend.setMenuManager(menuMgr_);
+        menuRend.draw();
+    }
+    renderer_->endFrame();
+    renderer_->swapBuffers();
+}
+#else
+void SimBackend::stepBegin() {}
+void SimBackend::stepEnd() {}
+#endif
 
 // Fire a synthetic key-down event on the bus carrying the key/source.
 // Unconditional: the sim backend models "the user pressed a key right

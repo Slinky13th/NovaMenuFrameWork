@@ -35,6 +35,7 @@ public:
     size_t depth() const { return stack_.empty() ? 0 : stack_.size() - 1; }
     void reset() {
         stack_.clear();
+        selection_.clear();
         if (root_) stack_.push_back(root_);
     }
 
