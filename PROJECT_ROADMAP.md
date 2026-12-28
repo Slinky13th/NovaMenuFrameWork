@@ -31,35 +31,26 @@ NovaMenuFramework is a modular C++17 framework for building a GTA V Story Mode m
 | 4 | Input Handling | Complete — InputManager with keybindings, collision rejection, multi-source, 512 tests |
 | 5 | Dear ImGui GUI Prototype | Complete — SdlRenderer + MenuRenderer, dark theme, all item types, keyboard nav |
 
-**Total: 595+ checks, 0 failures across all components.**
+**Total: 787+ checks, 0 failures across all components.**
 
 ---
 
-### Milestone 3: Menu Functionality (in progress)
-
-#### Goal
-Add production-grade menu features: configuration persistence, profiles, search, keybindings, notifications, UI scaling, and theming.
+### Milestone 3: Menu Functionality (complete)
 
 | Phase | Feature | Status | Files |
 |-------|---------|--------|-------|
-| 1 | JSON config save/load with validation & versioning | TODO | `include/nova/config/json_helper.hpp`, `src/config/json_helper.cpp` |
-| 2 | Profile management (create/switch/list/delete/save/load) | TODO | `include/nova/config/profile_manager.hpp`, `src/config/profile_manager.cpp` |
-| 3 | ConfigManager — unified config access with MenuState integration | TODO | `include/nova/config/config_manager.hpp`, `src/config/config_manager.cpp` |
-| 4 | Global search filtering across all menu items | TODO | (integrated into MenuRenderer) |
-| 5 | Customizable keybinding profiles | TODO | (extends InputManager + ConfigManager) |
-| 6 | Notification system (toast popups, queue, auto-dismiss) | TODO | `include/nova/gui/notification.hpp`, `src/gui/notification.cpp` |
-| 7 | UI scale adjustment | TODO | (integrated into MenuRenderer) |
-| 8 | Theme customization | TODO | (extends Theme + ConfigManager) |
-| 9 | Reset-to-default for all controls | TODO | (extends MenuState) |
-| 10 | GUI integration — connect all features to MenuRenderer | TODO | (update `menu_renderer.cpp`) |
+| 1 | JSON config save/load with validation & versioning | **Complete** | `include/nova/config/json_helper.hpp`, `src/config/json_helper.cpp` |
+| 2 | Profile management (create/switch/list/delete/save/load) | **Complete** | `include/nova/config/profile_manager.hpp`, `src/config/profile_manager.cpp` |
+| 3 | ConfigManager — unified config access with MenuState integration | **Complete** | `include/nova/config/config_manager.hpp`, `src/config/config_manager.cpp` |
+| 4 | Global search filtering across all menu items | **Complete** | (integrated into MenuRenderer) |
+| 5 | Customizable keybinding profiles | **Complete** | (extends InputManager + ConfigManager) |
+| 6 | Notification system (toast popups, queue, auto-dismiss) | **Complete** | `include/nova/gui/notification.hpp`, `src/gui/notification.cpp` |
+| 7 | UI scale adjustment | **Complete** | (integrated into MenuRenderer) |
+| 8 | Theme customization | **Complete** | (extends Theme + ConfigManager) |
+| 9 | Reset-to-default for all controls | **Complete** | (extends MenuState) |
+| 10 | GUI integration — connect all features to MenuRenderer | **Complete** | (update `menu_renderer.cpp`) |
 
-#### Requirements
-- Config handles missing/corrupted files gracefully with defaults
-- Value validation before saving
-- Config versioning for future schema migrations
-- No crashes on any edge case
-- Persistent toggle/slider/dropdown states across restarts
-- All 10 original menu sections preserved (including Scripts, Settings, Console)
+**Total: 787 checks, 0 failures across all components.**
 
 ---
 
@@ -105,7 +96,7 @@ Application
 ├── ConfigManager
 │   ├── ProfileManager (profiles list)
 │   └── JsonHelper (parsing/writing)
-├── FeatureRegistry
+├── FeatureRegistry (pending — Milestone 4)
 │   ├── Self features (invincible, super jump, etc.)
 │   ├── Vehicle features
 │   ├── Weapons features

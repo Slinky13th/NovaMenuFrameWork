@@ -31,6 +31,8 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <string>
+#include <vector>
 
 #include "nova/core/events.hpp"
 #include "nova/core/types.hpp"
@@ -90,6 +92,37 @@ public:
     // Up/Down/Left/Right arrows, Enter=Accept, Escape=Back, F5=ToggleMenu.
     void resetToDefaults();
 
+// -- Custom keybindings (feature-level) ----------------------------------
+
+    // A custom keybinding: an action name mapped to a physical key.
+    struct KeyBinding {
+        std::string action;
+        KeyCode key{KeyCode::Unknown};
+    };
+
+    // Bind a custom feature action to a key. Returns false if the key is
+    // already bound to a different custom action (collision rejection).
+    bool bindCustom(const std::string& action, KeyCode key);
+
+    // Unbind a custom action by name. Returns whether it was found.
+    bool unbindCustom(const std::string& action);
+
+    // Get the key bound to a custom action, or nullopt if unbound.
+    std::optional<KeyCode> getCustomKey(const std::string& action) const;
+
+    // Get all custom bindings as a list of (action, key) pairs.
+    std::vector<KeyBinding> getAllCustomBindings() const;
+
+    // Check if any custom action is bound to the given key.
+    bool isCustomKeyBound(KeyCode key) const;
+
+    // Save custom bindings to config under the given prefix (e.g. "keybindings").
+    void saveCustomBindingsToConfig(const std::string& prefix) const;
+
+    // Load custom bindings from config under the given prefix. Clears existing
+    // custom bindings before loading. Collision-rejected binds are silently dropped.
+    void loadCustomBindingsFromConfig(const std::string& prefix);
+
     // -- Source-level input events ------------------------------------
 
     // Keyboard events (the bus forwards to these with source=Keyboard).
@@ -123,6 +156,9 @@ private:
 
     std::map<NavAction, KeyCode> keyFor_;
     std::map<KeyCode, NavAction> actionFor_;
+    // Custom feature-level bindings: action name -> KeyCode.
+    std::map<std::string, KeyCode> customKeyFor_;
+    std::map<KeyCode, std::string> customActionFor_;
     std::map<NavAction, std::set<InputSource>> held_;
     InputState state_{};
     ActionCallback action_;

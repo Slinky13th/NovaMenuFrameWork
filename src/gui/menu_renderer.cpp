@@ -15,9 +15,11 @@
 #include "nova/core/menu.hpp"
 #include "nova/config/config_manager.hpp"
 #include "nova/gui/notification.hpp"
+#include "nova/input/keybindings.hpp"
 #include "imgui.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace nova::gui {
@@ -411,9 +413,7 @@ bool MenuRenderer::draw() {
 
         const bool isTopLevel = (manager_->depth() == 0);
 
-        // When inside a sub-page, hide sidebar and tab bar so content does not
-        // overlap the header / "NOVAMENU" brand text.  The top header remains
-        // visible on every page as requested.
+        // Calculate layout before any early-exit checks.
         float contentTop;
         float availContentH;
         float contentX;
@@ -425,18 +425,22 @@ bool MenuRenderer::draw() {
             contentX = winPos.x + PAD_LEFT + SIDEBAR_W + PAD_LEFT;
             availW   = winW - PAD_LEFT - SIDEBAR_W - PAD_RIGHT;
         } else {
-            // Sub-page: no sidebar, no tab bar, no search -- content starts just
-            // below the header with comfortable top padding.
-            constexpr float subPageTopPad = 72.0f;   // enough to clear header cleanly
+            constexpr float subPageTopPad = 72.0f;
             contentTop = winPos.y + PAD_LEFT + HEADER_H + subPageTopPad;
             availContentH = availH - (HEADER_H + subPageTopPad);
             contentX = winPos.x + PAD_LEFT;
             availW   = winW - PAD_LEFT - PAD_RIGHT;
         }
 
+        // --- Keybindings editor panel (special case) --------------------------
+        if (isTopLevel && sub->label() == "Keybindings") {
+            renderKeybindingEditor(winPos, winW, availH);
+            ImGui::Dummy(ImVec2(0, availContentH));
+            return draw(); // re-enter to draw footer + notifications
+        }
+
         // --- Left sidebar: icon-only with vertical line separator -----------
         if (isTopLevel) {
-        {
             // Count actual submenus for dynamic sizing
             int submenuCount = 0;
             if (sub) {
@@ -556,11 +560,10 @@ bool MenuRenderer::draw() {
                 ImGui::Dummy(ImVec2(SIDEBAR_W, availContentH));
             }
         }  // end sidebar block
-    }  // end isTopLevel guard
 
-    // --- Right content panel: two-column card grid ----------------------
-    {
-            // contentX and availW are set above based on depth level.
+        // --- Right content panel: two-column card grid ----------------------
+        {
+                // contentX and availW are set above based on depth level.
 
             constexpr float CARD_H       = 125.0f;  // reduced to 125px — guarantees 12px+ footer clearance
             constexpr float CARD_HEADER  = 36.0f;
@@ -575,45 +578,74 @@ bool MenuRenderer::draw() {
                 const Item* item = nullptr;
                 int catIdx = -1;       // 0=self, 1=weapons, 2=world, 3=player
                 int localIdx = -1;     // position within that category's items
+                int navSubmenu = -1;   // index of parent submenu for navigation (global search)
             };
 
-            // Collect visible items (filtered by search), tracking category + index.
+            // Helper: lowercase comparison for search.
+            auto matchesSearch = [](const std::string& label, const std::string& query) {
+                if (query.empty()) return true;
+                std::string lowerLabel = label;
+                std::transform(lowerLabel.begin(), lowerLabel.end(),
+                               lowerLabel.begin(), ::tolower);
+                std::string lowerSearch = query;
+                std::transform(lowerSearch.begin(), lowerSearch.end(),
+                               lowerSearch.begin(), ::tolower);
+                return lowerLabel.find(lowerSearch) != std::string::npos;
+            };
+
+            // Helper: map submenu label to category index.
+            auto getCatIdx = [](const std::string& label) -> int {
+                if (label == "Self" || label == "Player")       return 0;
+                if (label == "Weapons" || label == "Weapon")     return 1;
+                if (label == "World")                            return 2;
+                if (label == "Pedestrians" || label == "NPC")    return 3;
+                return -1;
+            };
+
+            // Collect visible items.
             std::vector<VisItem> visItems;
-            for (size_t i = 0; i < sub->size(); ++i) {
-                const Item* item = sub->at(i);
-                if (!item) continue;
-                // At depth > 0, skip Submenu items (they are navigation nodes).
-                // At depth 0, render them as cards so the root panel is not empty.
-                if (item->type() == MenuItemType::Submenu && manager_->depth() > 0) continue;
+            auto* root = manager_ ? manager_->getRoot() : nullptr;
 
-                // Search filter
-                if (!search_.empty()) {
-                    bool match = false;
-                    std::string lowerLabel = item->label();
-                    std::transform(lowerLabel.begin(), lowerLabel.end(),
-                                   lowerLabel.begin(), ::tolower);
-                    std::string lowerSearch = search_;
-                    std::transform(lowerSearch.begin(), lowerSearch.end(),
-                                   lowerSearch.begin(), ::tolower);
-                    match = lowerLabel.find(lowerSearch) != std::string::npos;
-                    if (!match) continue;
+            if (!search_.empty()) {
+                // --- Global search: collect matching items from ALL submenus --------
+                if (root) {
+                    for (size_t si = 0; si < root->size(); ++si) {
+                        const Item* smItem = root->at(si);
+                        if (!smItem || smItem->type() != MenuItemType::Submenu) continue;
+                        const Submenu* sm = static_cast<const Submenu*>(smItem);
+
+                        for (size_t i = 0; i < sm->size(); ++i) {
+                            const Item* item = sm->at(i);
+                            if (!item || item->type() == MenuItemType::Submenu) continue;
+                            if (!matchesSearch(item->label(), search_)) continue;
+
+                            int catIdx = getCatIdx(sm->label());
+                            VisItem vi{item, catIdx, static_cast<int>(i), static_cast<int>(si)};
+                            visItems.push_back(vi);
+                        }
+                    }
                 }
+            } else {
+                // --- Normal mode: items from current submenu only -------------------
+                for (size_t i = 0; i < sub->size(); ++i) {
+                    const Item* item = sub->at(i);
+                    if (!item) continue;
+                    // At depth > 0, skip Submenu items (they are navigation nodes).
+                    // At depth 0, render them as cards so the root panel is not empty.
+                    if (item->type() == MenuItemType::Submenu && manager_->depth() > 0) continue;
 
-                // Determine category index from submenu label.
-                int catIdx = -1;
-                if (sub && !sub->label().empty()) {
-                    const auto& label = sub->label();
-                    if (label == "Self" || label == "Player")       catIdx = 0;
-                    else if (label == "Weapons" || label == "Weapon") catIdx = 1;
-                    else if (label == "World")                       catIdx = 2;
-                    else if (label == "Pedestrians" || label == "NPC") catIdx = 3;
+                    // Determine category index from submenu label.
+                    int catIdx = -1;
+                    if (sub && !sub->label().empty()) {
+                        catIdx = getCatIdx(sub->label());
+                    }
+
+                    // Hard cap: max 4 visible cards (2x2 grid) to fit within window.
+                    if (static_cast<int>(visItems.size()) >= cols * 2) break;
+
+                    VisItem vi{item, catIdx, static_cast<int>(i), -1};
+                    visItems.push_back(vi);
                 }
-
-                // Hard cap: max 4 visible cards (2x2 grid) to fit within window.
-                if (static_cast<int>(visItems.size()) >= cols * 2) break;
-
-                VisItem vi{item, catIdx, static_cast<int>(i)};
-                visItems.push_back(vi);
             }
 
             // Calculate rows needed
@@ -678,6 +710,32 @@ bool MenuRenderer::draw() {
                             ImGui::CalcTextSize(item->label().c_str()).x / 2.0f,
                             cardY + 10.0f));
                 ImGui::GetWindowDrawList()->AddText(titlePos, TEXT_PRIMARY, item->label().c_str());
+
+                // Global search: show parent submenu badge below title.
+                if (vi.navSubmenu >= 0 && root) {
+                    const Item* navItem = root->at(static_cast<size_t>(vi.navSubmenu));
+                    if (navItem && navItem->type() == MenuItemType::Submenu) {
+                        const Submenu* navSm = static_cast<const Submenu*>(navItem);
+                        const char* parentLabel = navSm->label().c_str();
+                        float badgeW = ImGui::CalcTextSize(parentLabel).x + 16.0f;
+                        float badgeH = 20.0f;
+                        float badgeX = cardX + (singleCardW - badgeW) / 2.0f;
+                        float badgeY = cardY + CARD_HEADER - 2.0f;
+
+                        // Subtle badge background
+                        ImGui::GetWindowDrawList()->AddRectFilled(
+                            ImVec2(badgeX, badgeY),
+                            ImVec2(badgeX + badgeW, badgeY + badgeH),
+                            col(0.141f, 0.522f, 0.980f, 0.12f), 4.0f);
+                        ImGui::GetWindowDrawList()->AddRect(
+                            ImVec2(badgeX, badgeY),
+                            ImVec2(badgeX + badgeW, badgeY + badgeH),
+                            col(0.141f, 0.522f, 0.980f, 0.30f), 4.0f, 0, 1.0f);
+
+                        ImVec2 badgeTextPos(ImVec2(badgeX + 8.0f, badgeY + 3.0f));
+                        ImGui::GetWindowDrawList()->AddText(badgeTextPos, TEXT_SECONDARY, parentLabel);
+                    }
+                }
 
                 // Thin blue divider below title
                 ImGui::GetWindowDrawList()->AddLine(
@@ -1206,10 +1264,33 @@ bool MenuRenderer::draw() {
                         break;
                     }
                 }
-            }
 
-            // No results message -- positioned above footer zone
-            if (visItems.empty() && !search_.empty()) {
+            // Global search: click-to-navigate on result cards.
+            if (!search_.empty() && vi.navSubmenu >= 0 && root) {
+                ImVec2 mousePos = ImGui::GetIO().MousePos;
+                bool cardClicked = (mousePos.x >= cardX && mousePos.x <= cardX + singleCardW &&
+                                     mousePos.y >= cardY && mousePos.y <= cardY + CARD_H) &&
+                                    ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+
+                if (cardClicked) {
+                    // Navigate to the parent submenu and select the item.
+                    manager_->navigate(nova::MenuManager::Direction::Up);   // reset to root
+                    for (int i = 0; i < vi.navSubmenu; ++i) {
+                        manager_->navigate(nova::MenuManager::Direction::Right);
+                    }
+                    // Select the item within that submenu.
+                    size_t sel = static_cast<size_t>(vi.localIdx);
+                    if (sel > 0 && manager_->currentSubmenu()) {
+                        for (size_t i = 0; i < sel; ++i) {
+                            manager_->navigate(nova::MenuManager::Direction::Down);
+                        }
+                    }
+                }
+            }
+        }
+
+        // No results message -- positioned above footer zone
+        if (visItems.empty() && !search_.empty()) {
                 float noResY = contentTop + std::min(availContentH * 0.35f, availContentH - FOOTER_Y_OFFSET - 40) - 10.0f;
                 ImVec2 noResPos(ImVec2(contentX + availW / 2.0f - 60.0f,
                                        noResY));
@@ -1219,7 +1300,7 @@ bool MenuRenderer::draw() {
 
         // Push past content area
         ImGui::Dummy(ImVec2(0, availContentH));
-    }
+    }  // end sidebar+content scope (closes { at line 410)
 
     // --- Settings row: theme selector + reset-to-default ----------------------
     {
@@ -1852,6 +1933,468 @@ const std::vector<std::string>& MenuRenderer::getAvailableThemes() {
         "Aurora"
     };
     return themes;
+}
+
+// ---------------------------------------------------------------------------
+// renderKeybindingEditor — keybinding management panel.
+// Shows all custom bindings with ability to reassign or add new ones.
+// ---------------------------------------------------------------------------
+
+void MenuRenderer::renderKeybindingEditor(const ImVec2& winPos, float winW, float availH) {
+    if (!input_mgr_) return;
+
+    constexpr float PAD_LEFT  = 20.0f;
+    constexpr float PAD_RIGHT = 20.0f;
+
+    auto bindings = input_mgr_->getAllCustomBindings();
+    int count = static_cast<int>(bindings.size());
+
+    // Layout: editor panel below header
+    constexpr float PANEL_TOP = 72.0f;
+    float panelY = winPos.y + PANEL_TOP;
+    float panelX = winPos.x + PAD_LEFT;
+    float panelW = winW - PAD_LEFT * 2;
+    float panelH = availH - PANEL_TOP;
+
+    // Clamp to available height
+    constexpr float FOOTER_MARGIN = 140.0f;
+    if (panelH > availH - FOOTER_MARGIN) {
+        panelH = std::max(200.0f, availH - FOOTER_MARGIN);
+    }
+
+    // Panel background
+    ImGui::GetWindowDrawList()->AddRectFilled(
+        ImVec2(panelX, panelY), ImVec2(panelX + panelW, panelY + panelH),
+        col(0.05f, 0.08f, 0.14f, 0.90f), 10.0f);
+    ImGui::GetWindowDrawList()->AddRect(
+        ImVec2(panelX, panelY), ImVec2(panelX + panelW, panelY + panelH),
+        col(0.141f, 0.522f, 0.980f, 0.25f), 10.0f, 0, 1.5f);
+
+    // Top accent line
+    ImGui::GetWindowDrawList()->AddLine(
+        ImVec2(panelX + 16.0f, panelY),
+        ImVec2(panelX + panelW - 16.0f, panelY),
+        col(0.141f, 0.522f, 0.980f, 0.30f));
+
+    // Title
+    ImGui::GetWindowDrawList()->AddText(
+        ImVec2(panelX + 20.0f, panelY + 16.0f), TEXT_PRIMARY, "Keybindings");
+
+    float contentY = panelY + 48.0f;
+    float contentX = panelX + 20.0f;
+    float contentW = panelW - 40.0f;
+
+    // Available height for binding rows
+    float rowH = 36.0f;
+    float maxRows = static_cast<float>(panelH - 80.0f) / (rowH + 8.0f);
+    float availRowH = std::min(maxRows * (rowH + 8.0f), panelH - 80.0f);
+
+    // Clip to panel bounds for rows
+    ImGui::PushClipRect(
+        ImVec2(contentX, contentY),
+        ImVec2(contentX + contentW, contentY + availRowH + 10.0f),
+        true);
+
+    if (count == 0) {
+        // Empty state
+        ImVec2 emptyPos(ImVec2(contentX + contentW / 2.0f - 50.0f,
+                               contentY + availRowH / 2.0f));
+        ImGui::GetWindowDrawList()->AddText(emptyPos, TEXT_DIM, "No custom bindings yet");
+
+        // Add binding button
+        float btnX = contentX + contentW / 2.0f - 60.0f;
+        float btnY = contentY + availRowH - 40.0f;
+        bool addHovered = ImGui::IsMouseHoveringRect(
+            ImVec2(btnX, btnY), ImVec2(btnX + 120.0f, btnY + 32.0f));
+
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            ImVec2(btnX, btnY), ImVec2(btnX + 120.0f, btnY + 32.0f),
+            addHovered ? col(0.10f, 0.25f, 0.45f) : col(0.06f, 0.14f, 0.28f), 6.0f);
+        ImGui::GetWindowDrawList()->AddRect(
+            ImVec2(btnX, btnY), ImVec2(btnX + 120.0f, btnY + 32.0f),
+            addHovered ? col(0.141f, 0.522f, 0.980f, 0.60f) : col(0.141f, 0.522f, 0.980f, 0.30f),
+            6.0f, 0, 1.0f);
+        ImGui::GetWindowDrawList()->AddText(
+            ImVec2(btnX + 60.0f - 25.0f, btnY + 16.0f - 7.0f),
+            addHovered ? col(0.941f, 0.961f, 0.976f) : col(0.70f, 0.80f, 0.95f),
+            "+ Add Binding");
+
+        if (addHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            // Start add mode: clear input buffer and enter capture
+            add_action_.clear();
+            add_key_ = KeyCode::Unknown;
+            add_mode_ = true;
+        }
+    } else {
+        // Render each binding row
+        for (int i = 0; i < count; ++i) {
+            float rowY = contentY + i * (rowH + 8.0f);
+            if (rowY > contentY + availRowH - rowH) break;
+
+            const auto& binding = bindings[static_cast<size_t>(i)];
+
+            // Row background
+            bool rowHovered = ImGui::IsMouseHoveringRect(
+                ImVec2(contentX, rowY),
+                ImVec2(contentX + contentW, rowY + rowH));
+
+            if (rowHovered) {
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImVec2(contentX, rowY), ImVec2(contentX + contentW, rowY + rowH),
+                    col(0.08f, 0.16f, 0.30f, 0.50f), 4.0f);
+            }
+
+            // Action name (left side)
+            ImGui::GetWindowDrawList()->AddText(
+                ImVec2(contentX + 12.0f, rowY + rowH / 2.0f - 7.0f),
+                TEXT_PRIMARY, binding.action.c_str());
+
+            // " = " separator
+            ImGui::GetWindowDrawList()->AddText(
+                ImVec2(contentX + 140.0f, rowY + rowH / 2.0f - 7.0f),
+                TEXT_SECONDARY, " = ");
+
+            // Key display (clickable)
+            float keyBtnX = contentX + 165.0f;
+            float keyBtnY = rowY + (rowH - 28.0f) / 2.0f;
+            float keyBtnW = 80.0f;
+
+            // Convert KeyCode to display string
+            std::string keyStr;
+            if (binding.key != KeyCode::Unknown) {
+                // Build a human-readable key name
+                switch (binding.key) {
+                    case KeyCode::A: keyStr = "A"; break;
+                    case KeyCode::B: keyStr = "B"; break;
+                    case KeyCode::C: keyStr = "C"; break;
+                    case KeyCode::D: keyStr = "D"; break;
+                    case KeyCode::E: keyStr = "E"; break;
+                    case KeyCode::F: keyStr = "F"; break;
+                    case KeyCode::G: keyStr = "G"; break;
+                    case KeyCode::H: keyStr = "H"; break;
+                    case KeyCode::I: keyStr = "I"; break;
+                    case KeyCode::J: keyStr = "J"; break;
+                    case KeyCode::K: keyStr = "K"; break;
+                    case KeyCode::L: keyStr = "L"; break;
+                    case KeyCode::M: keyStr = "M"; break;
+                    case KeyCode::N: keyStr = "N"; break;
+                    case KeyCode::O: keyStr = "O"; break;
+                    case KeyCode::P: keyStr = "P"; break;
+                    case KeyCode::Q: keyStr = "Q"; break;
+                    case KeyCode::R: keyStr = "R"; break;
+                    case KeyCode::S: keyStr = "S"; break;
+                    case KeyCode::T: keyStr = "T"; break;
+                    case KeyCode::U: keyStr = "U"; break;
+                    case KeyCode::V: keyStr = "V"; break;
+                    case KeyCode::W: keyStr = "W"; break;
+                    case KeyCode::X: keyStr = "X"; break;
+                    case KeyCode::Y: keyStr = "Y"; break;
+                    case KeyCode::Z: keyStr = "Z"; break;
+                    case KeyCode::D0: keyStr = "0"; break;
+                    case KeyCode::D1: keyStr = "1"; break;
+                    case KeyCode::D2: keyStr = "2"; break;
+                    case KeyCode::D3: keyStr = "3"; break;
+                    case KeyCode::D4: keyStr = "4"; break;
+                    case KeyCode::D5: keyStr = "5"; break;
+                    case KeyCode::D6: keyStr = "6"; break;
+                    case KeyCode::D7: keyStr = "7"; break;
+                    case KeyCode::D8: keyStr = "8"; break;
+                    case KeyCode::D9: keyStr = "9"; break;
+                    case KeyCode::F1: keyStr = "F1"; break;
+                    case KeyCode::F2: keyStr = "F2"; break;
+                    case KeyCode::F3: keyStr = "F3"; break;
+                    case KeyCode::F4: keyStr = "F4"; break;
+                    case KeyCode::F5: keyStr = "F5"; break;
+                    case KeyCode::F6: keyStr = "F6"; break;
+                    case KeyCode::F7: keyStr = "F7"; break;
+                    case KeyCode::F8: keyStr = "F8"; break;
+                    case KeyCode::F9: keyStr = "F9"; break;
+                    case KeyCode::F10: keyStr = "F10"; break;
+                    case KeyCode::F11: keyStr = "F11"; break;
+                    case KeyCode::F12: keyStr = "F12"; break;
+                    case KeyCode::ShiftLeft: keyStr = "LShift"; break;
+                    case KeyCode::ShiftRight: keyStr = "RShift"; break;
+                    case KeyCode::ControlLeft: keyStr = "LCtrl"; break;
+                    case KeyCode::ControlRight: keyStr = "RCtrl"; break;
+                    case KeyCode::AltLeft: keyStr = "LAlt"; break;
+                    case KeyCode::AltRight: keyStr = "RAlt"; break;
+                    case KeyCode::Space: keyStr = "Space"; break;
+                    case KeyCode::Enter: keyStr = "Enter"; break;
+                    case KeyCode::Escape: keyStr = "Esc"; break;
+                    case KeyCode::Backspace: keyStr = "Bksp"; break;
+                    case KeyCode::Tab: keyStr = "Tab"; break;
+                    case KeyCode::Up: keyStr = "↑"; break;
+                    case KeyCode::Down: keyStr = "↓"; break;
+                    case KeyCode::Left: keyStr = "←"; break;
+                    case KeyCode::Right: keyStr = "→"; break;
+                    case KeyCode::Home: keyStr = "Home"; break;
+                    case KeyCode::End: keyStr = "End"; break;
+                    case KeyCode::PageUp: keyStr = "PgUp"; break;
+                    case KeyCode::PageDown: keyStr = "PgDn"; break;
+                    case KeyCode::Delete: keyStr = "Del"; break;
+                    default: keyStr = "???"; break;
+                }
+            } else {
+                keyStr = "None";
+            }
+
+            bool keyHovered = ImGui::IsMouseHoveringRect(
+                ImVec2(keyBtnX, keyBtnY), ImVec2(keyBtnX + keyBtnW, keyBtnY + 28.0f));
+
+            // Key button background
+            ImU32 keyBg = keyHovered ? col(0.10f, 0.25f, 0.45f) : col(0.055f, 0.075f, 0.115f);
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                ImVec2(keyBtnX, keyBtnY), ImVec2(keyBtnX + keyBtnW, keyBtnY + 28.0f),
+                keyBg, 4.0f);
+            ImGui::GetWindowDrawList()->AddRect(
+                ImVec2(keyBtnX, keyBtnY), ImVec2(keyBtnX + keyBtnW, keyBtnY + 28.0f),
+                keyHovered ? col(0.141f, 0.522f, 0.980f, 0.60f) : col(0.141f, 0.522f, 0.980f, 0.30f),
+                4.0f, 0, 1.0f);
+
+            // Key text
+            ImGui::GetWindowDrawList()->AddText(
+                ImVec2(keyBtnX + keyBtnW / 2.0f - 12.0f, keyBtnY + 9.0f),
+                keyHovered ? col(0.941f, 0.961f, 0.976f) : col(0.70f, 0.80f, 0.95f),
+                keyStr.c_str());
+
+            // Click to reassign
+            if (keyHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                reassign_idx_ = i;
+                reassign_key_ = KeyCode::Unknown;
+            }
+
+            // Unbind button (X) on the right
+            float unbtnX = contentX + contentW - 32.0f;
+            float unbtnY = rowY + (rowH - 24.0f) / 2.0f;
+            bool unHovered = ImGui::IsMouseHoveringRect(
+                ImVec2(unbtnX, unbtnY), ImVec2(unbtnX + 24.0f, unbtnY + 24.0f));
+
+            if (unHovered) {
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImVec2(unbtnX, unbtnY), ImVec2(unbtnX + 24.0f, unbtnY + 24.0f),
+                    col(0.35f, 0.10f, 0.10f, 0.50f), 3.0f);
+            }
+            ImGui::GetWindowDrawList()->AddLine(
+                ImVec2(unbtnX + 6.0f, unbtnY + 6.0f),
+                ImVec2(unbtnX + 18.0f, unbtnY + 18.0f),
+                unHovered ? col(0.90f, 0.30f, 0.30f) : col(0.45f, 0.25f, 0.25f), 1.0f);
+            ImGui::GetWindowDrawList()->AddLine(
+                ImVec2(unbtnX + 18.0f, unbtnY + 6.0f),
+                ImVec2(unbtnX + 6.0f, unbtnY + 18.0f),
+                unHovered ? col(0.90f, 0.30f, 0.30f) : col(0.45f, 0.25f, 0.25f), 1.0f);
+
+            if (unHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                input_mgr_->unbindCustom(binding.action);
+                notifications_.warning("Binding unbound: " + binding.action);
+                // Refresh bindings after modification
+                return;
+            }
+        }
+
+        // Add binding button at bottom
+        float addBtnX = contentX + contentW / 2.0f - 60.0f;
+        float addBtnY = contentY + availRowH - 40.0f;
+        bool addHovered = ImGui::IsMouseHoveringRect(
+            ImVec2(addBtnX, addBtnY), ImVec2(addBtnX + 120.0f, addBtnY + 32.0f));
+
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            ImVec2(addBtnX, addBtnY), ImVec2(addBtnX + 120.0f, addBtnY + 32.0f),
+            addHovered ? col(0.10f, 0.25f, 0.45f) : col(0.06f, 0.14f, 0.28f), 6.0f);
+        ImGui::GetWindowDrawList()->AddRect(
+            ImVec2(addBtnX, addBtnY), ImVec2(addBtnX + 120.0f, addBtnY + 32.0f),
+            addHovered ? col(0.141f, 0.522f, 0.980f, 0.60f) : col(0.141f, 0.522f, 0.980f, 0.30f),
+            6.0f, 0, 1.0f);
+        ImGui::GetWindowDrawList()->AddText(
+            ImVec2(addBtnX + 60.0f - 25.0f, addBtnY + 16.0f - 7.0f),
+            addHovered ? col(0.941f, 0.961f, 0.976f) : col(0.70f, 0.80f, 0.95f),
+            "+ Add Binding");
+
+        if (addHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            add_action_.clear();
+            add_key_ = KeyCode::Unknown;
+            add_mode_ = true;
+        }
+    }
+
+    // --- Reassign capture overlay -------------------------------------------
+    if (reassign_idx_ >= 0) {
+        float overlayY = contentY + reassign_idx_ * (rowH + 8.0f);
+        ImVec2 overlayPos(contentX, overlayY);
+
+        // Pulsing border effect for capture state
+        float pulse = 0.5f + 0.5f * sin(ImGui::GetTime() * 4.0f);
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            ImVec2(contentX - 2, overlayY - 2),
+            ImVec2(contentX + contentW + 2, overlayY + rowH + 2),
+            col(0.141f, 0.522f, 0.980f, pulse * 0.15f), 6.0f);
+
+        // "Press any key..." text
+        std::string captureText = "Press any key...";
+        ImVec2 capSize = ImVec2(ImGui::CalcTextSize(captureText.c_str()).x, 20.0f);
+        ImGui::GetWindowDrawList()->AddText(
+            ImVec2(contentX + contentW / 2.0f - capSize.x / 2.0f, overlayY + rowH / 2.0f - 10.0f),
+            col(0.141f, 0.522f, 0.980f, 0.80f), captureText.c_str());
+
+        // Capture the next key press
+        ImGuiIO& io = ImGui::GetIO();
+        for (int k = 0; k < 512; ++k) {
+            if (io.KeysData[k].Down && io.KeysData[k].DownDuration < 0.05f) {
+                KeyCode pressed = static_cast<KeyCode>(k);
+                // Ignore modifier-only keys as standalone bindings
+                if (pressed >= KeyCode::ShiftLeft && pressed <= KeyCode::AltRight) continue;
+
+                auto currentBindings = input_mgr_->getAllCustomBindings();
+                int curCount = static_cast<int>(currentBindings.size());
+
+                if (reassign_idx_ < curCount) {
+                    std::string actionName = currentBindings[static_cast<size_t>(reassign_idx_)].action;
+                    // Update the binding
+                    input_mgr_->unbindCustom(actionName);
+                    if (input_mgr_->bindCustom(actionName, pressed)) {
+                        notifications_.success("Rebound '" + actionName + "' to " + KeyCodeToString(pressed));
+                    } else {
+                        // Collision: key already bound elsewhere
+                        input_mgr_->bindCustom(actionName, KeyCode::Unknown);
+                        notifications_.error("'" + KeyCodeToString(pressed) + "' is already in use");
+                    }
+                }
+                reassign_idx_ = -1;
+                break;
+            }
+        }
+
+        // Escape to cancel
+        if (io.KeysData[static_cast<int>(KeyCode::Escape)].Down && io.KeysData[static_cast<int>(KeyCode::Escape)].DownDuration < 0.05f) {
+            reassign_idx_ = -1;
+        }
+    }
+
+    // --- Add binding mode --------------------------------------------------
+    if (add_mode_) {
+        float addOverlayY = contentY + availRowH - 80.0f;
+        ImVec2 addOverlayPos(contentX, addOverlayY);
+
+        // Add action name input
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            ImVec2(addOverlayPos.x, addOverlayPos.y),
+            ImVec2(addOverlayPos.x + contentW, addOverlayPos.y + 36.0f),
+            col(0.055f, 0.075f, 0.115f), 4.0f);
+        ImGui::GetWindowDrawList()->AddRect(
+            ImVec2(addOverlayPos.x, addOverlayPos.y),
+            ImVec2(addOverlayPos.x + contentW, addOverlayPos.y + 36.0f),
+            col(0.141f, 0.522f, 0.980f, 0.40f), 4.0f, 0, 1.0f);
+
+        ImGui::SetCursorPosX(addOverlayPos.x + 10.0f);
+        ImGui::SetCursorPosY(addOverlayPos.y + 6.0f);
+        ImGui::PushStyleColor(ImGuiCol_Text, TEXT_PRIMARY);
+        ImGui::InputText("##add_action", add_action_.data(), add_action_.capacity(),
+                         ImGuiInputTextFlags_AutoSelectAll | ImGuiInputTextFlags_NoHorizontalScroll);
+        ImGui::PopStyleColor();
+
+        // Key capture area below
+        float keyAreaY = addOverlayPos.y + 42.0f;
+        std::string keyDisplay = (add_key_ != KeyCode::Unknown) ? KeyCodeToString(add_key_) : "Press a key...";
+        ImVec2 keyDispSize = ImVec2(ImGui::CalcTextSize(keyDisplay.c_str()).x, 20.0f);
+
+        ImGui::GetWindowDrawList()->AddText(
+            ImVec2(contentX + contentW / 2.0f - keyDispSize.x / 2.0f, keyAreaY),
+            add_key_ != KeyCode::Unknown ? col(0.941f, 0.961f, 0.976f) : TEXT_DIM,
+            keyDisplay.c_str());
+
+        // Capture key for new binding
+        ImGuiIO& io2 = ImGui::GetIO();
+        if (add_key_ == KeyCode::Unknown) {
+            for (int k = 0; k < 512; ++k) {
+                if (io2.KeysData[k].Down && io2.KeysData[k].DownDuration < 0.05f) {
+                    KeyCode pressed = static_cast<KeyCode>(k);
+                    if (pressed >= KeyCode::ShiftLeft && pressed <= KeyCode::AltRight) continue;
+                    add_key_ = pressed;
+                    break;
+                }
+            }
+        }
+
+        // Confirm or cancel
+        float confirmY = keyAreaY + 30.0f;
+        float confirmX = contentX + contentW / 2.0f - 80.0f;
+        std::string confirmText = "Confirm (Enter) / Cancel (Esc)";
+        ImVec2 confirmSize = ImVec2(ImGui::CalcTextSize(confirmText.c_str()).x, 16.0f);
+        ImGui::GetWindowDrawList()->AddText(
+            ImVec2(contentX + contentW / 2.0f - confirmSize.x / 2.0f, confirmY),
+            TEXT_SECONDARY, confirmText.c_str());
+
+        if (add_key_ != KeyCode::Unknown && !add_action_.empty()) {
+            if (io2.KeysData[static_cast<int>(KeyCode::Enter)].Down && io2.KeysData[static_cast<int>(KeyCode::Enter)].DownDuration < 0.05f) {
+                if (input_mgr_->bindCustom(add_action_, add_key_)) {
+                    notifications_.success("Bound '" + add_action_ + "' to " + KeyCodeToString(add_key_));
+                } else {
+                    notifications_.error("'" + KeyCodeToString(add_key_) + "' is already in use");
+                }
+                add_mode_ = false;
+                add_key_ = KeyCode::Unknown;
+            }
+            if (io2.KeysData[static_cast<int>(KeyCode::Escape)].Down && io2.KeysData[static_cast<int>(KeyCode::Escape)].DownDuration < 0.05f) {
+                add_mode_ = false;
+                add_key_ = KeyCode::Unknown;
+            }
+        }
+    }
+
+    ImGui::PopClipRect();
+}
+
+// ---------------------------------------------------------------------------
+// KeyCodeToString — human-readable key name for display purposes.
+// ---------------------------------------------------------------------------
+
+std::string KeyCodeToString(KeyCode key) {
+    switch (key) {
+        case KeyCode::A: return "A"; case KeyCode::B: return "B";
+        case KeyCode::C: return "C"; case KeyCode::D: return "D";
+        case KeyCode::E: return "E"; case KeyCode::F: return "F";
+        case KeyCode::G: return "G"; case KeyCode::H: return "H";
+        case KeyCode::I: return "I"; case KeyCode::J: return "J";
+        case KeyCode::K: return "K"; case KeyCode::L: return "L";
+        case KeyCode::M: return "M"; case KeyCode::N: return "N";
+        case KeyCode::O: return "O"; case KeyCode::P: return "P";
+        case KeyCode::Q: return "Q"; case KeyCode::R: return "R";
+        case KeyCode::S: return "S"; case KeyCode::T: return "T";
+        case KeyCode::U: return "U"; case KeyCode::V: return "V";
+        case KeyCode::W: return "W"; case KeyCode::X: return "X";
+        case KeyCode::Y: return "Y"; case KeyCode::Z: return "Z";
+        case KeyCode::D0: return "0"; case KeyCode::D1: return "1";
+        case KeyCode::D2: return "2"; case KeyCode::D3: return "3";
+        case KeyCode::D4: return "4"; case KeyCode::D5: return "5";
+        case KeyCode::D6: return "6"; case KeyCode::D7: return "7";
+        case KeyCode::D8: return "8"; case KeyCode::D9: return "9";
+        case KeyCode::F1: return "F1"; case KeyCode::F2: return "F2";
+        case KeyCode::F3: return "F3"; case KeyCode::F4: return "F4";
+        case KeyCode::F5: return "F5"; case KeyCode::F6: return "F6";
+        case KeyCode::F7: return "F7"; case KeyCode::F8: return "F8";
+        case KeyCode::F9: return "F9"; case KeyCode::F10: return "F10";
+        case KeyCode::F11: return "F11"; case KeyCode::F12: return "F12";
+        case KeyCode::ShiftLeft: return "LShift";
+        case KeyCode::ShiftRight: return "RShift";
+        case KeyCode::ControlLeft: return "LCtrl";
+        case KeyCode::ControlRight: return "RCtrl";
+        case KeyCode::AltLeft: return "LAlt";
+        case KeyCode::AltRight: return "RAlt";
+        case KeyCode::Space: return "Space";
+        case KeyCode::Enter: return "Enter";
+        case KeyCode::Escape: return "Esc";
+        case KeyCode::Backspace: return "Bksp";
+        case KeyCode::Tab: return "Tab";
+        case KeyCode::Up: return "↑";
+        case KeyCode::Down: return "↓";
+        case KeyCode::Left: return "←";
+        case KeyCode::Right: return "→";
+        case KeyCode::Home: return "Home";
+        case KeyCode::End: return "End";
+        case KeyCode::PageUp: return "PgUp";
+        case KeyCode::PageDown: return "PgDn";
+        case KeyCode::Delete: return "Del";
+        default: return "???";
+    }
 }
 
 } // namespace nova::gui

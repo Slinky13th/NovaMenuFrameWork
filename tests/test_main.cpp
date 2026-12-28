@@ -23,6 +23,8 @@ void runInputTests();
 void runConfigTests();
 void runNotificationTests();
 void runGuiTests();
+void runKeybindingTests();
+void runGlobalSearchTests();
 
 int main() {
     runCommandRegistryTests();
@@ -37,6 +39,8 @@ int main() {
     runConfigTests();
     runNotificationTests();
     runGuiTests();
+    runKeybindingTests();
+    runGlobalSearchTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";

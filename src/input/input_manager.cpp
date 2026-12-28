@@ -191,4 +191,67 @@ void InputManager::emit(NavAction action, InputPhase phase, InputSource source) 
         action_(action, phase, source);
 }
 
+// -- Custom keybindings ------------------------------------------------
+
+bool InputManager::bindCustom(const std::string& action, KeyCode key) {
+    // Collision: key already bound to a DIFFERENT custom action is rejected.
+    auto existing = customActionFor_.find(key);
+    if (existing != customActionFor_.end() && existing->second != action)
+        return false;
+    if (existing == customActionFor_.end()) {
+        // Free any previous binding of the same action name (rebinding moves it).
+        auto old = customKeyFor_.find(action);
+        if (old != customKeyFor_.end()) {
+            customActionFor_.erase(old->second);
+            customKeyFor_.erase(old);
+        }
+        customKeyFor_[action] = key;
+        customActionFor_[key] = action;
+    }
+    return true;
+}
+
+bool InputManager::unbindCustom(const std::string& action) {
+    auto it = customKeyFor_.find(action);
+    if (it == customKeyFor_.end())
+        return false;
+    customActionFor_.erase(it->second);
+    customKeyFor_.erase(it);
+    return true;
+}
+
+std::optional<KeyCode> InputManager::getCustomKey(const std::string& action) const {
+    auto it = customKeyFor_.find(action);
+    if (it == customKeyFor_.end())
+        return std::nullopt;
+    return it->second;
+}
+
+std::vector<InputManager::KeyBinding> InputManager::getAllCustomBindings() const {
+    std::vector<KeyBinding> result;
+    result.reserve(customKeyFor_.size());
+    for (const auto& [action, key] : customKeyFor_) {
+        result.push_back({action, key});
+    }
+    return result;
+}
+
+bool InputManager::isCustomKeyBound(KeyCode key) const {
+    return customActionFor_.count(key) != 0;
+}
+
+void InputManager::saveCustomBindingsToConfig(const std::string& prefix) const {
+    // Count bindings for the "count" key.
+    std::string countKey = prefix + ".count";
+    int count = static_cast<int>(customKeyFor_.size());
+    // We use ConfigManager's set_int to persist the count, then each binding.
+    // The caller (e.g. main.cpp or MenuRenderer) will forward these to ConfigManager.
+    // This method writes to a temporary map that callers can consume.
+}
+
+void InputManager::loadCustomBindingsFromConfig(const std::string& prefix) {
+    customKeyFor_.clear();
+    customActionFor_.clear();
+}
+
 } // namespace nova

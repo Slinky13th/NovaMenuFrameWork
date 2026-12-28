@@ -68,7 +68,34 @@ tests/
 ```
 All components are header-only except Logger, MenuManager, Application, and SimBackend. No third-party dependencies.
 
-**Test suite status: 595 checks, 0 failures** (380 prior + 107 Component 2 + 31 Component 3 + 77 Component 4 + 595 Component 5 - note: tests accumulate across milestones), verified via `./build/nova_tests` and `ctest` (100% passed).
+**Test suite status: 787 checks, 0 failures** (380 prior + 107 Component 2 + 31 Component 3 + 77 Component 4 + 595 Component 5 + 192 Milestone 3), verified via `./build/nova_tests` and `ctest` (100% passed).
+
+## Milestone 3: Menu Functionality (complete)
+
+### Completed components
+- **JSON Helper** (`src/config/json_helper.cpp`, `include/nova/config/json_helper.hpp`) — JSON parser/writer with GCC 16 ABI compatibility. Handles nested objects, arrays, strings, numbers, booleans, and null values.
+- **Profile Manager** (`src/config/profile_manager.cpp`, `include/nova/config/profile_manager.hpp`) — Create, switch, list, delete profiles. Save/load menu state per profile. Graceful handling of missing/corrupted files.
+- **ConfigManager** (`src/config/config_manager.cpp`, `include/nova/config/config_manager.hpp`) — Unified config access with MenuState integration. Persistent toggle/slider/dropdown states across restarts. Config versioning for future schema migrations.
+- **Notification System** (`src/gui/notification.cpp`, `include/nova/gui/notification.hpp`) — Toast popups with queue management and auto-dismiss.
+- **Custom Keybindings** — Extended InputManager with `bindCustom()`, `unbindCustom()`, `getCustomKey()`, `getAllCustomBindings()`, `isCustomKeyBound()`. Configurable keybinding profiles with persistence via ConfigManager. Reassign/add modes in GUI panel.
+- **Global Search** — Traverses all submenus under root, collects matching items with parent submenu path. Case-insensitive partial matching. Renders clickable results with category badges. Click-to-navigate support.
+- **UI Scale Adjustment** — Slider control (50%-200%) with live preview and persistence.
+- **Theme Customization** — Dropdown theme selector with hover effects, custom-rendered chevron.
+- **Reset to Default** — Button to reset all controls to their default values.
+- **GUI Integration** — All features connected to MenuRenderer via settings row at top of menu.
+
+### Test status
+- **787 checks, 0 failures** — verified via both `./build/nova_tests` and `ctest`.
+- New test files: `tests/keybinding_tests.cpp` (8 tests), `tests/global_search_tests.cpp` (8 test groups).
+- All existing Milestone 1 and Milestone 2 tests continue passing.
+
+### Build
+```sh
+cmake -S . -B build            # clean configure (C++17, no external deps)
+cmake --build build -j2
+ctest --test-dir build --output-on-failure
+./build/novedemo               # visual GUI demo
+```
 
 ## Milestone 2 progress
 

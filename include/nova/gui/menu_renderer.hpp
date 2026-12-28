@@ -12,17 +12,27 @@
 #include <string>
 #include <vector>
 
+#include "nova/core/types.hpp"
+
+#ifdef NOVA_SIM_GUI
+#include "imgui.h"
+#endif
+
 namespace nova {
 class MenuManager;
 class Submenu;
 class Item;
 enum class MenuItemType;
+enum class KeyCode;
+class InputManager;
 }
 
 namespace nova::config {
 class ConfigManager;
 }
 
+// notification.hpp is self-contained (manages its own namespace); include it
+// outside the nova::gui block to avoid leaking into system headers.
 #include "nova/gui/notification.hpp"
 
 namespace nova::gui {
@@ -128,9 +138,15 @@ public:
     // Apply UI scale from ui_scale_pct_ to the current font.
     void applyUIScale();
 
+    // Render the keybindings editor panel.
+    void renderKeybindingEditor(const ImVec2& winPos, float winW, float availH);
+
     // Set a callback invoked when the reset-to-default button is pressed.
     using ResetCallback = std::function<void()>;
     void setResetCallback(ResetCallback cb) { reset_callback_ = std::move(cb); }
+
+    // Set the InputManager for keybinding queries (optional).
+    void setInputManager(nova::InputManager* mgr) { input_mgr_ = mgr; }
 
 private:
     // Render one category (top-level submenu) as a collapsible section.
@@ -161,6 +177,21 @@ private:
 
     // Notification manager for toast messages.
     NotificationManager notifications_;
+
+    // InputManager reference for keybinding queries (set via setInputManager).
+    nova::InputManager* input_mgr_{nullptr};
+
+private:
+
+    // Keybinding editor state (reassign / add modes).
+    int reassign_idx_{-1};
+    KeyCode reassign_key_{KeyCode::Unknown};
+    bool add_mode_{false};
+    KeyCode add_key_{KeyCode::Unknown};
+    std::string add_action_;
 };
+
+// Convert a KeyCode enum value to a human-readable string for display.
+std::string KeyCodeToString(KeyCode key);
 
 } // namespace nova::gui

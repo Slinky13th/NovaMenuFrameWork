@@ -26,6 +26,7 @@
 #include "nova/core/menu.hpp"
 #include "nova/core/menu_manager.hpp"
 #include "nova/input/input_manager.hpp"
+#include "nova/input/keybindings.hpp"
 #include "nova/gui/menu_renderer.hpp"
 #include "nova/config/config_manager.hpp"
 
@@ -87,6 +88,11 @@ nova::Submenu* buildDemoMenu() {
     root->addRaw(world);
 
     // --- Settings category ---
+    // --- Keybindings category ---
+    auto* keybindings = new nova::Submenu("Keybindings");
+    root->addRaw(keybindings);
+
+    // --- Settings category ---
     auto* settings = new nova::Submenu("Settings");
     auto* volume = settings->add<nova::IntRange>("Master Volume", 0, 100, 75);
     (void)volume;
@@ -112,6 +118,11 @@ nova::Submenu* buildDemoMenu() {
     world->add<nova::Choice>("Weather", std::vector<std::string>{"Clear", "Rainy", "Foggy", "Snowy"});
     root->addRaw(world);
 
+    // --- Keybindings category ---
+    auto* keybindings = new nova::Submenu("Keybindings");
+    root->addRaw(keybindings);
+
+    // --- Settings category ---
     auto* settings = new nova::Submenu("Settings");
     settings->add<nova::IntRange>("Master Volume", 0, 100, 75);
     settings->add<nova::FloatRange>("Mouse Sensitivity", 0.1f, 5.0f, 1.0f);
@@ -120,10 +131,9 @@ nova::Submenu* buildDemoMenu() {
 
     return root;
 }
-#endif
+#endif // NOVA_SIM_GUI
 
 #ifdef NOVA_SIM_GUI
-
 void runGuiDemo() {
     nova::Logger::instance().init("nova_menu.log");
     nova::Logger::instance().info("NovaMenuFramework (sim+gui) starting");
@@ -166,6 +176,11 @@ void runGuiDemo() {
     nova::InputManager inputMgr;
     inputMgr.attach(backend.eventBus());
     inputMgr.resetToDefaults();
+
+    // Load custom keybindings from config (if any).
+    if (configMgr.ready()) {
+        nova::input::loadFromConfig(inputMgr, configMgr, "keybindings");
+    }
 
     // Wire the bus.
     backend.eventBus().onUpdate([&app] { app.update(); });
@@ -223,6 +238,11 @@ void runGuiDemo() {
     backend.stop();
     // Persist final state to config file before shutdown.
     backend.saveConfig();
+
+    // Save custom keybindings to config.
+    if (configMgr.ready()) {
+        nova::input::saveToConfig(inputMgr, configMgr, "keybindings");
+    }
     app.shutdown();
 
     nova::Logger::instance().info("NovaMenuFramework (sim+gui) finished");

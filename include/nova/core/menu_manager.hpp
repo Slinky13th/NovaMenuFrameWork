@@ -33,6 +33,9 @@ public:
     }
     // Depth from root, for indentation.
     size_t depth() const { return stack_.empty() ? 0 : stack_.size() - 1; }
+    // Access the root submenu (used by global search).
+    Submenu* getRoot() { return root_; }
+    const Submenu* getRoot() const { return root_; }
     void reset() {
         stack_.clear();
         selection_.clear();
