@@ -13,6 +13,8 @@
 #include "nova/gui/menu_renderer.hpp"
 #include "nova/core/menu_manager.hpp"
 #include "nova/core/menu.hpp"
+#include "nova/config/config_manager.hpp"
+#include "nova/gui/notification.hpp"
 #include "imgui.h"
 
 #include <algorithm>
@@ -161,6 +163,9 @@ bool MenuRenderer::draw() {
     if (!manager_) return false;
 
     bool closeRequested = false;
+
+    // Update toast notifications (uses ImGui delta time).
+    notifications_.update(ImGui::GetIO().DeltaTime);
 
     // --- Layout constants (proportional to window size) ---------------------
     ImVec2 winPos = ImGui::GetWindowPos();
@@ -1216,6 +1221,196 @@ bool MenuRenderer::draw() {
         ImGui::Dummy(ImVec2(0, availContentH));
     }
 
+    // --- Settings row: theme selector + reset-to-default ----------------------
+    {
+        constexpr float SETTINGS_H = 56.0f;
+
+        // Recompute contentTop for the settings panel (mirrors the content block logic).
+        auto* sub_now = manager_->currentSubmenu();
+        const bool is_top = sub_now && (manager_->depth() == 0);
+        float contentTop_now = is_top
+            ? (winPos.y + PAD_LEFT + HEADER_H + 10 + SUBTAB_H + 6 + 14 + SEARCH_H + 14)
+            : (winPos.y + PAD_LEFT + HEADER_H + 72.0f);
+
+        float settingsY = winPos.y + availH - FOOTER_Y_OFFSET - SETTINGS_H - 12.0f;
+        if (settingsY < contentTop_now) settingsY = contentTop_now;
+
+        float settingsPad = 40.0f;
+        float settingsW = winW - settingsPad * 2.0f;
+        ImVec2 settingsPos(winPos.x + settingsPad, settingsY);
+
+        // Settings panel background
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            settingsPos, ImVec2(settingsPos.x + settingsW, settingsY + SETTINGS_H),
+            col(0.05f, 0.08f, 0.14f, 0.85f), 8.0f);
+
+        // Top accent line
+        ImGui::GetWindowDrawList()->AddLine(
+            ImVec2(settingsPos.x + 16.0f, settingsY),
+            ImVec2(settingsPos.x + settingsW - 16.0f, settingsY),
+            col(0.141f, 0.522f, 0.980f, 0.20f));
+
+        // --- Theme selector dropdown -------------------------------------------
+        {
+            const auto& themes = getAvailableThemes();
+            int currentThemeIdx = 0;
+            for (int i = 0; i < static_cast<int>(themes.size()); ++i) {
+                if (themes[i] == current_theme_) { currentThemeIdx = i; break; }
+            }
+
+            float themeBtnW = 160.0f;
+            float themeBtnH = 32.0f;
+            ImVec2 themePos(settingsPos.x + 16.0f, settingsY + (SETTINGS_H - themeBtnH) / 2.0f);
+
+            // Dropdown label
+            ImGui::GetWindowDrawList()->AddText(
+                ImVec2(themePos.x, themePos.y - 14.0f), TEXT_SECONDARY, "Theme");
+
+            bool themeHovered = ImGui::IsMouseHoveringRect(
+                themePos, ImVec2(themePos.x + themeBtnW, themePos.y + themeBtnH));
+
+            // Dropdown background
+            ImU32 themeBg = themeHovered ? col(0.08f, 0.18f, 0.35f) : col(0.055f, 0.075f, 0.115f);
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                themePos, ImVec2(themePos.x + themeBtnW, themePos.y + themeBtnH), themeBg, 6.0f);
+
+            // Border
+            ImU32 themeBorder = themeHovered ? BORDER_ACTIVE : BORDER_SUBTLE;
+            ImGui::GetWindowDrawList()->AddRect(
+                themePos, ImVec2(themePos.x + themeBtnW, themePos.y + themeBtnH),
+                themeBorder, 6.0f, 0, 1.5f);
+
+            // Current theme text (left)
+            ImVec2 themeTxtPos(ImVec2(themePos.x + 10.0f, themePos.y + themeBtnH / 2.0f - 7.0f));
+            ImGui::GetWindowDrawList()->AddText(themeTxtPos, TEXT_PRIMARY, current_theme_.c_str());
+
+            // Chevron (right)
+            float chevX = themePos.x + themeBtnW - 18.0f;
+            float chevY = themePos.y + themeBtnH / 2.0f;
+            ImGui::GetWindowDrawList()->AddLine(
+                ImVec2(chevX, chevY - 3.0f), ImVec2(chevX + 6.0f, chevY - 3.0f), TEXT_SECONDARY);
+            ImGui::GetWindowDrawList()->AddLine(
+                ImVec2(chevX + 1.5f, chevY - 1.5f), ImVec2(chevX + 4.5f, chevY - 1.5f), TEXT_SECONDARY);
+
+            // Click to open combo — build C-string array for ImGui::Combo
+            if (themeHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                std::vector<const char*> cstr_items;
+                cstr_items.reserve(themes.size());
+                for (const auto& t : themes) cstr_items.push_back(t.c_str());
+
+                int comboIdx = currentThemeIdx;
+                if (ImGui::Combo("##theme_combo", &comboIdx,
+                            cstr_items.data(), static_cast<int>(cstr_items.size()))) {
+                    current_theme_ = themes[comboIdx];
+                    config_->set_string("theme", current_theme_);
+                    // Apply the new theme's UI scale (re-apply font scaling).
+                    applyUIScale();
+
+                    // Persist immediately.
+                    if (config_) config_->save();
+                }
+                ImGui::PopStyleColor(5);
+            }
+        }
+
+        // --- UI Scale slider -------------------------------------------------
+        {
+            float scaleBtnW = 160.0f;
+            float scaleBtnH = 32.0f;
+            ImVec2 scalePos(settingsPos.x + settingsPad + 200.0f,
+                            settingsY + (SETTINGS_H - scaleBtnH) / 2.0f);
+
+            // Label
+            ImGui::GetWindowDrawList()->AddText(
+                ImVec2(scalePos.x, scalePos.y - 14.0f), TEXT_SECONDARY, "UI Scale");
+
+            // Background pill
+            float sliderX = scalePos.x + 5.0f;
+            float sliderY = scalePos.y + scaleBtnH / 2.0f - 4.0f;
+            float sliderW = scaleBtnW - 10.0f;
+            float sliderH = 8.0f;
+
+            // Track background
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                ImVec2(sliderX, sliderY), ImVec2(sliderX + sliderW, sliderY + sliderH),
+                col(0.055f, 0.075f, 0.115f), 4.0f);
+
+            // Filled portion
+            float scaleFrac = (static_cast<float>(ui_scale_pct_) - 50.0f) / 100.0f; // 50-200% → 0-1
+            float clampedFrac = std::clamp(scaleFrac, 0.0f, 1.0f);
+            if (clampedFrac > 0.001f) {
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImVec2(sliderX, sliderY),
+                    ImVec2(sliderX + sliderW * clampedFrac, sliderY + sliderH),
+                    BLUE_PRIMARY, 4.0f);
+            }
+
+            // Grabber dot
+            float grabX = sliderX + sliderW * clampedFrac;
+            ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(grabX, sliderY + sliderH / 2.0f), 6.0f, BLUE_BRIGHT);
+
+            // Value text
+            char scaleBuf[8];
+            snprintf(scaleBuf, sizeof(scaleBuf), "%d%%", ui_scale_pct_);
+            float valW = ImGui::CalcTextSize(scaleBuf).x;
+            ImVec2 valPos(ImVec2(scalePos.x + scaleBtnW - 5.0f - valW, scalePos.y + scaleBtnH / 2.0f - 7.0f));
+            ImGui::GetWindowDrawList()->AddText(valPos, BLUE_BRIGHT, scaleBuf);
+
+            // Interaction
+            ImVec2 mouse = ImGui::GetIO().MousePos;
+            bool scaleHovered = (mouse.x >= sliderX && mouse.x <= sliderX + sliderW &&
+                                 mouse.y >= sliderY - 6.0f && mouse.y <= sliderY + sliderH + 6.0f);
+            if (scaleHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                float newFrac = std::clamp((mouse.x - sliderX) / sliderW, 0.0f, 1.0f);
+                int newScale = static_cast<int>(50.0f + newFrac * 150.0f); // 50-200%
+                newScale = std::clamp(newScale, 50, 200);
+                ui_scale_pct_ = newScale;
+                if (config_) {
+                    config_->set_int("ui_scale", ui_scale_pct_);
+                    applyUIScale();
+                    config_->save();
+                }
+            }
+        }
+
+        // --- Reset to default button -------------------------------------------
+        {
+            constexpr float resetBtnW = 140.0f;
+            constexpr float resetBtnH = 32.0f;
+            ImVec2 resetPos(settingsPos.x + settingsW - resetBtnW - 16.0f,
+                            settingsY + (SETTINGS_H - resetBtnH) / 2.0f);
+
+            bool resetHovered = ImGui::IsMouseHoveringRect(
+                resetPos, ImVec2(resetPos.x + resetBtnW, resetPos.y + resetBtnH));
+
+            // Button background
+            ImU32 resetBg = resetHovered ? col(0.15f, 0.35f, 0.55f) : col(0.08f, 0.16f, 0.32f);
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                resetPos, ImVec2(resetPos.x + resetBtnW, resetPos.y + resetBtnH), resetBg, 6.0f);
+
+            // Border
+            ImU32 resetBorder = resetHovered ? col(0.50f, 0.75f, 1.00f, 0.80f) : col(0.141f, 0.522f, 0.980f, 0.35f);
+            ImGui::GetWindowDrawList()->AddRect(
+                resetPos, ImVec2(resetPos.x + resetBtnW, resetPos.y + resetBtnH),
+                resetBorder, 6.0f, 0, 1.5f);
+
+            // Button text (centered)
+            ImVec2 resetTxtPos(ImVec2(resetPos.x + resetBtnW / 2.0f - ImGui::CalcTextSize("Reset to Defaults").x / 2.0f,
+                                       resetPos.y + resetBtnH / 2.0f - 7.0f));
+            ImGui::GetWindowDrawList()->AddText(resetTxtPos,
+                resetHovered ? TEXT_PRIMARY : TEXT_SECONDARY, "Reset to Defaults");
+
+            // Click handler
+            if (resetHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                resetToDefaults();
+                // Also call the external callback if registered.
+                if (reset_callback_) {
+                    reset_callback_();
+                }
+            }
+        }
+    }
+
     // --- Footer: detached rounded hotkey bar --------------------------------
     {
         constexpr float PAD_RIGHT = 20.0f;
@@ -1249,6 +1444,9 @@ bool MenuRenderer::draw() {
 
     // Close requested via X button (returned to caller)
     (void)closeRequested;
+
+    // Draw toast notifications in bottom-right corner.
+    notifications_.draw();
 
     return closeRequested;
 }
@@ -1533,6 +1731,127 @@ int MenuRenderer::getStateFieldIndex(int catIdx, MenuItemType type, int localIdx
     if (type == MenuItemType::IntRange || type == MenuItemType::FloatRange)
         return rangeOff[std::min(3, std::max(0, catIdx))] + localIdx;
     return -1;
+}
+
+// ---------------------------------------------------------------------------
+// loadConfig — read persisted values from ConfigManager into runtime state.
+// ---------------------------------------------------------------------------
+
+void MenuRenderer::loadConfig() {
+    if (!config_) return;
+
+    // UI scale (percentage).
+    ui_scale_pct_ = config_->get_int("ui_scale", 100);
+
+    // Current theme name.
+    current_theme_ = config_->get_string("theme", "Nova Dark");
+
+    // MenuState persistence keys — load each persisted field.
+    menu_state_.godmode_enabled            = config_->get_bool("menu.godmode_enabled", false);
+    menu_state_.no_ragdoll_enabled         = config_->get_bool("menu.no_ragdoll_enabled", false);
+    menu_state_.run_speed_multiplier       = static_cast<float>(config_->get_float("menu.run_speed_multiplier", 1.0));
+    menu_state_.swim_speed_multiplier      = static_cast<float>(config_->get_float("menu.swim_speed_multiplier", 1.0));
+    menu_state_.health                     = static_cast<float>(config_->get_float("menu.health", 200.0));
+    menu_state_.armor                      = static_cast<float>(config_->get_float("menu.armor", 0.0));
+    menu_state_.infinite_ammo_enabled      = config_->get_bool("menu.infinite_ammo_enabled", false);
+    menu_state_.no_recoil_enabled          = config_->get_bool("menu.no_recoil_enabled", false);
+    menu_state_.rapid_fire_enabled         = config_->get_bool("menu.rapid_fire_enabled", false);
+    menu_state_.weapon_damage_multiplier   = static_cast<float>(config_->get_float("menu.weapon_damage_multiplier", 1.0));
+    menu_state_.reload_speed_multiplier    = static_cast<float>(config_->get_float("menu.reload_speed_multiplier", 1.0));
+    menu_state_.ammo_count                 = config_->get_int("menu.ammo_count", 500);
+    menu_state_.freeze_time_enabled        = config_->get_bool("menu.freeze_time_enabled", false);
+    menu_state_.gravity_scale              = static_cast<float>(config_->get_float("menu.gravity_scale", 1.0));
+    menu_state_.time_factor                = static_cast<float>(config_->get_float("menu.time_factor", 1.0));
+    menu_state_.weather_index              = config_->get_int("menu.weather_index", 0);
+    menu_state_.wanted_level               = config_->get_int("menu.wanted_level", 0);
+    menu_state_.spectate_enabled           = config_->get_bool("menu.spectate_enabled", false);
+    menu_state_.spectate_target            = config_->get_int("menu.spectate_target", 0);
+    menu_state_.move_speed_multiplier      = static_cast<float>(config_->get_float("menu.move_speed_multiplier", 1.0));
+    menu_state_.jump_force_multiplier      = static_cast<float>(config_->get_float("menu.jump_force_multiplier", 1.0));
+
+    // Apply loaded UI scale to the current font.
+    applyUIScale();
+}
+
+// ---------------------------------------------------------------------------
+// saveConfig — write runtime state back to ConfigManager for persistence.
+// ---------------------------------------------------------------------------
+
+void MenuRenderer::saveConfig() const {
+    if (!config_) return;
+
+    // UI settings (non-menu-state).
+    config_->set_int("ui_scale", ui_scale_pct_);
+    config_->set_string("theme", current_theme_);
+
+    // MenuState fields — persist all toggle/stepper values.
+    config_->set_bool("menu.godmode_enabled", menu_state_.godmode_enabled);
+    config_->set_bool("menu.no_ragdoll_enabled", menu_state_.no_ragdoll_enabled);
+    config_->set_float("menu.run_speed_multiplier", static_cast<double>(menu_state_.run_speed_multiplier));
+    config_->set_float("menu.swim_speed_multiplier", static_cast<double>(menu_state_.swim_speed_multiplier));
+    config_->set_float("menu.health", static_cast<double>(menu_state_.health));
+    config_->set_float("menu.armor", static_cast<double>(menu_state_.armor));
+    config_->set_bool("menu.infinite_ammo_enabled", menu_state_.infinite_ammo_enabled);
+    config_->set_bool("menu.no_recoil_enabled", menu_state_.no_recoil_enabled);
+    config_->set_bool("menu.rapid_fire_enabled", menu_state_.rapid_fire_enabled);
+    config_->set_float("menu.weapon_damage_multiplier", static_cast<double>(menu_state_.weapon_damage_multiplier));
+    config_->set_float("menu.reload_speed_multiplier", static_cast<double>(menu_state_.reload_speed_multiplier));
+    config_->set_int("menu.ammo_count", menu_state_.ammo_count);
+    config_->set_bool("menu.freeze_time_enabled", menu_state_.freeze_time_enabled);
+    config_->set_float("menu.gravity_scale", static_cast<double>(menu_state_.gravity_scale));
+    config_->set_float("menu.time_factor", static_cast<double>(menu_state_.time_factor));
+    config_->set_int("menu.weather_index", menu_state_.weather_index);
+    config_->set_int("menu.wanted_level", menu_state_.wanted_level);
+    config_->set_bool("menu.spectate_enabled", menu_state_.spectate_enabled);
+    config_->set_int("menu.spectate_target", menu_state_.spectate_target);
+    config_->set_float("menu.move_speed_multiplier", static_cast<double>(menu_state_.move_speed_multiplier));
+    config_->set_float("menu.jump_force_multiplier", static_cast<double>(menu_state_.jump_force_multiplier));
+
+    // Persist to disk via ConfigManager.
+    config_->save();
+}
+
+// ---------------------------------------------------------------------------
+// resetToDefaults — reset all runtime state and notify via notification.
+// ---------------------------------------------------------------------------
+
+void MenuRenderer::resetToDefaults() {
+    menu_state_.reset();
+
+    if (config_) {
+        config_->reset_to_defaults();
+    }
+
+    // Show a confirmation notification via the real toast system.
+    notifications_.success("Settings reset to defaults");
+}
+
+// ---------------------------------------------------------------------------
+// applyUIScale — update the current font size based on ui_scale_pct_.
+// ---------------------------------------------------------------------------
+
+void MenuRenderer::applyUIScale() {
+    if (!config_) return;
+    ImGuiIO& io = ImGui::GetIO();
+    float scale = static_cast<float>(ui_scale_pct_) / 100.0f;
+    // Scale all fonts in the atlas uniformly.
+    for (int i = 0; i < io.Fonts->Fonts.Size; ++i) {
+        io.Fonts->Fonts[i]->Scale = scale;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// getAvailableThemes — return list of available theme presets.
+// ---------------------------------------------------------------------------
+
+const std::vector<std::string>& MenuRenderer::getAvailableThemes() {
+    static const std::vector<std::string> themes = {
+        "Nova Dark",
+        "Midnight Blue",
+        "Obsidian",
+        "Aurora"
+    };
+    return themes;
 }
 
 } // namespace nova::gui

@@ -76,7 +76,7 @@ find_package(Threads REQUIRED)
 target_link_libraries(nova_menu PRIVATE Threads::Threads)
 
 # Unit tests
-add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp tests/backend_tests.cpp tests/input_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp src/backends/sim_backend.cpp src/input/input_manager.cpp)
+add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp tests/backend_tests.cpp tests/input_tests.cpp tests/config_tests.cpp tests/notification_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp src/backends/sim_backend.cpp src/input/input_manager.cpp src/config/json_helper.cpp src/config/profile_manager.cpp src/config/config_manager.cpp)
 target_include_directories(nova_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
@@ -92,7 +92,7 @@ if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
     pkg_check_modules(SDL2 QUIET sdl2)
     if (SDL2_FOUND)
         find_package(OpenGL QUIET)
-        target_sources(nova_tests PRIVATE tests/gui_tests.cpp src/gui/sdl_renderer.cpp src/gui/menu_renderer.cpp src/gui/font_loader.cpp)
+        target_sources(nova_tests PRIVATE tests/gui_tests.cpp tests/notification_tests.cpp src/gui/sdl_renderer.cpp src/gui/menu_renderer.cpp src/gui/notification.cpp src/gui/font_loader.cpp)
         set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
         target_compile_definitions(nova_tests PRIVATE NOVA_SIM_GUI=1)
         target_include_directories(nova_tests PRIVATE
@@ -137,8 +137,12 @@ if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
         )
         target_compile_definitions(novedemo PRIVATE NOVA_SIM_GUI=1)
         target_sources(novedemo PRIVATE
+            src/config/json_helper.cpp
+            src/config/profile_manager.cpp
+            src/config/config_manager.cpp
             src/gui/sdl_renderer.cpp
             src/gui/menu_renderer.cpp
+            src/gui/notification.cpp
             src/gui/font_loader.cpp
             src/core/logger.cpp
             src/core/menu_manager.cpp

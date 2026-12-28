@@ -21,6 +21,10 @@ namespace nova {
 SimBackend::SimBackend() = default;
 SimBackend::~SimBackend() {
 #if NOVA_SIM_GUI
+    if (menu_renderer_) {
+        delete menu_renderer_;
+        menu_renderer_ = nullptr;
+    }
     if (renderer_) {
         renderer_->destroy();
         delete renderer_;
@@ -50,6 +54,22 @@ void SimBackend::setMenuManager(MenuManager* mgr) {
     menuMgr_ = mgr;
 }
 
+void SimBackend::setConfigManager(config::ConfigManager* cfg) {
+    config_ = cfg;
+}
+
+void SimBackend::saveConfig() {
+    if (!menuMgr_ || !config_) return;
+    // Use the persistent menu_renderer_ instance (created in stepEnd) so we
+    // save the user-modified state, not fresh defaults from a temporary.
+#if NOVA_SIM_GUI
+    if (menu_renderer_) {
+        menu_renderer_->setConfigManager(config_);
+        menu_renderer_->saveConfig();
+    }
+#endif
+}
+
 #if NOVA_SIM_GUI
 void SimBackend::stepBegin() {
     if (!renderer_) return;
@@ -61,9 +81,17 @@ void SimBackend::stepEnd() {
     if (!renderer_) return;
     // Render GUI overlay if menu manager is set.
     if (menuMgr_ && guiActive_) {
-        gui::MenuRenderer menuRend;
-        menuRend.setMenuManager(menuMgr_);
-        menuRend.draw();
+        if (!menu_renderer_) {
+            menu_renderer_ = new gui::MenuRenderer();
+            menu_renderer_->setMenuManager(menuMgr_);
+            menu_renderer_->setConfigManager(config_);
+            menu_renderer_->loadConfig();
+        }
+        menu_renderer_->draw();
+        // Persist runtime state to config each frame.
+        if (config_) {
+            menu_renderer_->saveConfig();
+        }
     }
     renderer_->endFrame();
     renderer_->swapBuffers();

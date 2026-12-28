@@ -27,6 +27,7 @@
 #include "nova/core/menu_manager.hpp"
 #include "nova/input/input_manager.hpp"
 #include "nova/gui/menu_renderer.hpp"
+#include "nova/config/config_manager.hpp"
 
 #ifdef NOVA_SIM_GUI
 #include <SDL.h>
@@ -154,6 +155,13 @@ void runGuiDemo() {
     backend.enableGui("Nova Menu Demo", 1024, 768);
     backend.setMenuManager(&menuMgr);
 
+    // Config manager for persistence (settings, themes, UI scale).
+    nova::config::ConfigManager configMgr;
+    if (!configMgr.init("nova_config/", "default")) {
+        std::cerr << "Failed to initialize config manager." << std::endl;
+    }
+    backend.setConfigManager(&configMgr);
+
     // Input handling.
     nova::InputManager inputMgr;
     inputMgr.attach(backend.eventBus());
@@ -213,6 +221,8 @@ void runGuiDemo() {
     }
 
     backend.stop();
+    // Persist final state to config file before shutdown.
+    backend.saveConfig();
     app.shutdown();
 
     nova::Logger::instance().info("NovaMenuFramework (sim+gui) finished");

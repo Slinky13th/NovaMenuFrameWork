@@ -10,6 +10,7 @@
 #pragma once
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace nova {
 class MenuManager;
@@ -17,6 +18,12 @@ class Submenu;
 class Item;
 enum class MenuItemType;
 }
+
+namespace nova::config {
+class ConfigManager;
+}
+
+#include "nova/gui/notification.hpp"
 
 namespace nova::gui {
 
@@ -97,11 +104,33 @@ public:
     // Get the current MenuManager (nullptr if not set).
     nova::MenuManager* getMenuManager() const { return manager_; }
 
+    // Set the config manager for UI scale, theme, and persistence.
+    void setConfigManager(nova::config::ConfigManager* cfg) { config_ = cfg; }
+
+    // Load config values into runtime state (called once after init).
+    void loadConfig();
+
+    // Save runtime state to config (call when settings change or on close).
+    void saveConfig() const;
+
+    // Reset all MenuState fields to defaults and notify.
+    void resetToDefaults();
+
     // Draw the menu overlay. Returns true if the user requested close (X button).
     bool draw();
 
     // Dark theme setup (called once after ImGui::CreateContext()).
     static void setupDarkTheme();
+
+    // Available themes for the theme selector.
+    static const std::vector<std::string>& getAvailableThemes();
+
+    // Apply UI scale from ui_scale_pct_ to the current font.
+    void applyUIScale();
+
+    // Set a callback invoked when the reset-to-default button is pressed.
+    using ResetCallback = std::function<void()>;
+    void setResetCallback(ResetCallback cb) { reset_callback_ = std::move(cb); }
 
 private:
     // Render one category (top-level submenu) as a collapsible section.
@@ -117,8 +146,21 @@ private:
     int getStateFieldIndex(int catIdx, nova::MenuItemType type, int localIdx) const;
 
     nova::MenuManager* manager_{nullptr};
+    nova::config::ConfigManager* config_{nullptr};
     std::string search_;
     MenuState menu_state_;  // runtime toggle/stepper state for all card controls
+
+    // UI scale as percentage (default 100).
+    int ui_scale_pct_{100};
+
+    // Currently selected theme name.
+    std::string current_theme_{"Nova Dark"};
+
+    // Reset-to-default callback (externally registered).
+    ResetCallback reset_callback_{nullptr};
+
+    // Notification manager for toast messages.
+    NotificationManager notifications_;
 };
 
 } // namespace nova::gui

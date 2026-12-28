@@ -25,6 +25,11 @@
 
 namespace nova::gui {
 class SdlRenderer;
+class MenuRenderer;
+}
+
+namespace nova::config {
+class ConfigManager;
 }
 
 namespace nova {
@@ -79,6 +84,12 @@ public:
     // Get the current MenuManager (nullptr if not set).
     class MenuManager* getMenuManager() const { return menuMgr_; }
 
+    // Set the ConfigManager for config persistence.
+    void setConfigManager(class config::ConfigManager* cfg);
+
+    // Save all renderer state to config (call before shutdown).
+    void saveConfig();
+
     // True when GUI mode is active (window is running).
     bool guiActive() const { return guiActive_; }
 
@@ -88,7 +99,9 @@ public:
 
 private:
     gui::SdlRenderer* renderer_{nullptr};
+    gui::MenuRenderer* menu_renderer_{nullptr};
     class MenuManager* menuMgr_{nullptr};
+    class config::ConfigManager* config_{nullptr};
     bool guiActive_{false};
 };
 
