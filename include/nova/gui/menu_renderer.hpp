@@ -9,26 +9,95 @@
 
 #pragma once
 #include <functional>
+#include <string>
 
 namespace nova {
 class MenuManager;
 class Submenu;
 class Item;
+enum class MenuItemType;
 }
 
 namespace nova::gui {
+
+// ---------------------------------------------------------------------------
+// MenuState — runtime toggle/stepper state for all card controls.
+// Populated from the menu tree at init; mutated in-place by ImGui widgets.
+// Backend hooks should read/write these fields to persist game-state changes.
+// ---------------------------------------------------------------------------
+
+struct MenuState {
+    // --- Card 1: Self / Gameplay ------------------------------------------
+    bool godmode_enabled            = false;
+    bool no_ragdoll_enabled         = false;
+    float run_speed_multiplier      = 1.0f;
+    float swim_speed_multiplier     = 1.0f;
+    float health                    = 200.0f;
+    float armor                     = 0.0f;
+
+    // --- Card 2: Weapons ---------------------------------------------------
+    bool infinite_ammo_enabled      = false;
+    bool no_recoil_enabled          = false;
+    bool rapid_fire_enabled         = false;
+    float weapon_damage_multiplier  = 1.0f;
+    float reload_speed_multiplier   = 1.0f;
+    int   ammo_count                = 500;
+
+    // --- Card 3: World -----------------------------------------------------
+    bool freeze_time_enabled        = false;
+    float gravity_scale             = 1.0f;
+    float time_factor               = 1.0f;
+    int   weather_index             = 0;
+
+    // --- Card 4: Player ----------------------------------------------------
+    int   wanted_level              = 0;
+    bool  spectate_enabled          = false;
+    int   spectate_target           = 0;
+    float move_speed_multiplier     = 1.0f;
+    float jump_force_multiplier     = 1.0f;
+
+    // --- Reset all to defaults ---------------------------------------------
+    void reset() {
+        godmode_enabled            = false;
+        no_ragdoll_enabled         = false;
+        run_speed_multiplier       = 1.0f;
+        swim_speed_multiplier      = 1.0f;
+        health                     = 200.0f;
+        armor                      = 0.0f;
+        infinite_ammo_enabled      = false;
+        no_recoil_enabled          = false;
+        rapid_fire_enabled         = false;
+        weapon_damage_multiplier   = 1.0f;
+        reload_speed_multiplier    = 1.0f;
+        ammo_count                 = 500;
+        freeze_time_enabled        = false;
+        gravity_scale              = 1.0f;
+        time_factor                = 1.0f;
+        weather_index              = 0;
+        wanted_level               = 0;
+        spectate_enabled           = false;
+        spectate_target            = 0;
+        move_speed_multiplier      = 1.0f;
+        jump_force_multiplier      = 1.0f;
+    }
+};
+
+// ---------------------------------------------------------------------------
+// MenuRenderer — ImGui overlay for the NovaMenu mod menu.
+// Lives in nova::gui alongside MenuState so it can reference both directly.
+// ---------------------------------------------------------------------------
 
 class MenuRenderer {
 public:
     MenuRenderer() = default;
 
     // Set the MenuManager this renderer draws for. Must be called before draw().
-    void setMenuManager(MenuManager* mgr) { manager_ = mgr; }
+    void setMenuManager(nova::MenuManager* mgr) { manager_ = mgr; }
 
     // Get the current MenuManager (nullptr if not set).
-    MenuManager* getMenuManager() const { return manager_; }
+    nova::MenuManager* getMenuManager() const { return manager_; }
 
-    // Draw the menu overlay. Returns true if the user requested close (Escape).
+    // Draw the menu overlay. Returns true if the user requested close (X button).
     bool draw();
 
     // Dark theme setup (called once after ImGui::CreateContext()).
@@ -36,7 +105,7 @@ public:
 
 private:
     // Render one category (top-level submenu) as a collapsible section.
-    void renderCategory(const Submenu* cat, const char* name);
+    void renderCategory(const nova::Submenu* cat, const char* name);
 
     // Render all items in the current submenu.
     void renderItems();
@@ -44,7 +113,12 @@ private:
     // Render individual nova::MenuItem subclasses.
     void renderItem(const nova::Item* item);
 
-    MenuManager* manager_{nullptr};
+    // Sync helpers: map visible items to MenuState fields by category + type index.
+    int getStateFieldIndex(int catIdx, nova::MenuItemType type, int localIdx) const;
+
+    nova::MenuManager* manager_{nullptr};
+    std::string search_;
+    MenuState menu_state_;  // runtime toggle/stepper state for all card controls
 };
 
 } // namespace nova::gui

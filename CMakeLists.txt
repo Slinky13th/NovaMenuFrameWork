@@ -7,9 +7,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(NOVA_BUILD_SIM "Build desktop simulation frontend" ON)
 
-file(GLOB_RECURSE NOVA_SOURCES
-    "src/*.cpp"
-)
+file(GLOB_RECURSE NOVA_SOURCES "src/*.cpp")
+list(FILTER NOVA_SOURCES EXCLUDE REGEX "src/demo/")
 
 add_executable(nova_menu ${NOVA_SOURCES})
 
@@ -93,7 +92,7 @@ if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
     pkg_check_modules(SDL2 QUIET sdl2)
     if (SDL2_FOUND)
         find_package(OpenGL QUIET)
-        target_sources(nova_tests PRIVATE tests/gui_tests.cpp src/gui/sdl_renderer.cpp src/gui/menu_renderer.cpp)
+        target_sources(nova_tests PRIVATE tests/gui_tests.cpp src/gui/sdl_renderer.cpp src/gui/menu_renderer.cpp src/gui/font_loader.cpp)
         set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
         target_compile_definitions(nova_tests PRIVATE NOVA_SIM_GUI=1)
         target_include_directories(nova_tests PRIVATE
@@ -117,6 +116,51 @@ if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
         else()
             target_link_libraries(nova_tests PRIVATE GL)
         endif()
+    endif()
+endif()
+
+# Component 6: Standalone GUI demo binary (novedemo).
+# Demonstrates the NovaMenu GUI layer with all item types, keyboard nav,
+# and nested submenus. Completely separate from the production nova_menu target.
+if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
+    pkg_check_modules(SDL2 QUIET sdl2)
+    if (SDL2_FOUND)
+        find_package(OpenGL QUIET)
+        set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
+
+        add_executable(novedemo src/demo/main.cpp)
+        target_include_directories(novedemo PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${SDL2_INCLUDE_DIRS}
+            ${IMGUI_DIR}
+            ${IMGUI_DIR}/backends
+        )
+        target_compile_definitions(novedemo PRIVATE NOVA_SIM_GUI=1)
+        target_sources(novedemo PRIVATE
+            src/gui/sdl_renderer.cpp
+            src/gui/menu_renderer.cpp
+            src/gui/font_loader.cpp
+            src/core/logger.cpp
+            src/core/menu_manager.cpp
+            src/input/input_manager.cpp
+            ${IMGUI_DIR}/imgui.cpp
+            ${IMGUI_DIR}/imgui_demo.cpp
+            ${IMGUI_DIR}/imgui_draw.cpp
+            ${IMGUI_DIR}/imgui_tables.cpp
+            ${IMGUI_DIR}/imgui_widgets.cpp
+            ${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp
+            ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+        )
+        target_compile_options(novedemo PRIVATE -Wall -Wextra -Wpedantic)
+        target_link_libraries(novedemo PRIVATE ${SDL2_LDFLAGS})
+        if (OpenGL_FOUND)
+            target_link_libraries(novedemo PRIVATE ${OPENGL_LIBRARIES})
+            target_include_directories(novedemo PRIVATE ${OPENGL_INCLUDE_DIR})
+        else()
+            target_link_libraries(novedemo PRIVATE GL)
+        endif()
+        target_link_libraries(novedemo PRIVATE Threads::Threads)
+        message(STATUS "novedemo: standalone GUI demo enabled")
     endif()
 endif()
 

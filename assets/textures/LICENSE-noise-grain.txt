@@ -1,0 +1,18 @@
+# noise-grain.png
+
+Source: https://www.transparenttextures.com/patterns/stardust/
+
+## License
+
+Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+This texture was downloaded from transparenttextures.com and is provided
+under the CC BY 3.0 license. Attribution to transparenttextures.com is
+required if redistributed outside of this project.
+
+## Usage in NovaMenu
+
+Used as a subtle overlay noise/grain texture for the dark UI background,
+applied at low opacity (~5-8%) to add visual depth without affecting
+readability or performance.
