@@ -11,12 +11,14 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 #include "nova/features/feature.hpp"
 #include "nova/features/category.hpp"
+#include "nova/features/feature_dependency.hpp"
 #include "nova/config/config_manager.hpp"
 
 namespace nova::features {
@@ -38,6 +40,7 @@ public:
     // Register a feature. Returns false (and does not take ownership) if the
     // ID is empty or already registered. Ownership transfers to the registry.
     bool registerFeature(std::unique_ptr<Feature> feature) {
+        std::unique_lock<std::shared_mutex> lock(mtx_);
         if (!feature || feature->id().empty())
             return false;
         if (index_.find(feature->id()) != index_.end())
@@ -50,30 +53,47 @@ public:
 
     // Look up a feature by ID. nullptr if not found.
     Feature* find(const std::string& id) {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return findUnlocked(id);
+    }
+
+    const Feature* find(const std::string& id) const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return findUnlocked(id);
+    }
+
+    // Unlocked lookup — caller must hold mtx_.
+    Feature* findUnlocked(const std::string& id) {
         auto it = index_.find(id);
         return it == index_.end() ? nullptr : it->second;
     }
 
-    const Feature* find(const std::string& id) const {
+    const Feature* findUnlocked(const std::string& id) const {
         auto it = index_.find(id);
         return it == index_.end() ? nullptr : it->second;
     }
 
     // Whether a feature with the given ID is registered.
     bool has(const std::string& id) const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         return index_.find(id) != index_.end();
     }
 
     // Number of registered features.
-    std::size_t size() const { return features_.size(); }
+    std::size_t size() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return features_.size();
+    }
 
     // Get all registered features (read-only).
     const std::vector<std::unique_ptr<Feature>>& allFeatures() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         return features_;
     }
 
     // Get features filtered by category.
     std::vector<Feature*> findByCategory(FeatureCategory cat) const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         std::vector<Feature*> result;
         for (auto& f : features_) {
             if (f->category() == cat)
@@ -85,6 +105,7 @@ public:
     // Search features by a keyword (case-insensitive partial match on id, name, description).
     // Returns feature IDs that matched.
     std::vector<std::string> search(const std::string& keyword) const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         std::vector<std::string> result;
         std::string kw = keyword;
         // Simple case-insensitive conversion for ASCII
@@ -107,27 +128,35 @@ public:
         return result;
     }
 
-    // Enable a feature: calls onInit() exactly once.
+    // Enable a feature: calls onInit() exactly once, then resolves
+    // dependencies (auto-enabling/disabling dependent features).
     // Idempotent: returning true for already-enabled features.
     bool enable(const std::string& id) {
-        auto* f = find(id);
+        std::unique_lock<std::shared_mutex> lock(mtx_);
+        auto* f = findUnlocked(id);
         if (!f) return false;
         if (!f->isEnabled()) {
             f->setEnabled(true);
             f->onInit();
+            // Resolve dependencies for this feature.
+            resolveDeps(id, true);
             return true;
         }
         return true;
     }
 
-    // Disable a feature: calls onShutdown() exactly once.
+    // Disable a feature: calls onShutdown() exactly once, then resolves
+    // dependencies (auto-disabling dependent features).
     // Idempotent: returning true for already-disabled features.
     bool disable(const std::string& id) {
-        auto* f = find(id);
+        std::unique_lock<std::shared_mutex> lock(mtx_);
+        auto* f = findUnlocked(id);
         if (!f) return false;
         if (f->isEnabled()) {
             f->setEnabled(false);
             f->onShutdown();
+            // Resolve dependencies for this feature.
+            resolveDeps(id, false);
             return true;
         }
         return true;
@@ -135,6 +164,7 @@ public:
 
     // Enable all registered features.
     void enableAll() {
+        std::unique_lock<std::shared_mutex> lock(mtx_);
         for (auto& f : features_) {
             if (!f->isEnabled()) {
                 f->setEnabled(true);
@@ -145,6 +175,7 @@ public:
 
     // Disable all registered features.
     void disableAll() {
+        std::unique_lock<std::shared_mutex> lock(mtx_);
         for (auto& f : features_) {
             if (f->isEnabled()) {
                 f->setEnabled(false);
@@ -155,6 +186,7 @@ public:
 
     // Update all enabled features (per-frame call).
     void updateAll() {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         for (auto& f : features_) {
             if (f->isEnabled()) {
                 f->onUpdate();
@@ -164,6 +196,7 @@ public:
 
     // Get enabled feature count.
     std::size_t enabledCount() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         std::size_t count = 0;
         for (auto& f : features_) {
             if (f->isEnabled()) ++count;
@@ -173,6 +206,7 @@ public:
 
     // Get all active (enabled) feature IDs.
     std::vector<std::string> activeFeatureIds() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         std::vector<std::string> ids;
         for (auto& f : features_) {
             if (f->isEnabled()) {
@@ -184,6 +218,7 @@ public:
 
     // Get feature IDs for a category (regardless of enabled state).
     std::vector<std::string> idsInCategory(FeatureCategory cat) const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         std::vector<std::string> ids;
         for (auto& f : features_) {
             if (f->category() == cat) {
@@ -195,6 +230,7 @@ public:
 
     // Check if any features are currently enabled.
     bool anyEnabled() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         for (auto& f : features_) {
             if (f->isEnabled()) return true;
         }
@@ -206,6 +242,7 @@ public:
     // Persist all feature states and options to ConfigManager.
     // This should be called before shutdown.
     void persistToConfig(nova::config::ConfigManager& cfg) {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
         for (auto& f : features_) {
             if (!f->isEnabled()) continue;
 
@@ -236,6 +273,7 @@ public:
     // Restore all feature states and options from ConfigManager.
     // Must be called after all features are registered.
     void restoreFromConfig(nova::config::ConfigManager& cfg) {
+        std::unique_lock<std::shared_mutex> lock(mtx_);
         for (auto& f : features_) {
             // Restore enabled state
             bool enabled = cfg.get_bool("features." + f->id() + ".enabled", false);
@@ -278,16 +316,129 @@ public:
 
     // Set a callback that fires whenever a feature's enabled state changes.
     void onStateChanged(StateChangeCallback cb) {
+        std::unique_lock<std::shared_mutex> lock(mtx_);
         on_state_change_ = std::move(cb);
     }
 
     // Get the current state change callback.
-    const StateChangeCallback& stateChangedCallback() const { return on_state_change_; }
+    const StateChangeCallback& stateChangedCallback() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return on_state_change_;
+    }
+
+    // --- Dependency management ------------------------------------------------
+
+    // Register a dependency: `featureId` requires `dep` to be satisfied.
+    void addDependency(const std::string& featureId, FeatureDependency dep) {
+        std::unique_lock<std::shared_mutex> lock(mtx_);
+        dep_manager_.registerDependency(featureId, std::move(dep));
+    }
+
+    // Register multiple dependencies for a feature.
+    void addDependencies(const std::string& featureId,
+                         const std::vector<FeatureDependency>& deps) {
+        std::unique_lock<std::shared_mutex> lock(mtx_);
+        dep_manager_.registerDependency(featureId, deps);
+    }
+
+    // Check if a feature has dependencies.
+    bool hasDependencies(const std::string& featureId) const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return dep_manager_.hasDependencies(featureId);
+    }
+
+    // Get all features that depend on a given feature.
+    std::vector<std::string> dependentsOf(const std::string& featureId) const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return dep_manager_.dependentsOf(featureId);
+    }
+
+    // Detect circular dependencies. Returns true if any cycle exists.
+    bool hasCircularDependencies() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return dep_manager_.hasCircularDependencies();
+    }
+
+    // Get a human-readable dependency graph.
+    std::string dependencyGraphDescription() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return dep_manager_.dependencyGraphDescription();
+    }
+
+    // Resolve dependencies when a feature is enabled/disabled.
+    // Calls enable/disable on affected features and fires callbacks.
+    // Returns IDs of auto-toggled features.
+    std::vector<std::string> resolveDeps(const std::string& featureId,
+                                          bool enabled) {
+        return dep_manager_.resolveDeps(
+            featureId, enabled,
+            [this](const std::string& fid, const std::string& optName)
+                -> std::optional<double> {
+                auto* f = findUnlocked(fid);
+                if (!f) return std::nullopt;
+                // Empty option name means: feature exists (is "enabled").
+                if (optName.empty()) {
+                    return f->isEnabled() ? 1.0 : 0.0;
+                }
+                // Look up the option and return its current value.
+                for (auto& opt : f->options_) {
+                    if (opt.name() == optName) {
+                        switch (opt.kind()) {
+                            case OptionKind::Toggle:
+                                return opt.getBool() ? 1.0 : 0.0;
+                            case OptionKind::IntRange:
+                                return static_cast<double>(opt.getInt());
+                            case OptionKind::FloatRange:
+                                return opt.getFloat();
+                            case OptionKind::Choice:
+                                return static_cast<double>(opt.choiceIndex());
+                        }
+                    }
+                }
+                return std::nullopt;
+            });
+    }
+
+    // Resolve the entire dependency graph (after config restore, etc.).
+    std::vector<std::string> resolveAllDeps() {
+        return dep_manager_.resolveAll(
+            [this](const std::string& fid, const std::string& optName)
+                -> std::optional<double> {
+                auto* f = findUnlocked(fid);
+                if (!f) return std::nullopt;
+                if (optName.empty()) {
+                    return f->isEnabled() ? 1.0 : 0.0;
+                }
+                for (auto& opt : f->options_) {
+                    if (opt.name() == optName) {
+                        switch (opt.kind()) {
+                            case OptionKind::Toggle:
+                                return opt.getBool() ? 1.0 : 0.0;
+                            case OptionKind::IntRange:
+                                return static_cast<double>(opt.getInt());
+                            case OptionKind::FloatRange:
+                                return opt.getFloat();
+                            case OptionKind::Choice:
+                                return static_cast<double>(opt.choiceIndex());
+                        }
+                    }
+                }
+                return std::nullopt;
+            });
+    }
+
+    // Access the dependency manager (for external use, e.g. diagnostics).
+    const FeatureDependencyManager& dependencyManager() const {
+        std::shared_lock<std::shared_mutex> lock(mtx_);
+        return dep_manager_;
+    }
 
 private:
     std::vector<std::unique_ptr<Feature>> features_;
     std::unordered_map<std::string, Feature*> index_;
     StateChangeCallback on_state_change_;
+    FeatureDependencyManager dep_manager_;
+    mutable std::shared_mutex mtx_;
 };
 
 } // namespace nova::features

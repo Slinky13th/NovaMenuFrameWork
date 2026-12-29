@@ -510,6 +510,17 @@ bool MenuRenderer::draw() {
             int currentIdx = manager_->depth() > 0 ? manager_->selectedIndex() : -1;
 
             if (sub && sub->size() != 0) {
+                // Pre-fetch category counts and names for badge display.
+                auto counts = getCategoryCounts();
+                const auto& names = category_names_;
+                if (names.empty()) {
+                    // Fallback category names for badges.
+                    static const std::vector<std::string> fallbackNames = {
+                        "Self", "Weapons", "World", "Teleport", "Protections", "Vehicle"
+                    };
+                    // Use fallback directly in the loop below.
+                }
+
                 for (size_t i = 0; i < sub->size(); ++i) {
                     const Item* item = sub->at(i);
                     if (!item || item->type() != MenuItemType::Submenu) continue;
@@ -518,6 +529,11 @@ bool MenuRenderer::draw() {
                     ImVec2 iconCenter(
                         winPos.x + PAD_LEFT + SIDEBAR_W / 2.0f - 14.0f,
                         iconYStart + i * (ICON_RADIUS * 2.0f + iconSpacing));
+
+                    // Determine category name for this index.
+                    std::string catName;
+                    if (i < names.size()) catName = names[i];
+                    else catName = "Unknown";
 
                     // Subtle rounded electric-blue highlight pill behind active icon (34x34px)
                     if (isCurrent) {
@@ -536,16 +552,80 @@ bool MenuRenderer::draw() {
                     ImGui::GetWindowDrawList()->AddText(iconTextPos,
                         isCurrent ? BLUE_BRIGHT : TEXT_SECONDARY, iconChars[i]);
 
-                    // Click detection for navigation
+                    // Feature count badge (right side of sidebar, beside icon)
+                    auto countIt = counts.find(catName);
+                    int catCount = (countIt != counts.end()) ? countIt->second : 0;
+                    if (catCount > 0) {
+                        std::string countStr = std::to_string(catCount);
+                        ImVec2 countSize = ImGui::CalcTextSize(countStr.c_str());
+                        const float badgeW = 16.0f;  // fixed-width pill for single digits
+                        const float badgeH = 14.0f;
+                        ImVec2 badgeCenter(iconCenter.x + ICON_RADIUS * 0.55f, iconCenter.y);
+                        ImVec2 badgeMin(badgeCenter.x - badgeW / 2.0f, badgeCenter.y - badgeH / 2.0f);
+                        ImVec2 badgeMax(badgeCenter.x + badgeW / 2.0f, badgeCenter.y + badgeH / 2.0f);
+
+                        // Badge background
+                        ImGui::GetWindowDrawList()->AddRectFilled(
+                            badgeMin, badgeMax,
+                            isCurrent ? col(0.141f, 0.522f, 0.980f, 0.40f) : col(0.10f, 0.15f, 0.25f, 0.50f),
+                            4.0f);
+
+                        // Badge border
+                        ImGui::GetWindowDrawList()->AddRect(
+                            badgeMin, badgeMax,
+                            col(0.141f, 0.522f, 0.980f, isCurrent ? 0.60f : 0.20f),
+                            4.0f, 0, 1.0f);
+
+                        // Count text centered in badge
+                        ImVec2 countTextPos(ImVec2(badgeCenter.x - countSize.x / 2.0f,
+                                                    badgeCenter.y - countSize.y / 2.0f));
+                        ImGui::GetWindowDrawList()->AddText(countTextPos,
+                            isCurrent ? TEXT_PRIMARY : col(0.60f, 0.75f, 1.00f, 0.70f),
+                            countStr.c_str());
+                    }
+
+                    // Hover detection for tooltip display
                     ImVec2 mouse = ImGui::GetIO().MousePos;
                     float dx = mouse.x - iconCenter.x;
                     float dy = mouse.y - iconCenter.y;
-                    if ((dx * dx + dy * dy) <= (ICON_RADIUS + 4.0f) * (ICON_RADIUS + 4.0f)) {
-                        if (!isCurrent && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-                            manager_->navigate(nova::MenuManager::Direction::Up);   // reset depth
-                            manager_->navigate(nova::MenuManager::Direction::Right); // enter submenu
-                            currentIdx = static_cast<int>(i);
+                    bool hovered = (dx * dx + dy * dy) <= (ICON_RADIUS + 4.0f) * (ICON_RADIUS + 4.0f);
+
+                    // Show category description tooltip on hover.
+                    if (hovered && !catName.empty()) {
+                        // Look up description in category_descriptions_.
+                        static const std::unordered_map<std::string, std::string> fallbackDescs = {
+                            {"Self", "God Mode, No Ragdoll, Speed Multipliers, Health & Armor"},
+                            {"Weapons", "Infinite Ammo, No Recoil, Rapid Fire, Damage Multiplier"},
+                            {"World", "Freeze Time, Gravity, Time Factor, Weather Control"},
+                            {"Teleport", "Teleport to Waypoint, Coordinates, Map Locations"},
+                            {"Protections", "Unlimited Wanted, Never Wanted, Explosion Proof"},
+                            {"Vehicle", "Fly Mode, Speed Boost, Engine Power, Jump Force"}
+                        };
+                        auto descIt = category_descriptions_.find(catName);
+                        const char* tooltip = nullptr;
+                        if (descIt != category_descriptions_.end()) {
+                            tooltip = descIt->second.c_str();
+                        } else {
+                            auto fbIt = fallbackDescs.find(catName);
+                            if (fbIt != fallbackDescs.end()) {
+                                tooltip = fbIt->second.c_str();
+                            }
                         }
+                        if (tooltip) {
+                            // Build tooltip text with category name + count.
+                            char tooltipBuf[256];
+                            snprintf(tooltipBuf, sizeof(tooltipBuf),
+                                     "%s\n%s (%d features)",
+                                     catName.c_str(), tooltip, catCount);
+                            ImGui::SetTooltip("%s", tooltipBuf);
+                        }
+                    }
+
+                    // Click detection for navigation
+                    if (hovered && !isCurrent && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                        manager_->navigate(nova::MenuManager::Direction::Up);   // reset depth
+                        manager_->navigate(nova::MenuManager::Direction::Right); // enter submenu
+                        currentIdx = static_cast<int>(i);
                     }
                 }
             }
@@ -765,6 +845,23 @@ bool MenuRenderer::draw() {
                         ImVec2 lblPos(ImVec2(ctrlPos.x, ctrlPos.y + 6.0f));
                         ImGui::GetWindowDrawList()->AddText(lblPos, TEXT_SECONDARY, item->label().c_str());
 
+                        // Shortcut badge (right side of label row)
+                        {
+                            auto sit = shortcuts_.find(item->label());
+                            if (sit != shortcuts_.end() && !sit->second.empty()) {
+                                const char* shortcut = sit->second.c_str();
+                                ImVec2 scSize = ImGui::CalcTextSize(shortcut);
+                                const float badgeX = cardX + singleCardW - CARD_PAD - scSize.x - 8.0f;
+                                const float badgeY = ctrlPos.y + 6.0f;
+                                ImGui::GetWindowDrawList()->AddRectFilled(
+                                    ImVec2(badgeX - 3.0f, badgeY - 1.0f),
+                                    ImVec2(badgeX + scSize.x + 3.0f, badgeY + scSize.y + 2.0f),
+                                    col(0.141f, 0.522f, 0.980f, 0.20f), 4.0f);
+                                ImVec2 scPos(badgeX, badgeY);
+                                ImGui::GetWindowDrawList()->AddText(scPos, col(0.60f, 0.80f, 1.00f, 0.80f), shortcut);
+                            }
+                        }
+
                         // Blue pill track background (right-aligned)
                         float trackX = cardX + singleCardW - CARD_PAD - 52.0f;
                         ImU32 trackCol = val ? BLUE_PRIMARY : col(0.08f, 0.14f, 0.22f, 0.45f);
@@ -841,6 +938,23 @@ bool MenuRenderer::draw() {
                         // Label on left side of label row
                         ImVec2 lblPos(cardX + CARD_PAD, sliderY + 7.0f);
                         ImGui::GetWindowDrawList()->AddText(lblPos, TEXT_SECONDARY, item->label().c_str());
+
+                        // Shortcut badge (right side of label row, left of value)
+                        {
+                            auto sit = shortcuts_.find(item->label());
+                            if (sit != shortcuts_.end() && !sit->second.empty()) {
+                                const char* shortcut = sit->second.c_str();
+                                ImVec2 scSize = ImGui::CalcTextSize(shortcut);
+                                const float badgeX = cardX + singleCardW - 14.0f - valW - scSize.x - 12.0f;
+                                const float badgeY = sliderY + 7.0f;
+                                ImGui::GetWindowDrawList()->AddRectFilled(
+                                    ImVec2(badgeX - 3.0f, badgeY - 1.0f),
+                                    ImVec2(badgeX + scSize.x + 3.0f, badgeY + scSize.y + 2.0f),
+                                    col(0.141f, 0.522f, 0.980f, 0.20f), 4.0f);
+                                ImVec2 scPos(badgeX, badgeY);
+                                ImGui::GetWindowDrawList()->AddText(scPos, col(0.60f, 0.80f, 1.00f, 0.80f), shortcut);
+                            }
+                        }
 
                         // Progress track background
                         ImGui::GetWindowDrawList()->AddRectFilled(
@@ -923,6 +1037,23 @@ bool MenuRenderer::draw() {
                         ImVec2 lblPos(cardX + CARD_PAD, sliderY + 7.0f);
                         ImGui::GetWindowDrawList()->AddText(lblPos, TEXT_SECONDARY, item->label().c_str());
 
+                        // Shortcut badge (right side of label row, left of value)
+                        {
+                            auto sit = shortcuts_.find(item->label());
+                            if (sit != shortcuts_.end() && !sit->second.empty()) {
+                                const char* shortcut = sit->second.c_str();
+                                ImVec2 scSize = ImGui::CalcTextSize(shortcut);
+                                const float badgeX = cardX + singleCardW - 14.0f - valW - scSize.x - 12.0f;
+                                const float badgeY = sliderY + 7.0f;
+                                ImGui::GetWindowDrawList()->AddRectFilled(
+                                    ImVec2(badgeX - 3.0f, badgeY - 1.0f),
+                                    ImVec2(badgeX + scSize.x + 3.0f, badgeY + scSize.y + 2.0f),
+                                    col(0.141f, 0.522f, 0.980f, 0.20f), 4.0f);
+                                ImVec2 scPos(badgeX, badgeY);
+                                ImGui::GetWindowDrawList()->AddText(scPos, col(0.60f, 0.80f, 1.00f, 0.80f), shortcut);
+                            }
+                        }
+
                         // Progress track background
                         ImGui::GetWindowDrawList()->AddRectFilled(
                             ImVec2(trackX, trackY),
@@ -1002,6 +1133,24 @@ bool MenuRenderer::draw() {
                             // Label on left
                             ImVec2 lblPos(ImVec2(ctrlPos.x + 10.0f, ctrlPos.y + 7.0f));
                             ImGui::GetWindowDrawList()->AddText(lblPos, TEXT_SECONDARY, item->label().c_str());
+
+                            // Shortcut badge (between label and value)
+                            {
+                                auto sit = shortcuts_.find(item->label());
+                                if (sit != shortcuts_.end() && !sit->second.empty()) {
+                                    const char* shortcut = sit->second.c_str();
+                                    ImVec2 scSize = ImGui::CalcTextSize(shortcut);
+                                    const float badgeX = ctrlPos.x + ctrlSize.x - 14.0f
+                                        - ImGui::CalcTextSize(choice->current().c_str()).x - scSize.x - 18.0f;
+                                    const float badgeY = ctrlPos.y + 8.0f;
+                                    ImGui::GetWindowDrawList()->AddRectFilled(
+                                        ImVec2(badgeX - 3.0f, badgeY - 1.0f),
+                                        ImVec2(badgeX + scSize.x + 3.0f, badgeY + scSize.y + 2.0f),
+                                        col(0.141f, 0.522f, 0.980f, 0.20f), 4.0f);
+                                    ImVec2 scPos(badgeX, badgeY);
+                                    ImGui::GetWindowDrawList()->AddText(scPos, col(0.60f, 0.80f, 1.00f, 0.80f), shortcut);
+                                }
+                            }
 
                             // Current value on right (blue)
                             ImVec2 valLblPos(ImVec2(ctrlPos.x + ctrlSize.x - 14.0f -
@@ -1144,6 +1293,23 @@ bool MenuRenderer::draw() {
                         ImGui::GetWindowDrawList()->AddRect(btnPos,
                             ImVec2(btnPos.x + btnSize.x, btnPos.y + btnSize.y),
                             borderCol, 8.0f, 0, 1.5f);
+
+                        // Shortcut badge (top-right of button area)
+                        {
+                            auto sit = shortcuts_.find(item->label());
+                            if (sit != shortcuts_.end() && !sit->second.empty()) {
+                                const char* shortcut = sit->second.c_str();
+                                ImVec2 scSize = ImGui::CalcTextSize(shortcut);
+                                const float badgeX = btnPos.x + btnSize.x - scSize.x - 8.0f;
+                                const float badgeY = btnPos.y + 4.0f;
+                                ImGui::GetWindowDrawList()->AddRectFilled(
+                                    ImVec2(badgeX - 2.0f, badgeY - 1.0f),
+                                    ImVec2(badgeX + scSize.x + 2.0f, badgeY + scSize.y + 2.0f),
+                                    col(0.141f, 0.522f, 0.980f, 0.20f), 4.0f);
+                                ImVec2 scPos(badgeX, badgeY);
+                                ImGui::GetWindowDrawList()->AddText(scPos, col(0.60f, 0.80f, 1.00f, 0.80f), shortcut);
+                            }
+                        }
 
                         // Centered button text
                         ImVec2 txtPos = ImVec2(btnPos.x + btnSize.x / 2.0f -
@@ -1528,6 +1694,9 @@ bool MenuRenderer::draw() {
 
     // Draw toast notifications in bottom-right corner.
     notifications_.draw();
+
+    // Draw confirmation dialog overlay (blocks interaction until dismissed).
+    drawConfirmationDialog();
 
     return closeRequested;
 }
@@ -2397,4 +2566,192 @@ std::string KeyCodeToString(KeyCode key) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// getCategoryCounts — traverse the menu tree and count visible features per
+// category, returning a map of category name → count.
+// ---------------------------------------------------------------------------
+
+std::unordered_map<std::string, int> MenuRenderer::getCategoryCounts() const {
+    std::unordered_map<std::string, int> counts;
+
+    auto* root = manager_ ? manager_->getRoot() : nullptr;
+    if (!root) return counts;
+
+    const std::vector<std::string>* namesPtr = &category_names_;
+    if (namesPtr->empty()) {
+        // Fallback: derive names from submenu labels.
+        static const std::vector<std::string> fallbackNames = {
+            "Self", "Weapons", "World", "Teleport", "Protections", "Vehicle"
+        };
+        namesPtr = &fallbackNames;
+    }
+
+    // Initialize all category counts to zero.
+    for (const auto& name : *namesPtr) {
+        counts[name] = 0;
+    }
+
+    for (size_t si = 0; si < root->size(); ++si) {
+        const Item* smItem = root->at(si);
+        if (!smItem || smItem->type() != MenuItemType::Submenu) continue;
+        const Submenu* sm = static_cast<const Submenu*>(smItem);
+
+        // Determine which category name this submenu maps to.
+        std::string catName;
+        const std::string& smLabel = sm->label();
+        if (smLabel == "Self" || smLabel == "Player")     catName = (*namesPtr)[0];
+        else if (smLabel == "Weapons" || smLabel == "Weapon") catName = (*namesPtr)[1];
+        else if (smLabel == "World")                       catName = (*namesPtr)[2];
+        else if (smLabel == "Teleport")                    catName = (*namesPtr)[3];
+        else if (smLabel == "Protections")                 catName = (*namesPtr)[4];
+        else if (smLabel == "Vehicle")                     catName = (*namesPtr)[5];
+        else continue;
+
+        int count = 0;
+        for (size_t i = 0; i < sm->size(); ++i) {
+            const Item* item = sm->at(i);
+            if (!item) continue;
+            // Only count toggles, int ranges, float ranges, and choices as features.
+            // Skip submenus (navigation nodes).
+            if (item->type() == MenuItemType::Submenu) continue;
+            ++count;
+        }
+        counts[catName] = count;
+    }
+
+    return counts;
+}
+
+// ---------------------------------------------------------------------------
+// showConfirmationDialog — renders a modal confirmation dialog on top of the
+// menu.  Blocks ImGui until the user clicks Confirm or Cancel (or clicks
+// outside the dialog area).  Uses DrawList primitives exclusively.
+// ---------------------------------------------------------------------------
+
+void MenuRenderer::showConfirmationDialog(const std::string& title,
+                                          const std::string& message,
+                                          const std::string& confirmText) {
+    confirmation_title_   = title;
+    confirmation_message_ = message;
+    confirmation_confirm_text_ = confirmText.empty() ? "Confirm" : confirmText;
+    show_confirmation_    = true;
+}
+
+void MenuRenderer::drawConfirmationDialog() {
+    if (!show_confirmation_) return;
+
+    // Center the dialog in the viewport.
+    const auto& io = ImGui::GetIO();
+    const ImVec2 vpSize = ImVec2(io.DisplaySize.x, io.DisplaySize.y);
+    const ImVec2 dlgSize(420.0f, 200.0f);
+    const ImVec2 dlgPos(vpSize.x / 2.0f - dlgSize.x / 2.0f,
+                        vpSize.y / 2.0f - dlgSize.y / 2.0f);
+
+    // Dimming overlay
+    ImGui::GetForegroundDrawList()->AddRectFilled(
+        ImVec2(0.0f, 0.0f), ImVec2(vpSize.x, vpSize.y),
+        col(0.04f, 0.05f, 0.08f, 0.75f));
+
+    // Dialog background
+    ImGui::GetForegroundDrawList()->AddRectFilled(
+        dlgPos, ImVec2(dlgPos.x + dlgSize.x, dlgPos.y + dlgSize.y),
+        col(0.06f, 0.08f, 0.13f, 1.0f), 12.0f);
+
+    // Dialog border
+    ImGui::GetForegroundDrawList()->AddRect(
+        dlgPos, ImVec2(dlgPos.x + dlgSize.x, dlgPos.y + dlgSize.y),
+        col(0.20f, 0.65f, 1.00f, 0.50f), 12.0f, 0, 2.0f);
+
+    // --- Title bar background -----------------------------------------------
+    ImGui::GetForegroundDrawList()->AddRectFilled(
+        ImVec2(dlgPos.x, dlgPos.y),
+        ImVec2(dlgPos.x + dlgSize.x, dlgPos.y + 40.0f),
+        col(0.08f, 0.12f, 0.20f, 1.0f), 12.0f);
+
+    // --- Title text ---------------------------------------------------------
+    const char* titleCStr = confirmation_title_.c_str();
+    const ImVec2 titleTextSize = ImGui::CalcTextSize(titleCStr);
+    ImVec2 titlePos(ImVec2(dlgPos.x + dlgSize.x / 2.0f - titleTextSize.x / 2.0f,
+                           dlgPos.y + 10.0f));
+    ImGui::GetForegroundDrawList()->AddText(titlePos, TEXT_PRIMARY, titleCStr);
+
+    // --- Subtle divider under title bar -------------------------------------
+    ImGui::GetForegroundDrawList()->AddLine(
+        ImVec2(dlgPos.x + 16.0f, dlgPos.y + 40.0f),
+        ImVec2(dlgPos.x + dlgSize.x - 16.0f, dlgPos.y + 40.0f),
+        col(0.141f, 0.522f, 0.980f, 0.30f));
+
+    // --- Message text (wrapped) ---------------------------------------------
+    const char* msgCStr = confirmation_message_.c_str();
+    const float msgW = dlgSize.x - 48.0f;
+    const char* msgEnd = ImGui::GetFont()
+                             ? ImGui::GetFont()->CalcWordWrapPositionA(1.0f, msgCStr, msgCStr + strlen(msgCStr), msgW)
+                             : msgCStr + strlen(msgCStr);
+    ImVec2 msgTextPos(ImVec2(dlgPos.x + 24.0f, dlgPos.y + 56.0f));
+    ImGui::GetForegroundDrawList()->AddText(msgTextPos, TEXT_SECONDARY, msgCStr);
+
+    // --- Button area --------------------------------------------------------
+    constexpr float BTN_W = 120.0f;
+    constexpr float BTN_H = 34.0f;
+    constexpr float BTN_PAD = 16.0f;
+    const float btnAreaY = dlgPos.y + dlgSize.y - BTN_H - 16.0f;
+    const float totalBtnsW = BTN_W * 2.0f + BTN_PAD;
+    float confirmX = dlgPos.x + (dlgSize.x - totalBtnsW) / 2.0f + BTN_W + BTN_PAD;
+    float cancelX  = dlgPos.x + (dlgSize.x - totalBtnsW) / 2.0f;
+
+    // Store button bounds for hit testing.
+    static ImVec2 s_cancelBtnMin(cancelX, btnAreaY);
+    static ImVec2 s_cancelBtnMax(cancelX + BTN_W, btnAreaY + BTN_H);
+    static ImVec2 s_confirmBtnMin(confirmX, btnAreaY);
+    static ImVec2 s_confirmBtnMax(confirmX + BTN_W, btnAreaY + BTN_H);
+
+    // Cancel button
+    bool cancelHovered = ImGui::IsMouseHoveringRect(s_cancelBtnMin, s_cancelBtnMax);
+    ImU32 cancelBg = cancelHovered ? col(0.15f, 0.15f, 0.25f) : col(0.08f, 0.10f, 0.18f);
+    ImGui::GetForegroundDrawList()->AddRectFilled(
+        s_cancelBtnMin, s_cancelBtnMax, cancelBg, 6.0f);
+    ImGui::GetForegroundDrawList()->AddRect(
+        s_cancelBtnMin, s_cancelBtnMax,
+        col(0.20f, 0.65f, 1.00f, cancelHovered ? 0.60f : 0.30f),
+        6.0f, 0, 1.0f);
+
+    const char* cancelText = "Cancel";
+    ImVec2 cancelTextSize = ImGui::CalcTextSize(cancelText);
+    ImVec2 cancelTextPos(ImVec2(cancelX + BTN_W / 2.0f - cancelTextSize.x / 2.0f,
+                                btnAreaY + BTN_H / 2.0f - cancelTextSize.y / 2.0f));
+    ImGui::GetForegroundDrawList()->AddText(cancelTextPos,
+        cancelHovered ? TEXT_PRIMARY : TEXT_SECONDARY, cancelText);
+
+    // Confirm button
+    bool confirmHovered = ImGui::IsMouseHoveringRect(s_confirmBtnMin, s_confirmBtnMax);
+    ImU32 confirmBg = confirmHovered ? col(0.141f, 0.522f, 0.980f, 0.35f) : col(0.141f, 0.522f, 0.980f, 0.15f);
+    ImGui::GetForegroundDrawList()->AddRectFilled(
+        s_confirmBtnMin, s_confirmBtnMax, confirmBg, 6.0f);
+    ImGui::GetForegroundDrawList()->AddRect(
+        s_confirmBtnMin, s_confirmBtnMax,
+        col(0.20f, 0.65f, 1.00f, confirmHovered ? 0.80f : 0.50f),
+        6.0f, 0, 1.5f);
+
+    const char* confirmText = confirmation_confirm_text_.c_str();
+    ImVec2 confirmTextSize = ImGui::CalcTextSize(confirmText);
+    ImVec2 confirmTextPos(ImVec2(confirmX + BTN_W / 2.0f - confirmTextSize.x / 2.0f,
+                                 btnAreaY + BTN_H / 2.0f - confirmTextSize.y / 2.0f));
+    ImGui::GetForegroundDrawList()->AddText(confirmTextPos,
+        confirmHovered ? TEXT_PRIMARY : TEXT_SECONDARY, confirmText);
+
+    // --- Click handling -----------------------------------------------------
+    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+        if (ImGui::IsMouseHoveringRect(s_confirmBtnMin, s_confirmBtnMax)) {
+            if (confirm_callback_) confirm_callback_();
+            show_confirmation_ = false;
+            return;
+        }
+        if (ImGui::IsMouseHoveringRect(s_cancelBtnMin, s_cancelBtnMax)) {
+            show_confirmation_ = false;
+            return;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 } // namespace nova::gui

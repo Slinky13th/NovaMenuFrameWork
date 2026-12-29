@@ -12,8 +12,10 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
+#include <shared_mutex>
 #include <vector>
 
 #include "nova/config/json_helper.hpp"
@@ -66,11 +68,19 @@ public:
     // -- Persistence -------------------------------------------------------
 
     // Enable/disable auto-save on every set_() call. Default: enabled.
-    void set_auto_save(bool enabled) { auto_save_ = enabled; }
+    void set_auto_save(bool enabled);
     bool auto_save() const { return auto_save_; }
 
     // Manually save the current state to the active profile.
+    // Returns false if no changes are pending (dirty flag cleared on success).
     bool save();
+
+    // Flushes pending changes to disk; returns false if nothing was dirty.
+    // Intended for orderly shutdown to guarantee all changes are persisted.
+    bool flush();
+
+    // Returns true if there are un-persisted changes.
+    bool save_pending() const { return dirty_; }
 
     // Manually load the active profile (merges into current state).
     // Returns false if the file doesn't exist or is corrupted.
@@ -121,6 +131,11 @@ private:
 
     int config_version_{kConfigVersion};
     bool auto_save_{true};
+    bool dirty_{false};
+    bool saving_{false};           // recursion guard during save
+
+    // Thread safety — shared_mutex allows concurrent reads, exclusive writes.
+    mutable std::shared_mutex values_mutex_;
     ChangeCallback on_change_;
 };
 

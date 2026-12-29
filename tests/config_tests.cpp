@@ -47,7 +47,8 @@ static std::string make_temp_dir(const std::string& name) {
 // ---------------------------------------------------------------------------
 
 static void runJsonHelperTests() {
-    std::cout << "\n=== JsonHelper Tests ===\n";
+    std::cout << "[I:jjh-start]" << std::flush;
+    std::cout << "\n=== JsonHelper Tests (I:jjh) ===\n";
 
     // -- parse: booleans --
     auto j_true = nova::config::parse_json("true");
@@ -165,7 +166,7 @@ static void runJsonHelperTests() {
 // ---------------------------------------------------------------------------
 
 static void runProfileManagerTests() {
-    std::cout << "\n=== ProfileManager Tests ===\n";
+    std::cout << "\n=== ProfileManager Tests (I:pmt) ===\n";
 
     std::string base_dir = "nova_config_test_pm/";
     remove_dir_recursive("nova_config_test_pm");

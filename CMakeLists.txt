@@ -6,6 +6,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(NOVA_BUILD_SIM "Build desktop simulation frontend" ON)
+option(NOVA_RENDERER "Renderer backend (OpenGL or DX11)" "OpenGL")
+option(NOVA_RENDERER_DX11 "Enable DirectX 11 renderer (optional)" OFF)
+
+if(NOVA_RENDERER STREQUAL "DX11" OR NOVA_RENDERER_DX11)
+    add_compile_definitions(NOVA_RENDERER_DX11=1)
+    message(STATUS "Renderer: DirectX 11 enabled")
+else()
+    message(STATUS "Renderer: OpenGL (default)")
+endif()
 
 file(GLOB_RECURSE NOVA_SOURCES "src/*.cpp")
 list(FILTER NOVA_SOURCES EXCLUDE REGEX "src/demo/")
@@ -76,7 +85,7 @@ find_package(Threads REQUIRED)
 target_link_libraries(nova_menu PRIVATE Threads::Threads)
 
 # Unit tests
-add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp tests/backend_tests.cpp tests/input_tests.cpp tests/config_tests.cpp tests/notification_tests.cpp tests/keybinding_tests.cpp tests/global_search_tests.cpp tests/feature_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp src/backends/sim_backend.cpp src/input/input_manager.cpp src/input/keybindings.cpp src/config/json_helper.cpp src/config/profile_manager.cpp src/config/config_manager.cpp src/features/sim_backend.cpp src/features/feature_factory.cpp)
+add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp tests/backend_tests.cpp tests/input_tests.cpp tests/config_tests.cpp tests/config_persistence_tests.cpp tests/notification_tests.cpp tests/keybinding_tests.cpp tests/global_search_tests.cpp tests/feature_tests.cpp tests/concurrency_tests.cpp tests/concurrency_regression_tests.cpp tests/integration_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp src/backends/sim_backend.cpp src/input/input_manager.cpp src/input/keybindings.cpp src/config/json_helper.cpp src/config/profile_manager.cpp src/config/config_manager.cpp src/features/sim_backend.cpp src/features/feature_factory.cpp src/features/feature_dependency.cpp src/gui/renderer_registry.cpp)
 target_include_directories(nova_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
@@ -92,7 +101,7 @@ if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
     pkg_check_modules(SDL2 QUIET sdl2)
     if (SDL2_FOUND)
         find_package(OpenGL QUIET)
-        target_sources(nova_tests PRIVATE tests/gui_tests.cpp tests/notification_tests.cpp src/gui/sdl_renderer.cpp src/gui/menu_renderer.cpp src/gui/notification.cpp src/gui/font_loader.cpp)
+        target_sources(nova_tests PRIVATE tests/gui_tests.cpp tests/notification_tests.cpp tests/sdl_renderer_tests.cpp src/gui/sdl_renderer.cpp src/gui/menu_renderer.cpp src/gui/notification.cpp src/gui/font_loader.cpp)
         set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
         target_compile_definitions(nova_tests PRIVATE NOVA_SIM_GUI=1)
         target_include_directories(nova_tests PRIVATE
@@ -171,3 +180,6 @@ endif()
 
 enable_testing()
 add_test(NAME nova_tests COMMAND nova_tests)
+set_tests_properties(nova_tests PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+)

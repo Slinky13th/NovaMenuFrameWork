@@ -565,28 +565,52 @@ void test_repeat_unbound_key_ignored() {
 } // namespace
 
 void runInputTests() {
+    std::cout << "I:db" << std::flush;
     test_default_bindings();
+    std::cout << "I:bu" << std::flush;
     test_bind_and_unbind();
+    std::cout << "I:bcr" << std::flush;
     test_binding_collision_rejected();
+    std::cout << "I:rfo" << std::flush;
     test_rebind_frees_old_key();
+    std::cout << "I:rss" << std::flush;
     test_rebind_same_key_succeeds();
+    std::cout << "I:kdep" << std::flush;
     test_keydown_emits_press();
+    std::cout << "I:kuer" << std::flush;
     test_keyup_emits_release();
+    std::cout << "I:uki" << std::flush;
     test_unbound_key_ignored();
+    std::cout << "I:prg" << std::flush;
     test_press_release_gamepad();
+    std::cout << "I:rnnh" << std::flush;
     test_release_noop_when_not_held();
+    std::cout << "I:kgo" << std::flush;
     test_keyboard_gamepad_overlap();
+    std::cout << "I:rb" << std::flush;
     test_repeat_behavior();
+    std::cout << "I:kaep" << std::flush;
     test_keydown_always_emits_press();
+    std::cout << "I:atb" << std::flush;
     test_attach_to_bus();
+    std::cout << "I:dads" << std::flush;
     test_double_attach_detach_safe();
+    std::cout << "I:dcb" << std::flush;
     test_detach_clears_bus_slots();
+    std::cout << "I:isma" << std::flush;
     test_state_after_multiple_actions();
+    std::cout << "I:sbi" << std::flush;
     test_sim_backend_integration();
+    std::cout << "I:afbu" << std::flush;
     test_action_for_bound_and_unbound();
+    std::cout << "I:ibq" << std::flush;
     test_is_bound_queries();
+    std::cout << "I:kfbu" << std::flush;
     test_key_for_bound_and_unbound();
+    std::cout << "I:prws" << std::flush;
     test_press_release_with_source();
+    std::cout << "I:rcls" << std::flush;
     test_reset_clears_state();
+    std::cout << "I:ruik" << std::flush;
     test_repeat_unbound_key_ignored();
 }

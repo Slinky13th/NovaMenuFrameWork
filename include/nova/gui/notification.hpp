@@ -8,6 +8,7 @@
 #pragma once
 
 #include <chrono>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -60,6 +61,7 @@ public:
 
     // Get the currently visible or queued notification (if any).
     const Notification* current() const {
+        std::unique_lock<std::mutex> lock(mtx_);
         if (!active_.empty()) return &active_[0];
         if (!queue_.empty()) return &queue_.back();
         return nullptr;
@@ -70,6 +72,7 @@ private:
     std::vector<Notification> active_;
     int max_queue_size_{10};
     float fade_duration_ = 0.25f;
+    mutable std::mutex mtx_;
 };
 
 } // namespace nova::gui

@@ -8,6 +8,7 @@
 
 #include <functional>
 #include <map>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -84,6 +85,7 @@ private:
     std::string active_{""};            // empty means using defaults
     std::string default_profile_{"default"};
     ProfileChangeCallback on_change_;
+    mutable std::mutex mtx_;
 };
 
 } // namespace nova::config

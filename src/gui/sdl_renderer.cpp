@@ -43,8 +43,10 @@ bool SdlRenderer::create(const char* title, int width, int height) {
         width, height,
         SDL_WINDOW_SHOWN | SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
     );
+    // Only call SDL_Quit() if we own a window that needs teardown.
+    // If window creation fails, SDL stays initialized so a second
+    // SdlRenderer::create() will reuse it via SDL_Init's no-op path.
     if (!window_) {
-        SDL_Quit();
         return false;
     }
 
@@ -133,6 +135,12 @@ void SdlRenderer::resize(int width, int height) {
     width_ = width;
     height_ = height;
     if (window_) SDL_SetWindowSize(window_, width, height);
+}
+
+void SdlRenderer::reset() {
+    // Reset dimensional state; actual recreation happens in create().
+    width_  = 0;
+    height_ = 0;
 }
 
 } // namespace nova::gui

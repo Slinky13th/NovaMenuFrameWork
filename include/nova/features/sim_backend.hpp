@@ -32,6 +32,33 @@ struct FeatureExecResult {
     bool success{true};
     float deltaTime{0.0f};
     std::string errorMessage;
+
+    // Nanosecond execution time (filled by backend).
+    std::int64_t executionTimeNs{0};
+
+    // Cumulative stats (filled by backend).
+    std::int64_t totalExecutions{0};
+    std::int64_t totalErrors{0};
+    double avgExecutionTimeUs{0.0}; // microseconds average
+};
+
+// Aggregated diagnostics for all features.
+struct FeatureExecStats {
+    std::int64_t totalFrameTimeNs{0};
+    std::int64_t totalExecutions{0};
+    std::int64_t totalErrors{0};
+    double avgPerFeatureTimeUs{0.0};
+    double errorRate{0.0}; // fraction 0.0 to 1.0
+
+    // Per-feature detail.
+    std::vector<FeatureExecResult> perFeature;
+};
+
+// Enum for feature execution log verbosity levels.
+enum class ExecLogLevel {
+    None,        // No logging
+    ErrorsOnly,  // Log execution errors only
+    All          // Log every feature execution
 };
 
 // SimFeatureBackend — executes features per-frame.
@@ -72,10 +99,25 @@ public:
     // Get the last execution result for a feature (by ID).
     const FeatureExecResult* lastResult(const std::string& featureId) const;
 
+    // --- Diagnostics --------------------------------------------------------
+
+    // Get aggregated execution statistics for all features.
+    FeatureExecStats getStats() const;
+
+    // Get the last execution result for a specific feature.
+    FeatureExecResult getLastResult(const std::string& featureId) const;
+
+    // Set the execution log level.
+    void setExecLogLevel(ExecLogLevel level) { exec_log_level_ = level; }
+
+    // Get the current execution log level.
+    ExecLogLevel execLogLevel() const { return exec_log_level_; }
+
 private:
     FeatureRegistry* registry_{nullptr};
     // Cache of last execution results (for quick lookup).
     std::vector<FeatureExecResult> lastResults_;
+    ExecLogLevel exec_log_level_{ExecLogLevel::ErrorsOnly};
 };
 
 } // namespace nova::features

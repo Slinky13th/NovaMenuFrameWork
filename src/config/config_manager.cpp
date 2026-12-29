@@ -5,18 +5,30 @@
 #include "nova/config/config_manager.hpp"
 #include "nova/config/json_helper.hpp"
 #include "nova/config/profile_manager.hpp"
+#include "nova/core/platform.hpp"
 
 #include <iostream>
 #include <algorithm>
-#include <sys/stat.h>
+#include <fstream>
+#include <filesystem>
 
 namespace nova::config {
 
 bool ConfigManager::init(const std::string& base_dir, const std::string& default_profile) {
-    // Ensure the config directory exists.
-    struct stat st;
-    if (stat(base_dir.c_str(), &st) != 0) {
-        mkdir(base_dir.c_str(), 0755);
+    // Ensure the config directory exists using std::filesystem.
+    if (!std::filesystem::exists(base_dir)) {
+        std::filesystem::create_directories(base_dir);
+    }
+
+    // Check for .bak file and auto-recover if current config is missing or empty.
+    std::string active_profile = profile_mgr_.active_profile().empty() ? default_profile : profile_mgr_.active_profile();
+    if (active_profile.empty()) active_profile = default_profile;
+    std::string bak_path = base_dir + "/" + active_profile + ".json.bak";
+    std::string config_path = base_dir + "/" + active_profile + ".json";
+
+    if (!profile_mgr_.has_profile(active_profile) && std::filesystem::exists(bak_path)) {
+        // No active config — restore from backup.
+        std::filesystem::copy_file(bak_path, config_path, std::filesystem::copy_options::overwrite_existing);
     }
 
     profile_mgr_.set_base_dir(base_dir);
@@ -36,6 +48,7 @@ bool ConfigManager::init(const std::string& base_dir, const std::string& default
 // -- Key-value access --------------------------------------------------------
 
 bool ConfigManager::get_bool(const std::string& key, bool def) const {
+    std::shared_lock<std::shared_mutex> lock(values_mutex_);
     auto it = bool_vals_.find(key);
     if (it != bool_vals_.end()) return it->second;
     auto dit = bool_defaults_.find(key);
@@ -43,6 +56,7 @@ bool ConfigManager::get_bool(const std::string& key, bool def) const {
 }
 
 int ConfigManager::get_int(const std::string& key, int def) const {
+    std::shared_lock<std::shared_mutex> lock(values_mutex_);
     auto it = int_vals_.find(key);
     if (it != int_vals_.end()) return it->second;
     auto dit = int_defaults_.find(key);
@@ -50,6 +64,7 @@ int ConfigManager::get_int(const std::string& key, int def) const {
 }
 
 double ConfigManager::get_float(const std::string& key, double def) const {
+    std::shared_lock<std::shared_mutex> lock(values_mutex_);
     auto it = float_vals_.find(key);
     if (it != float_vals_.end()) return it->second;
     auto dit = float_defaults_.find(key);
@@ -57,6 +72,7 @@ double ConfigManager::get_float(const std::string& key, double def) const {
 }
 
 std::string ConfigManager::get_string(const std::string& key, const std::string& def) const {
+    std::shared_lock<std::shared_mutex> lock(values_mutex_);
     auto it = string_vals_.find(key);
     if (it != string_vals_.end()) return it->second;
     auto dit = string_defaults_.find(key);
@@ -66,27 +82,51 @@ std::string ConfigManager::get_string(const std::string& key, const std::string&
 // -- Key-value setters -------------------------------------------------------
 
 void ConfigManager::set_bool(const std::string& key, bool value) {
+    std::unique_lock<std::shared_mutex> lock(values_mutex_);
     bool_vals_[key] = value;
-    if (on_change_) on_change_(key);
-    if (auto_save_) save();
+    dirty_ = true;
+    const bool auto_save = auto_save_;
+    lock.unlock();
+    if (on_change_ && !saving_) {
+        on_change_(key);
+    }
+    if (auto_save) flush();
 }
 
 void ConfigManager::set_int(const std::string& key, int value) {
+    std::unique_lock<std::shared_mutex> lock(values_mutex_);
     int_vals_[key] = value;
-    if (on_change_) on_change_(key);
-    if (auto_save_) save();
+    dirty_ = true;
+    const bool auto_save = auto_save_;
+    lock.unlock();
+    if (on_change_ && !saving_) {
+        on_change_(key);
+    }
+    if (auto_save) flush();
 }
 
 void ConfigManager::set_float(const std::string& key, double value) {
+    std::unique_lock<std::shared_mutex> lock(values_mutex_);
     float_vals_[key] = value;
-    if (on_change_) on_change_(key);
-    if (auto_save_) save();
+    dirty_ = true;
+    const bool auto_save = auto_save_;
+    lock.unlock();
+    if (on_change_ && !saving_) {
+        on_change_(key);
+    }
+    if (auto_save) flush();
 }
 
 void ConfigManager::set_string(const std::string& key, const std::string& value) {
+    std::unique_lock<std::shared_mutex> lock(values_mutex_);
     string_vals_[key] = value;
-    if (on_change_) on_change_(key);
-    if (auto_save_) save();
+    dirty_ = true;
+    const bool auto_save = auto_save_;
+    lock.unlock();
+    if (on_change_ && !saving_) {
+        on_change_(key);
+    }
+    if (auto_save) flush();
 }
 
 // -- Profile management ------------------------------------------------------
@@ -102,13 +142,14 @@ bool ConfigManager::delete_profile(const std::string& name) {
 bool ConfigManager::switch_profile(const std::string& name) {
     if (!profile_mgr_.has_profile(name)) return false;
 
-    // Save current state before switching.
+    // Save current state before switching (recursion-guarded).
     save();
 
     // Switch the profile manager to the new profile.
     profile_mgr_.switch_to(name);
 
-    // Load the new profile's state.
+    // Load the new profile's state — lock guards the clear/merge.
+    std::unique_lock<std::shared_mutex> lock(values_mutex_);
     auto loaded = profile_mgr_.load_active();
     if (loaded.has_value()) {
         merge_from_json(loaded.value());
@@ -158,10 +199,38 @@ void ConfigManager::merge_from_json(const JsonValue& json) {
         }
 
         switch (val.type()) {
-            case JsonType::Bool:   bool_vals_[key] = val.as_bool(); break;
-            case JsonType::Int:    int_vals_[key] = val.as_int(); break;
-            case JsonType::Float:  float_vals_[key] = val.as_float(); break;
-            case JsonType::String: string_vals_[key] = val.as_string(); break;
+            case JsonType::Bool: {
+                const bool new_val = val.as_bool();
+                if (bool_vals_[key] != new_val) {
+                    bool_vals_[key] = new_val;
+                    if (on_change_) on_change_(key);
+                }
+                break;
+            }
+            case JsonType::Int: {
+                const int new_val = val.as_int();
+                if (int_vals_[key] != new_val) {
+                    int_vals_[key] = new_val;
+                    if (on_change_) on_change_(key);
+                }
+                break;
+            }
+            case JsonType::Float: {
+                const float new_val = val.as_float();
+                if (float_vals_[key] != new_val) {
+                    float_vals_[key] = new_val;
+                    if (on_change_) on_change_(key);
+                }
+                break;
+            }
+            case JsonType::String: {
+                const std::string new_val = val.as_string();
+                if (string_vals_[key] != new_val) {
+                    string_vals_[key] = new_val;
+                    if (on_change_) on_change_(key);
+                }
+                break;
+            }
             default: break; // skip unknown types gracefully
         }
     }
@@ -169,8 +238,31 @@ void ConfigManager::merge_from_json(const JsonValue& json) {
 
 bool ConfigManager::save() {
     if (!ready_) return false;
-    JsonValue state = serialize_to_json();
-    return profile_mgr_.save_active(state);
+    if (saving_) return false; // recursion guard
+    saving_ = true;
+    JsonValue state;
+    {
+        std::shared_lock<std::shared_mutex> lock(values_mutex_);
+        state = serialize_to_json();
+    }
+    const bool ok = profile_mgr_.save_active(state);
+    if (ok) dirty_ = false;
+    saving_ = false;
+    return ok;
+}
+
+bool ConfigManager::flush() {
+    if (!dirty_) return false;
+    const bool ok = save();
+    return ok;
+}
+
+void ConfigManager::set_auto_save(bool enabled) {
+    if (enabled && dirty_) {
+        dirty_ = false;
+        save();
+    }
+    auto_save_ = enabled;
 }
 
 bool ConfigManager::load() {

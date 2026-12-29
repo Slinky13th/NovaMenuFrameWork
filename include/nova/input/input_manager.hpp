@@ -29,6 +29,7 @@
 
 #include <functional>
 #include <map>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <string>
@@ -153,6 +154,10 @@ private:
     bool removeHolder(NavAction action, InputSource source);
     void rebuildState();
     void emit(NavAction action, InputPhase phase, InputSource source);
+    std::optional<NavAction> actionForUnlocked(KeyCode key) const;
+    void addHolderUnlocked(NavAction action, InputSource source);
+    bool releaseUnlocked(NavAction action, InputSource source);
+    void addBindingUnlocked(NavAction action, KeyCode key);
 
     std::map<NavAction, KeyCode> keyFor_;
     std::map<KeyCode, NavAction> actionFor_;
@@ -163,6 +168,7 @@ private:
     InputState state_{};
     ActionCallback action_;
     EventBus* bus_ = nullptr;
+    mutable std::mutex mtx_;
 };
 
 } // namespace nova

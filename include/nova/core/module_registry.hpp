@@ -77,9 +77,11 @@ public:
             m->onShutdown();
         }
         index_.erase(name);
-        for (std::size_t i = 0; i < modules_.size(); ++i) {
-            if (modules_[i].get() == m) {
-                modules_.erase(modules_.begin() + std::ptrdiff_t(i));
+        // Re-lookup in the vector after onShutdown(), in case the callback
+        // removed other modules and shifted positions.
+        for (auto it = modules_.begin(); it != modules_.end(); ++it) {
+            if (it->get() == m) {
+                modules_.erase(it);
                 break;
             }
         }
@@ -125,11 +127,13 @@ public:
 
     // Disable every registered module, in registration order.
     void disableAll() {
-        for (auto& mod : modules_)
+        for (auto& mod : modules_) {
+            if (!mod.get()) continue; // safety: skip null entries
             if (mod->isEnabled()) {
                 mod->setEnabled(false);
                 mod->onShutdown();
             }
+        }
     }
 
     // Drive one update tick: calls onUpdate() on every enabled module,

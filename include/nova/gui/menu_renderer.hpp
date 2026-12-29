@@ -148,6 +148,59 @@ public:
     // Set the InputManager for keybinding queries (optional).
     void setInputManager(nova::InputManager* mgr) { input_mgr_ = mgr; }
 
+    // --- GUI polish ----------------------------------------------------------
+
+    // Set category descriptions for tooltip display.
+    using CategoryDescriptionMap = std::unordered_map<std::string, std::string>;
+    void setCategoryDescriptions(const CategoryDescriptionMap& desc) {
+        category_descriptions_ = desc;
+    }
+
+    // Get the category descriptions (for external consumers).
+    const CategoryDescriptionMap& getCategoryDescriptions() const {
+        return category_descriptions_;
+    }
+
+    // Set a callback invoked when a confirmation dialog is confirmed.
+    using ConfirmCallback = std::function<void()>;
+    void setConfirmCallback(ConfirmCallback cb) { confirm_callback_ = std::move(cb); }
+
+    // Show a confirmation dialog (blocks ImGui until dismissed).
+    void showConfirmationDialog(const std::string& title, const std::string& message, const std::string& confirmText = "Confirm");
+
+    // Draw the confirmation dialog modal (called internally by draw()).
+    void drawConfirmationDialog();
+
+    // Set keyboard shortcut hints for features (feature ID → display text like "F5").
+    using ShortcutMap = std::unordered_map<std::string, std::string>;
+    void setFeatureShortcuts(const ShortcutMap& shortcuts) { shortcuts_ = shortcuts; }
+
+    // Get the current shortcut map.
+    const ShortcutMap& getFeatureShortcuts() const { return shortcuts_; }
+
+    // Get feature counts by category (used by sidebar rendering).
+    // Returns map of category name → enabled count.
+    std::unordered_map<std::string, int> getCategoryCounts() const;
+
+    // Set the list of category names for sidebar rendering.
+    void setCategoryNames(const std::vector<std::string>& names) {
+        category_names_ = names;
+    }
+
+    // Get the category names.
+    const std::vector<std::string>& getCategoryNames() const { return category_names_; }
+
+    // Toggle a category's expanded state (for persistent sidebar state).
+    void setCategoryExpanded(const std::string& category, bool expanded) {
+        category_expanded_[category] = expanded;
+    }
+
+    // Get the expanded state for a category (default: expanded).
+    bool isCategoryExpanded(const std::string& category) const {
+        auto it = category_expanded_.find(category);
+        return it != category_expanded_.end() ? it->second : true;
+    }
+
 private:
     // Render one category (top-level submenu) as a collapsible section.
     void renderCategory(const nova::Submenu* cat, const char* name);
@@ -189,6 +242,25 @@ private:
     bool add_mode_{false};
     KeyCode add_key_{KeyCode::Unknown};
     std::string add_action_;
+
+    // GUI polish state --------------------------------------------------------
+
+    // Confirmation dialog state.
+    bool show_confirmation_{false};
+    std::string confirmation_title_;
+    std::string confirmation_message_;
+    std::string confirmation_confirm_text_;
+    ConfirmCallback confirm_callback_{nullptr};
+
+    // Category descriptions for tooltips.
+    CategoryDescriptionMap category_descriptions_;
+
+    // Keyboard shortcut hints (feature ID → display text).
+    ShortcutMap shortcuts_;
+
+    // Sidebar category state.
+    std::vector<std::string> category_names_;
+    std::unordered_map<std::string, bool> category_expanded_;
 };
 
 // Convert a KeyCode enum value to a human-readable string for display.

@@ -10,6 +10,7 @@
 namespace nova::gui {
 
 void NotificationManager::show(const std::string& message, NotificationType type) {
+    std::unique_lock<std::mutex> lock(mtx_);
     // Remove oldest if queue is full.
     if (static_cast<int>(queue_.size()) >= max_queue_size_) {
         queue_.erase(queue_.begin());
@@ -33,6 +34,7 @@ void NotificationManager::showf(const char* format, NotificationType type) {
 }
 
 void NotificationManager::update(float delta_time) {
+    std::unique_lock<std::mutex> lock(mtx_);
     // Move notifications from queue to active (with fade-in).
     while (!queue_.empty() && active_.size() < 3) {
         auto n = queue_.front();
@@ -67,6 +69,7 @@ void NotificationManager::update(float delta_time) {
 }
 
 void NotificationManager::draw() {
+    std::unique_lock<std::mutex> lock(mtx_);
     if (active_.empty()) return;
 
     // Draw each notification as a toast in the top-right corner.
@@ -114,11 +117,13 @@ void NotificationManager::draw() {
 }
 
 void NotificationManager::clear() {
+    std::unique_lock<std::mutex> lock(mtx_);
     queue_.clear();
     active_.clear();
 }
 
 bool NotificationManager::has_active() const {
+    std::unique_lock<std::mutex> lock(mtx_);
     return !queue_.empty() || !active_.empty();
 }
 

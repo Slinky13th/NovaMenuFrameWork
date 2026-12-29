@@ -35,40 +35,80 @@ void runApplicationTests();
 void runBackendTests();
 void runInputTests();
 void runConfigTests();
+void runConfigPersistenceTests();
 void runNotificationTests();
 void runGuiTests();
+void runSdlRendererTests();
 void runKeybindingTests();
 void runGlobalSearchTests();
+void runConcurrencyRegressionTests();
+void runIntegrationTests();
 
 int main() {
+    std::cout << "1:CommandRegistry" << std::flush;
     runCommandRegistryTests();
+    std::cout << "2:MenuItem" << std::flush;
     runMenuItemTests();
+    std::cout << "3:MenuManager" << std::flush;
     runMenuManagerTests();
+    std::cout << "4:EventBus" << std::flush;
     runEventBusTests();
+    std::cout << "5:Logger" << std::flush;
     runLoggerTests();
+    std::cout << "6:Module" << std::flush;
     runModuleTests();
+    std::cout << "7:Application" << std::flush;
     runApplicationTests();
+    std::cout << "8:Backend" << std::flush;
     runBackendTests();
+    std::cout << "9:Input" << std::flush;
     runInputTests();
+    std::cout << "10:Config" << std::flush;
     runConfigTests();
+    std::cout << "11:ConfigPersistence" << std::flush;
+    runConfigPersistenceTests();
+    std::cout << "12:Notification" << std::flush;
     runNotificationTests();
+    std::cout << "13:Gui" << std::flush;
     runGuiTests();
+    std::cout << "14:SDLRenderer" << std::flush;
+    runSdlRendererTests();
+    std::cout << "15:Keybinding" << std::flush;
     runKeybindingTests();
+    std::cout << "16:GlobalSearch" << std::flush;
     runGlobalSearchTests();
 
     // Milestone 4: Feature system tests
+    std::cout << "17:FeatureCategory" << std::flush;
     runFeatureCategoryTests();
+    std::cout << "18:FeatureOption" << std::flush;
     runFeatureOptionTests();
+    std::cout << "19:FeatureRegistry" << std::flush;
     runFeatureRegistryTests();
+    std::cout << "20:FeatureFactory" << std::flush;
     runFeatureFactoryTests();
+    std::cout << "21:SimBackend" << std::flush;
     runSimBackendTests();
+    std::cout << "22:Self" << std::flush;
     runSelfFeatureTests();
+    std::cout << "23:Vehicle" << std::flush;
     runVehicleFeatureTests();
+    std::cout << "24:Weapon" << std::flush;
     runWeaponFeatureTests();
+    std::cout << "25:World" << std::flush;
     runWorldFeatureTests();
+    std::cout << "26:Teleport" << std::flush;
     runTeleportFeatureTests();
+    std::cout << "27:Protection" << std::flush;
     runProtectionFeatureTests();
+    std::cout << "28:FeatureConfigPersistence" << std::flush;
     runFeatureConfigPersistenceTests();
+
+    // Phase 5: Concurrency regression + integration tests
+    std::cout << "29:ConcurrencyRegression" << std::flush;
+    runConcurrencyRegressionTests();
+    std::cout << "30:Integration" << std::flush;
+    runIntegrationTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";

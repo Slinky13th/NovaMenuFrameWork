@@ -167,9 +167,11 @@ nova::Toggle* buildFeatureToggle(nova::Submenu* parent, nova::features::Feature*
             feat->onShutdown();
         }
         togglePtr->setValue(feat->isEnabled());
-        // Mark all items dirty so toggle state re-renders.
-        for (auto& it : mg->getRoot()->items()) {
-            if (it) it->markDirty();
+        // Mark all items dirty so toggle state re-renders (nullptr-safe).
+        if (mg) {
+            for (auto& it : mg->getRoot()->items()) {
+                if (it) it->markDirty();
+            }
         }
     });
 
