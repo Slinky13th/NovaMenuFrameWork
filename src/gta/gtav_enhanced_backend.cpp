@@ -49,9 +49,9 @@ using NativeFuncPtr = void*;
 
 NativeFuncPtr ResolveNative(const PatternScanner& scanner, const char* name, const char* signature) {
     auto addresses = scanner.scanAll(signature);
-    if (addresses.empty()) {
+    if (addresses.size() != 1) {
         std::cerr << "[GtaEnhancedBackend] " << name
-                  << ": pattern not found (0 addresses)" << std::endl;
+                  << ": skipped (expected 1 unique match, got " << addresses.size() << ")" << std::endl;
         return nullptr;
     }
 
