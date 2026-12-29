@@ -46,6 +46,7 @@ public:
     void reset() override;
     void new_frame() override { beginFrame(); }
     void end_frame() override { endFrame(); }
+    void present() override {}
     void render() override { swapBuffers(); }
     void draw_line(float, float, float, float, uint32_t, float) override {}
     void draw_rect_filled(float, float, float, float, uint32_t, float) override {}

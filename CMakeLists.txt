@@ -18,6 +18,7 @@ endif()
 
 file(GLOB_RECURSE NOVA_SOURCES "src/*.cpp")
 list(FILTER NOVA_SOURCES EXCLUDE REGEX "src/demo/")
+list(FILTER NOVA_SOURCES EXCLUDE REGEX "src/dllmain\\.cpp$")
 
 add_executable(nova_menu ${NOVA_SOURCES})
 
@@ -62,6 +63,10 @@ if (NOVA_BUILD_SIM)
     )
 
     # SDL2-dependent backends: Linux only.
+    if(WIN32)
+        target_sources(nova_menu PRIVATE ${IMGUI_DIR}/backends/imgui_impl_dx12.cpp ${IMGUI_DIR}/backends/imgui_impl_win32.cpp)
+        target_link_libraries(nova_menu PRIVATE d3d12 dxgi dxguid d3dcompiler dwmapi)
+    endif()
     if(NOT WIN32)
         find_package(PkgConfig QUIET)
         if (PKGCONFIG_FOUND)
@@ -204,6 +209,30 @@ if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND AND NOT WIN32)
         endif()
         target_link_libraries(novedemo PRIVATE Threads::Threads)
         message(STATUS "novedemo: standalone GUI demo enabled")
+    endif()
+endif()
+
+# ---------------------------------------------------------------------------
+# Windows DLL target
+# ---------------------------------------------------------------------------
+if(WIN32)
+    set(NOVA_DLL_SOURCES ${NOVA_SOURCES})
+    list(FILTER NOVA_DLL_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    list(FILTER NOVA_DLL_SOURCES EXCLUDE REGEX "src/gui/sdl_renderer\\.cpp$")
+    add_library(NovaMenu SHARED ${NOVA_DLL_SOURCES})
+    target_compile_definitions(NovaMenu PRIVATE _WIN32_WINNT=0x0601 WIN32_LEAN_AND_MEAN NOVA_SIM_GUI=1 NOVA_HAS_SDL2=0)
+    set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
+    target_include_directories(NovaMenu PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${IMGUI_DIR} ${IMGUI_DIR}/backends)
+    target_sources(NovaMenu PRIVATE
+        ${IMGUI_DIR}/imgui.cpp ${IMGUI_DIR}/imgui_demo.cpp ${IMGUI_DIR}/imgui_draw.cpp
+        ${IMGUI_DIR}/imgui_tables.cpp ${IMGUI_DIR}/imgui_widgets.cpp
+        ${IMGUI_DIR}/backends/imgui_impl_dx12.cpp ${IMGUI_DIR}/backends/imgui_impl_win32.cpp
+    )
+    target_link_libraries(NovaMenu PRIVATE d3d12 dxgi dxguid d3dcompiler dwmapi shell32 ole32 uuid)
+    if (MSVC)
+        target_compile_options(NovaMenu PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(NovaMenu PRIVATE -Wall -Wextra -Wpedantic)
     endif()
 endif()
 

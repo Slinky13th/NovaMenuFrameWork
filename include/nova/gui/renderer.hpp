@@ -34,6 +34,7 @@ struct RenderIndex {
 enum class RenderBackend {
     OpenGL,   // Default Linux/macOS backend
     DX11,     // Windows DirectX 11 backend
+    DX12,     // Windows DirectX 12 backend
     Software  // Fallback software renderer
 };
 
@@ -62,6 +63,7 @@ public:
     virtual void new_frame() = 0;
     virtual void end_frame() = 0;
     virtual void render() = 0; // submit all accumulated draw commands
+    virtual void present() = 0; // swap buffers / present frame to screen
 
     // --- Draw primitives (backend-agnostic) ---
     virtual void draw_line(
@@ -148,6 +150,7 @@ public:
     void new_frame() override;
     void end_frame() override;
     void render() override;
+    void present() override;
 
     void draw_line(float x1, float y1, float x2, float y2, uint32_t color, float thickness) override;
     void draw_rect_filled(float x1, float y1, float x2, float y2, uint32_t color, float rounding) override;
@@ -185,6 +188,7 @@ public:
     void new_frame() override;
     void end_frame() override;
     void render() override;
+    void present() override;
 
     void draw_line(float x1, float y1, float x2, float y2, uint32_t color, float thickness) override;
     void draw_rect_filled(float x1, float y1, float x2, float y2, uint32_t color, float rounding) override;
