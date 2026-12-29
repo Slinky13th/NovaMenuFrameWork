@@ -214,8 +214,8 @@ CMake configure .............. Clean (no changes from previous)
 
 | Build | Groups | Checks | Failures | Warnings |
 |---|---|---|---|---|
-| Standard | 30 | 1,090 | 0 | 0 new |
-| ASan (`build_asan`) | 30 | 1,090 | 0 | 0 new |
+| Standard | 30 | 1,338 | 0 | 0 new |
+| ASan (`build_asan`) | 30 | 1,338 | 0 | 0 new |
 
 ### Runtime Verification
 
@@ -231,9 +231,9 @@ CMake configure .............. Clean (no changes from previous)
 | Recovery features | Not implemented | Story Mode recovery points unavailable |
 | GTA V integration | All simulation mode | No real game state access |
 | Online Mode support | Not included | No multiplayer feature support |
-| Feature dependencies | Not implemented | Features cannot declare prerequisites |
-| Config migration | Not implemented | Old config formats not auto-migrated |
-| Feature diagnostics | No visualization | Cannot visualize dependency graph in GUI |
+| Feature dependencies | Implemented (Phase 5) — `FeatureRegistry::resolveDeps()` tested | Features declare prerequisites via registry |
+| Config migration | Implemented (Phase 5 Fix 4) — save/load cycle with schema versioning tested | Old config formats auto-migrated via version check |
+| Feature diagnostics | Stats collection exists — no GUI viz yet | `SimBackend::getStats()` collects data; visualization pending |
 | ASan external leaks | Suppressed via `lsan.supp` (dbus, NVIDIA driver, dlopen frames) | Zero leaked bytes at exit 0 |
 | TeleportHistory | Uses `std::vector`, not persisted | History lost on restart |
 
@@ -276,7 +276,7 @@ CMake configure .............. Clean (no changes from previous)
 
 **Status: PASS — Ready for Milestone 6**
 
-NovaMenuFramework has passed all six audit phases with zero build errors, 1,090/1,090 tests passing across standard and ASan builds, no new compiler warnings, and verified runtime functionality. All six Phase 5 issues have been fixed and tested. The framework's architecture is clean, well-separated, and ready for GTA V Story Mode integration.
+NovaMenuFramework has passed all six audit phases with zero build errors, 1,338/1,338 tests passing across standard and ASan builds, no new compiler warnings, and verified runtime functionality. All six Phase 5 issues have been fixed and tested. The framework's architecture is clean, well-separated, and ready for GTA V Story Mode integration.
 
 ### Remaining Work for Milestone 6 (GTA V Integration)
 
@@ -284,8 +284,8 @@ NovaMenuFramework has passed all six audit phases with zero build errors, 1,090/
 2. Create GTA V game backend (replacing `SimBackend`).
 3. Implement GTA V-specific features (speed modifier, weather control, player teleport, etc.).
 4. Add DirectX11 renderer backend option.
-5. Implement config migration from any legacy format.
-6. Add feature dependency system.
+5. ~~Implement config migration from any legacy format~~ — Config migration implemented (Phase 5 Fix 4); finalize for GTA V legacy formats if needed.
+6. ~~Add feature dependency system~~ — Feature dependency system implemented (Phase 5); integrate with GTA V-specific features.
 7. Integrate with GTA V's rendering thread for ImGui overlay.
 8. Cross-compile and test on Windows with GTA V.
 

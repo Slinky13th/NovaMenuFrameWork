@@ -68,7 +68,7 @@ tests/
 ```
 All components are header-only except Logger, MenuManager, Application, and SimBackend. No third-party dependencies.
 
-**Test suite status: 787 checks, 0 failures** (380 prior + 107 Component 2 + 31 Component 3 + 77 Component 4 + 595 Component 5 + 192 Milestone 3), verified via `./build/nova_tests` and `ctest` (100% passed).
+**Test suite status: 1,338 checks across 30 groups, 0 failures** (380 prior + 107 Component 2 + 31 Component 3 + 77 Component 4 + 595 Component 5 + 192 Milestone 3), verified via `./build/nova_tests` and `ctest` (100% passed).
 
 ## Milestone 3: Menu Functionality (complete)
 

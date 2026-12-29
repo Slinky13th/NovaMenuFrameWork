@@ -360,9 +360,9 @@ cd GTA_V_root
 1. **No Recovery features implemented** — The Recovery category (heal, respawn, revive) has no features yet. Only placeholder slots exist in the framework.
 2. **No GTA V integration** — All features run in simulation mode. Real game state is not accessed.
 3. **No Online Mode support** — Features are Story Mode only. Online anti-cheat awareness is planned for Milestone 6.
-4. **Feature dependencies not implemented** — Features are independent. Dependency resolution is planned for Milestone 5.
-5. **No config migration** — Config schema is at version 1. Migration support is planned for Milestone 5.
-6. **No feature diagnostics** — Execution stats are collected in SimBackend but no aggregated reporting or visualization.
+4. **Feature dependencies implemented** — `FeatureRegistry::resolveDeps()` handles prerequisite resolution. Features declare prerequisites via the registry (Phase 5).
+5. **Config migration implemented** — Config schema versioning with save/load cycle tested; old config formats auto-migrated via version check (Phase 5 Fix 4).
+6. **Feature diagnostics — stats collection exists** — Execution stats are collected in `SimBackend::getStats()` but no aggregated reporting or GUI visualization yet.
 7. **~4709 bytes ASAN external leaks** — dbus/NVIDIA driver allocations, not app-level.
 8. **5 pre-existing compiler warnings** — Unused param/variable warnings, sign-compare in menu_renderer.
 9. **TeleportHistory uses std::vector** — Not persisted across sessions. Planned for Milestone 5.
