@@ -1,0 +1,21 @@
+# LeakSanitizer suppressions for known external library leaks.
+# These are not framework bugs — they originate from system libraries
+# (D-Bus, NVIDIA driver) that allocate on process startup / module load.
+
+# --- libdbus-1.so (D-Bus internal allocations) ---
+# Direct leaks: dbus_pending_call_block → dbus_bus_register paths
+# Indirect leaks: _dbus_string_copy_len / _dbus_message_loader_queue_messages
+leak:libdbus-1.so
+
+# --- NVIDIA driver — GLSI interface layer ---
+# Direct + indirect calloc/malloc frames in libnvidia-glsi.so
+leak:libnvidia-glsi.so
+
+# --- NVIDIA driver — GL core layer ---
+# Direct + indirect calloc/malloc frames in libnvidia-glcore.so
+leak:libnvidia-glcore.so
+
+# --- NVIDIA driver dlopen regions (<unknown module>) ---
+# Various driver modules loaded via dlopen at 0x7ba3... address range.
+# These appear as intermediate stack frames in dbus and direct allocations.
+leak:<unknown module>

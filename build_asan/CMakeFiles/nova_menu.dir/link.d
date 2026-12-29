@@ -2,8 +2,6 @@ nova_menu: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
-  /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o \
-  /usr/lib/libasan.so \
   CMakeFiles/nova_menu.dir/src/app/application.cpp.o \
   CMakeFiles/nova_menu.dir/src/backends/sim_backend.cpp.o \
   CMakeFiles/nova_menu.dir/src/config/config_manager.cpp.o \
@@ -81,10 +79,6 @@ nova_menu: \
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o:
-
-/usr/lib/libasan.so:
 
 CMakeFiles/nova_menu.dir/src/app/application.cpp.o:
 

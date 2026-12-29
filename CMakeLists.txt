@@ -182,4 +182,5 @@ enable_testing()
 add_test(NAME nova_tests COMMAND nova_tests)
 set_tests_properties(nova_tests PROPERTIES
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    ENVIRONMENT "LSAN_OPTIONS=suppressions=${CMAKE_SOURCE_DIR}/lsan.supp"
 )

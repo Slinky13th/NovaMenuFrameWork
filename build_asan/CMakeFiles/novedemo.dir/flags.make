@@ -6,5 +6,5 @@ CXX_DEFINES = -DNOVA_SIM_GUI=1
 
 CXX_INCLUDES = -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends
 
-CXX_FLAGS = -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic
+CXX_FLAGS = -std=gnu++17 -Wall -Wextra -Wpedantic
 

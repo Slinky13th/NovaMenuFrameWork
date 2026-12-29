@@ -2,8 +2,6 @@ novedemo: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
-  /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o \
-  /usr/lib/libasan.so \
   CMakeFiles/novedemo.dir/src/demo/main.cpp.o \
   CMakeFiles/novedemo.dir/src/config/json_helper.cpp.o \
   CMakeFiles/novedemo.dir/src/config/profile_manager.cpp.o \
@@ -74,10 +72,6 @@ novedemo: \
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o:
-
-/usr/lib/libasan.so:
 
 CMakeFiles/novedemo.dir/src/demo/main.cpp.o:
 

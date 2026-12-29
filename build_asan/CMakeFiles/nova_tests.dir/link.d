@@ -2,8 +2,6 @@ nova_tests: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
-  /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o \
-  /usr/lib/libasan.so \
   CMakeFiles/nova_tests.dir/tests/test_main.cpp.o \
   CMakeFiles/nova_tests.dir/tests/command_registry_tests.cpp.o \
   CMakeFiles/nova_tests.dir/tests/menu_item_tests.cpp.o \
@@ -100,10 +98,6 @@ nova_tests: \
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o:
-
-/usr/lib/libasan.so:
 
 CMakeFiles/nova_tests.dir/tests/test_main.cpp.o:
 

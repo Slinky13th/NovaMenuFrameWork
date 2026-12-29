@@ -20,8 +20,8 @@ events:
     names:
       - "uname"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -36,8 +36,8 @@ events:
       - "/usr/bin/core_perl/"
       - "/bin/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/uname"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/uname"
+      - "/home/slinky/.opencode/bin/uname"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/uname"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/uname"
       - "/home/slinky/.local/share/mise/shims/uname"
@@ -48,8 +48,8 @@ events:
     found: "/usr/bin/uname"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -91,8 +91,8 @@ events:
       - "make"
       - "smake"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -106,8 +106,8 @@ events:
       - "/usr/bin/vendor_perl/"
       - "/usr/bin/core_perl/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/gmake"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/gmake"
+      - "/home/slinky/.opencode/bin/gmake"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/gmake"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/gmake"
       - "/home/slinky/.local/share/mise/shims/gmake"
@@ -120,8 +120,8 @@ events:
       - "/usr/bin/site_perl/gmake"
       - "/usr/bin/vendor_perl/gmake"
       - "/usr/bin/core_perl/gmake"
-      - "/home/slinky/.opencode/bin/make"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/make"
+      - "/home/slinky/.opencode/bin/make"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/make"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/make"
       - "/home/slinky/.local/share/mise/shims/make"
@@ -132,8 +132,8 @@ events:
     found: "/usr/bin/make"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -177,8 +177,8 @@ events:
       - "clang++"
       - "dpclang++"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -192,8 +192,8 @@ events:
       - "/usr/bin/vendor_perl/"
       - "/usr/bin/core_perl/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/c++"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/c++"
+      - "/home/slinky/.opencode/bin/c++"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/c++"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/c++"
       - "/home/slinky/.local/share/mise/shims/c++"
@@ -204,8 +204,8 @@ events:
     found: "/usr/bin/c++"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -246,8 +246,8 @@ events:
     found: "/usr/share/cmake/Modules/CMakeCXXCompilerId.cpp.in"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -271,7 +271,7 @@ events:
     message: |
       Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
       Compiler: /usr/bin/c++ 
-      Build flags: -fsanitize=address;-g
+      Build flags: 
       Id flags:  
       
       The output was:
@@ -304,8 +304,8 @@ events:
       - "ar"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -320,8 +320,8 @@ events:
     found: "/usr/bin/ar"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -356,8 +356,8 @@ events:
       - "ranlib"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -372,8 +372,8 @@ events:
     found: "/usr/bin/ranlib"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -408,8 +408,8 @@ events:
       - "strip"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -424,8 +424,8 @@ events:
     found: "/usr/bin/strip"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -460,8 +460,8 @@ events:
       - "ld"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -476,8 +476,8 @@ events:
     found: "/usr/bin/ld"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -512,8 +512,8 @@ events:
       - "nm"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -528,8 +528,8 @@ events:
     found: "/usr/bin/nm"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -564,8 +564,8 @@ events:
       - "objdump"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -580,8 +580,8 @@ events:
     found: "/usr/bin/objdump"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -616,8 +616,8 @@ events:
       - "objcopy"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -632,8 +632,8 @@ events:
     found: "/usr/bin/objcopy"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -668,8 +668,8 @@ events:
       - "readelf"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -684,8 +684,8 @@ events:
     found: "/usr/bin/readelf"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -720,8 +720,8 @@ events:
       - "dlltool"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -735,8 +735,8 @@ events:
       - "/usr/bin/core_perl/"
     searched_directories:
       - "/usr/bin/dlltool"
-      - "/home/slinky/.opencode/bin/dlltool"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/dlltool"
+      - "/home/slinky/.opencode/bin/dlltool"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/dlltool"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/dlltool"
       - "/home/slinky/.local/share/mise/shims/dlltool"
@@ -751,8 +751,8 @@ events:
     found: false
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -787,8 +787,8 @@ events:
       - "addr2line"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -803,8 +803,8 @@ events:
     found: "/usr/bin/addr2line"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -839,8 +839,8 @@ events:
       - "tapi"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -854,8 +854,8 @@ events:
       - "/usr/bin/core_perl/"
     searched_directories:
       - "/usr/bin/tapi"
-      - "/home/slinky/.opencode/bin/tapi"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/tapi"
+      - "/home/slinky/.opencode/bin/tapi"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/tapi"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/tapi"
       - "/home/slinky/.local/share/mise/shims/tapi"
@@ -870,8 +870,8 @@ events:
     found: false
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -909,8 +909,8 @@ events:
       - "gcc-ar"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -929,8 +929,8 @@ events:
     found: "/usr/bin/gcc-ar"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -968,8 +968,8 @@ events:
       - "gcc-ranlib"
     candidate_directories:
       - "/usr/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -988,8 +988,8 @@ events:
     found: "/usr/bin/gcc-ranlib"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -1012,10 +1012,10 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-uwnc3Y"
-      binary: "/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-uwnc3Y"
+      source: "/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-IT0hSs"
+      binary: "/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-IT0hSs"
     cmakeVariables:
-      CMAKE_CXX_FLAGS: "-fsanitize=address -g"
+      CMAKE_CXX_FLAGS: ""
       CMAKE_CXX_FLAGS_DEBUG: "-g"
       CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
       CMAKE_CXX_STDLIB_MODULES_JSON: ""
@@ -1024,13 +1024,13 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: false
       stdout: |
-        Change Dir: '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-uwnc3Y'
+        Change Dir: '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-IT0hSs'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_d1a54/fast
-        /usr/bin/make  -f CMakeFiles/cmTC_d1a54.dir/build.make CMakeFiles/cmTC_d1a54.dir/build
-        make[1]: Entering directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-uwnc3Y'
-        Building CXX object CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o
-        /usr/bin/c++   -fsanitize=address -g    -v -o CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_7340b/fast
+        /usr/bin/make  -f CMakeFiles/cmTC_7340b.dir/build.make CMakeFiles/cmTC_7340b.dir/build
+        make[1]: Entering directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-IT0hSs'
+        Building CXX object CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o
+        /usr/bin/c++   -v -o CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp
         Using built-in specs.
         COLLECT_GCC=/usr/bin/c++
         Target: x86_64-pc-linux-gnu
@@ -1038,8 +1038,8 @@ events:
         Thread model: posix
         Supported LTO compression algorithms: zlib zstd
         gcc version 16.2.1 20260810 (GCC) 
-        COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_d1a54.dir/'
-         /usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_d1a54.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -g -version -fsanitize=address -o /tmp/ccnwyDlw.s
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7340b.dir/'
+         /usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_7340b.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -version -o /tmp/ccmTcNcX.s
         GNU C++20 (GCC) version 16.2.1 20260810 (x86_64-pc-linux-gnu)
         	compiled by GNU C version 16.2.1 20260810, GMP version 6.3.0, MPFR version 4.2.2, MPC version 1.4.1, isl version isl-0.28-GMP
         
@@ -1056,14 +1056,14 @@ events:
          /usr/include
         End of search list.
         Compiler executable checksum: 4e9ac8b201f4ca740be09d0c7a39f82f
-        COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_d1a54.dir/'
-         as -v --gdwarf-5 --64 -o CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccnwyDlw.s
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7340b.dir/'
+         as -v --64 -o CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccmTcNcX.s
         GNU assembler version 2.47 (x86_64-pc-linux-gnu) using BFD version (GNU Binutils) 2.47
         COMPILER_PATH=/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/:/lib/../lib/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../:/lib/:/usr/lib/
-        COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.'
-        Linking CXX executable cmTC_d1a54
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_d1a54.dir/link.txt --verbose=1
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.'
+        Linking CXX executable cmTC_7340b
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7340b.dir/link.txt --verbose=1
         Using built-in specs.
         COLLECT_GCC=/usr/bin/c++
         COLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper
@@ -1074,14 +1074,14 @@ events:
         gcc version 16.2.1 20260810 (GCC) 
         COMPILER_PATH=/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/:/lib/../lib/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../:/lib/:/usr/lib/
-        COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'cmTC_d1a54' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_d1a54.'
-         /usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2 -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMiFtyn.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_d1a54 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o -lasan -v CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7340b' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_7340b.'
+         /usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2 -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccI8aK5Y.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_7340b /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o
         collect2 version 16.2.1 20260810
-        /usr/bin/ld -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMiFtyn.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_d1a54 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o -lasan -v CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o
+        /usr/bin/ld -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccI8aK5Y.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_7340b /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o
         GNU ld (GNU Binutils) 2.47
-        COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'cmTC_d1a54' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_d1a54.'
-        /usr/bin/c++ -fsanitize=address -g   -v -Wl,-v CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_d1a54
-        make[1]: Leaving directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-uwnc3Y'
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7340b' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_7340b.'
+        /usr/bin/c++  -v -Wl,-v CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_7340b
+        make[1]: Leaving directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-IT0hSs'
         
       exitCode: 0
   -
@@ -1120,13 +1120,13 @@ events:
       Parsed CXX implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild))("|,| |$)]
-        ignore line: [Change Dir: '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-uwnc3Y']
+        ignore line: [Change Dir: '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-IT0hSs']
         ignore line: []
-        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_d1a54/fast]
-        ignore line: [/usr/bin/make  -f CMakeFiles/cmTC_d1a54.dir/build.make CMakeFiles/cmTC_d1a54.dir/build]
-        ignore line: [make[1]: Entering directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-uwnc3Y']
-        ignore line: [Building CXX object CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o]
-        ignore line: [/usr/bin/c++   -fsanitize=address -g    -v -o CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_7340b/fast]
+        ignore line: [/usr/bin/make  -f CMakeFiles/cmTC_7340b.dir/build.make CMakeFiles/cmTC_7340b.dir/build]
+        ignore line: [make[1]: Entering directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-IT0hSs']
+        ignore line: [Building CXX object CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o]
+        ignore line: [/usr/bin/c++   -v -o CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/c++]
         ignore line: [Target: x86_64-pc-linux-gnu]
@@ -1134,8 +1134,8 @@ events:
         ignore line: [Thread model: posix]
         ignore line: [Supported LTO compression algorithms: zlib zstd]
         ignore line: [gcc version 16.2.1 20260810 (GCC) ]
-        ignore line: [COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_d1a54.dir/']
-        ignore line: [ /usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_d1a54.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -g -version -fsanitize=address -o /tmp/ccnwyDlw.s]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7340b.dir/']
+        ignore line: [ /usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_7340b.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -version -o /tmp/ccmTcNcX.s]
         ignore line: [GNU C++20 (GCC) version 16.2.1 20260810 (x86_64-pc-linux-gnu)]
         ignore line: [	compiled by GNU C version 16.2.1 20260810  GMP version 6.3.0  MPFR version 4.2.2  MPC version 1.4.1  isl version isl-0.28-GMP]
         ignore line: []
@@ -1152,14 +1152,14 @@ events:
         ignore line: [ /usr/include]
         ignore line: [End of search list.]
         ignore line: [Compiler executable checksum: 4e9ac8b201f4ca740be09d0c7a39f82f]
-        ignore line: [COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_d1a54.dir/']
-        ignore line: [ as -v --gdwarf-5 --64 -o CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccnwyDlw.s]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7340b.dir/']
+        ignore line: [ as -v --64 -o CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccmTcNcX.s]
         ignore line: [GNU assembler version 2.47 (x86_64-pc-linux-gnu) using BFD version (GNU Binutils) 2.47]
         ignore line: [COMPILER_PATH=/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/:/lib/../lib/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../:/lib/:/usr/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.']
-        ignore line: [Linking CXX executable cmTC_d1a54]
-        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_d1a54.dir/link.txt --verbose=1]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.']
+        ignore line: [Linking CXX executable cmTC_7340b]
+        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7340b.dir/link.txt --verbose=1]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/c++]
         ignore line: [COLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper]
@@ -1170,13 +1170,13 @@ events:
         ignore line: [gcc version 16.2.1 20260810 (GCC) ]
         ignore line: [COMPILER_PATH=/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-pc-linux-gnu/16/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/:/lib/../lib/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../:/lib/:/usr/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-fsanitize=address' '-g' '-v' '-o' 'cmTC_d1a54' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_d1a54.']
-        link line: [ /usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2 -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMiFtyn.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_d1a54 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o -lasan -v CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7340b' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_7340b.']
+        link line: [ /usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2 -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccI8aK5Y.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_7340b /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o]
           arg [/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2] ==> ignore
           arg [-plugin] ==> ignore, skip following value
           arg [/usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so] ==> skip value of -plugin
           arg [-plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper] ==> ignore
-          arg [-plugin-opt=-fresolution=/tmp/ccMiFtyn.res] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/ccI8aK5Y.res] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
           arg [-plugin-opt=-pass-through=-latomic_asneeded] ==> ignore
@@ -1192,7 +1192,7 @@ events:
           arg [/lib64/ld-linux-x86-64.so.2] ==> skip value of -dynamic-linker
           arg [-pie] ==> ignore
           arg [-o] ==> ignore, skip following value
-          arg [cmTC_d1a54] ==> skip value of -o
+          arg [cmTC_7340b] ==> skip value of -o
           arg [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o] ==> obj [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o]
           arg [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o] ==> obj [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o]
           arg [/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o] ==> obj [/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o]
@@ -1203,10 +1203,8 @@ events:
           arg [-L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../..] ==> dir [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../..]
           arg [-L/lib] ==> dir [/lib]
           arg [-L/usr/lib] ==> dir [/usr/lib]
-          arg [/usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o] ==> obj [/usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o]
-          arg [-lasan] ==> lib [asan]
           arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
           arg [-lstdc++] ==> lib [stdc++]
           arg [-lm] ==> lib [m]
           arg [-lgcc_s] ==> lib [gcc_s]
@@ -1218,9 +1216,9 @@ events:
           arg [/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o] ==> obj [/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o]
           arg [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o] ==> obj [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o]
         ignore line: [collect2 version 16.2.1 20260810]
-        link line: [/usr/bin/ld -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMiFtyn.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_d1a54 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o -lasan -v CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o] ==> linker [/usr/bin/ld]
-        link line: [/usr/bin/ld -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMiFtyn.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_d1a54 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o -lasan -v CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o] ==> linker architecture flags [-m;elf_x86_64]
-        ignore line: [/usr/bin/ld -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccMiFtyn.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_d1a54 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib /usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o -lasan -v CMakeFiles/cmTC_d1a54.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o]
+        link line: [/usr/bin/ld -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccI8aK5Y.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_7340b /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o] ==> linker [/usr/bin/ld]
+        link line: [/usr/bin/ld -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccI8aK5Y.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_7340b /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o] ==> linker architecture flags [-m;elf_x86_64]
+        ignore line: [/usr/bin/ld -plugin /usr/lib/gcc/x86_64-pc-linux-gnu/16/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-pc-linux-gnu/16/lto-wrapper -plugin-opt=-fresolution=/tmp/ccI8aK5Y.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -o cmTC_7340b /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/16 -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_7340b.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o]
         linker tool for 'CXX': /usr/bin/ld -m;elf_x86_64
         collapse obj [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o] ==> [/usr/lib/Scrt1.o]
         collapse obj [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o] ==> [/usr/lib/crti.o]
@@ -1232,8 +1230,8 @@ events:
         collapse library dir [/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../..] ==> [/usr/lib]
         collapse library dir [/lib] ==> [/lib]
         collapse library dir [/usr/lib] ==> [/usr/lib]
-        implicit libs: [asan;stdc++;m;gcc_s;gcc;atomic_asneeded;c;gcc_s;gcc]
-        implicit objs: [/usr/lib/Scrt1.o;/usr/lib/crti.o;/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o;/usr/lib/gcc/x86_64-pc-linux-gnu/16/libasan_preinit.o;/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o;/usr/lib/crtn.o]
+        implicit libs: [stdc++;m;gcc_s;gcc;atomic_asneeded;c;gcc_s;gcc]
+        implicit objs: [/usr/lib/Scrt1.o;/usr/lib/crti.o;/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o;/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o;/usr/lib/crtn.o]
         implicit dirs: [/usr/lib/gcc/x86_64-pc-linux-gnu/16;/usr/lib;/lib]
         implicit fwks: []
       
@@ -1268,10 +1266,10 @@ events:
     names:
       - "lua.h"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/include/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/include/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/include/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/include/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/include/"
@@ -1321,10 +1319,10 @@ events:
       - "/usr/include/X11/include/"
       - "/usr/include/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/include/lua.h"
-      - "/home/slinky/.opencode/bin/lua.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/include/lua.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/lua.h"
+      - "/home/slinky/.opencode/bin/include/lua.h"
+      - "/home/slinky/.opencode/bin/lua.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/include/lua.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/lua.h"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/include/lua.h"
@@ -1357,8 +1355,8 @@ events:
     found: "/usr/include/"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -1407,10 +1405,10 @@ events:
       - "lua.5.5"
       - "lua"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/lib/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/lib/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/lib/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/lib/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/lib/"
@@ -1460,16 +1458,6 @@ events:
       - "/usr/lib/X11/lib/"
       - "/usr/lib/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/lib/"
-      - "/home/slinky/.opencode/bin/lib/"
-      - "/home/slinky/.opencode/bin/lib/"
-      - "/home/slinky/.opencode/bin/lib/"
-      - "/home/slinky/.opencode/bin/lib/"
-      - "/home/slinky/.opencode/bin/"
-      - "/home/slinky/.opencode/bin/"
-      - "/home/slinky/.opencode/bin/"
-      - "/home/slinky/.opencode/bin/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/lib/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/lib/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/lib/"
@@ -1480,6 +1468,16 @@ events:
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/lib/"
+      - "/home/slinky/.opencode/bin/lib/"
+      - "/home/slinky/.opencode/bin/lib/"
+      - "/home/slinky/.opencode/bin/lib/"
+      - "/home/slinky/.opencode/bin/lib/"
+      - "/home/slinky/.opencode/bin/"
+      - "/home/slinky/.opencode/bin/"
+      - "/home/slinky/.opencode/bin/"
+      - "/home/slinky/.opencode/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/lib/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/lib/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/lib/"
@@ -1629,8 +1627,8 @@ events:
     found: "/usr/lib/liblua5.5.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -1675,8 +1673,8 @@ events:
     names:
       - "m"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -1702,8 +1700,8 @@ events:
       - "/opt/"
       - "/usr/lib/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -1721,8 +1719,8 @@ events:
     found: "/usr/lib/libm.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -1768,8 +1766,8 @@ events:
       - "pkg-config"
       - "pkgconf"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -1800,10 +1798,10 @@ events:
       - "/opt/sbin/"
       - "/opt/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/pkg-config"
-      - "/home/slinky/.opencode/bin/pkgconf"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/pkg-config"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/pkgconf"
+      - "/home/slinky/.opencode/bin/pkg-config"
+      - "/home/slinky/.opencode/bin/pkgconf"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/pkg-config"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/pkgconf"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/pkg-config"
@@ -1821,8 +1819,8 @@ events:
     found: "/usr/bin/pkg-config"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -1872,8 +1870,8 @@ events:
     found: "/usr/lib/libSDL2.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -1918,8 +1916,8 @@ events:
     names:
       - "GL/gl.h"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -1948,8 +1946,8 @@ events:
       - "/usr/openwin/share/include/"
       - "/opt/graphics/OpenGL/include/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/GL/gl.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/GL/gl.h"
+      - "/home/slinky/.opencode/bin/GL/gl.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/GL/gl.h"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/GL/gl.h"
       - "/home/slinky/.local/share/mise/shims/GL/gl.h"
@@ -1967,8 +1965,8 @@ events:
     found: "/usr/include/"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2013,8 +2011,8 @@ events:
     names:
       - "GL/glx.h"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2040,8 +2038,8 @@ events:
       - "/opt/"
       - "/usr/include/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/GL/glx.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/GL/glx.h"
+      - "/home/slinky/.opencode/bin/GL/glx.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/GL/glx.h"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/GL/glx.h"
       - "/home/slinky/.local/share/mise/shims/GL/glx.h"
@@ -2059,8 +2057,8 @@ events:
     found: "/usr/include/"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2105,8 +2103,8 @@ events:
     names:
       - "EGL/egl.h"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2132,8 +2130,8 @@ events:
       - "/opt/"
       - "/usr/include/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/EGL/egl.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/EGL/egl.h"
+      - "/home/slinky/.opencode/bin/EGL/egl.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/EGL/egl.h"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/EGL/egl.h"
       - "/home/slinky/.local/share/mise/shims/EGL/egl.h"
@@ -2151,8 +2149,8 @@ events:
     found: "/usr/include/"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2197,8 +2195,8 @@ events:
     names:
       - "GLES2/gl2.h"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2224,8 +2222,8 @@ events:
       - "/opt/"
       - "/usr/include/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/GLES2/gl2.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/GLES2/gl2.h"
+      - "/home/slinky/.opencode/bin/GLES2/gl2.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/GLES2/gl2.h"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/GLES2/gl2.h"
       - "/home/slinky/.local/share/mise/shims/GLES2/gl2.h"
@@ -2243,8 +2241,8 @@ events:
     found: "/usr/include/"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2289,8 +2287,8 @@ events:
     names:
       - "GLES3/gl3.h"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2316,8 +2314,8 @@ events:
       - "/opt/"
       - "/usr/include/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/GLES3/gl3.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/GLES3/gl3.h"
+      - "/home/slinky/.opencode/bin/GLES3/gl3.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/GLES3/gl3.h"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/GLES3/gl3.h"
       - "/home/slinky/.local/share/mise/shims/GLES3/gl3.h"
@@ -2335,8 +2333,8 @@ events:
     found: "/usr/include/"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2381,8 +2379,8 @@ events:
     names:
       - "GL/xmesa.h"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2411,8 +2409,8 @@ events:
       - "/usr/openwin/share/include/"
       - "/opt/graphics/OpenGL/include/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/GL/xmesa.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/GL/xmesa.h"
+      - "/home/slinky/.opencode/bin/GL/xmesa.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/GL/xmesa.h"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/GL/xmesa.h"
       - "/home/slinky/.local/share/mise/shims/GL/xmesa.h"
@@ -2443,8 +2441,8 @@ events:
     found: false
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2489,8 +2487,8 @@ events:
     names:
       - "GL/glu.h"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2516,8 +2514,8 @@ events:
       - "/opt/"
       - "/usr/include/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/GL/glu.h"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/GL/glu.h"
+      - "/home/slinky/.opencode/bin/GL/glu.h"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/GL/glu.h"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/GL/glu.h"
       - "/home/slinky/.local/share/mise/shims/GL/glu.h"
@@ -2535,8 +2533,8 @@ events:
     found: "/usr/include/"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2581,8 +2579,8 @@ events:
     names:
       - "OpenGL"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2608,8 +2606,8 @@ events:
       - "/opt/"
       - "/usr/lib/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2627,8 +2625,8 @@ events:
     found: "/usr/lib/libOpenGL.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2673,10 +2671,10 @@ events:
     names:
       - "GLX"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/libglvnd/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/libglvnd/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/libglvnd/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/libglvnd/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/libglvnd/"
@@ -2726,10 +2724,10 @@ events:
       - "/usr/lib/X11/libglvnd/"
       - "/usr/lib/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/libglvnd/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/libglvnd/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/libglvnd/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/libglvnd/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/libglvnd/"
@@ -2762,8 +2760,8 @@ events:
     found: "/usr/lib/libGLX.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2808,10 +2806,10 @@ events:
     names:
       - "EGL"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/libglvnd/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/libglvnd/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/libglvnd/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/libglvnd/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/libglvnd/"
@@ -2861,10 +2859,10 @@ events:
       - "/usr/lib/X11/libglvnd/"
       - "/usr/lib/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/libglvnd/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/libglvnd/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/libglvnd/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/libglvnd/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/libglvnd/"
@@ -2897,8 +2895,8 @@ events:
     found: "/usr/lib/libEGL.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -2943,8 +2941,8 @@ events:
     names:
       - "GLESv2"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2970,8 +2968,8 @@ events:
       - "/opt/"
       - "/usr/lib/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -2989,8 +2987,8 @@ events:
     found: "/usr/lib/libGLESv2.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -3036,8 +3034,8 @@ events:
       - "GLESv3"
       - "GLESv2"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -3063,8 +3061,8 @@ events:
       - "/opt/"
       - "/usr/lib/X11/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -3089,8 +3087,8 @@ events:
       - "/opt/lib/"
       - "/opt/"
       - "/usr/lib/X11/"
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -3108,8 +3106,8 @@ events:
     found: "/usr/lib/libGLESv2.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -3155,8 +3153,8 @@ events:
       - "GLU"
       - "MesaGLU"
     candidate_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -3185,8 +3183,8 @@ events:
       - "/usr/openwin/lib/"
       - "/usr/shlib/"
     searched_directories:
-      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/slinky/.opencode/bin/"
       - "/home/slinky/.local/share/mise/installs/node/latest/bin/"
       - "/home/slinky/.local/share/mise/installs/opencode/latest/"
       - "/home/slinky/.local/share/mise/shims/"
@@ -3204,8 +3202,8 @@ events:
     found: "/usr/lib/libGLU.so"
     search_context:
       ENV{PATH}:
-        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/state/omarchy/agent-accounts/bin"
+        - "/home/slinky/.opencode/bin"
         - "/home/slinky/.local/share/mise/installs/node/latest/bin"
         - "/home/slinky/.local/share/mise/installs/opencode/latest"
         - "/home/slinky/.local/share/mise/shims"
@@ -3242,10 +3240,10 @@ events:
     checks:
       - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
     directories:
-      source: "/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-U2VEAQ"
-      binary: "/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-U2VEAQ"
+      source: "/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-pL73oE"
+      binary: "/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-pL73oE"
     cmakeVariables:
-      CMAKE_CXX_FLAGS: "-fsanitize=address -g"
+      CMAKE_CXX_FLAGS: ""
       CMAKE_CXX_FLAGS_DEBUG: "-g"
       CMAKE_CXX_STDLIB_MODULES_JSON: ""
       CMAKE_EXE_LINKER_FLAGS: ""
@@ -3253,17 +3251,17 @@ events:
       variable: "CMAKE_HAVE_LIBC_PTHREAD"
       cached: true
       stdout: |
-        Change Dir: '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-U2VEAQ'
+        Change Dir: '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-pL73oE'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_7b921/fast
-        /usr/bin/make  -f CMakeFiles/cmTC_7b921.dir/build.make CMakeFiles/cmTC_7b921.dir/build
-        make[1]: Entering directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-U2VEAQ'
-        Building CXX object CMakeFiles/cmTC_7b921.dir/src.cxx.o
-        /usr/bin/c++ -DCMAKE_HAVE_LIBC_PTHREAD  -fsanitize=address -g  -std=gnu++17 -o CMakeFiles/cmTC_7b921.dir/src.cxx.o -c /home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-U2VEAQ/src.cxx
-        Linking CXX executable cmTC_7b921
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7b921.dir/link.txt --verbose=1
-        /usr/bin/c++ -fsanitize=address -g  CMakeFiles/cmTC_7b921.dir/src.cxx.o -o cmTC_7b921
-        make[1]: Leaving directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-U2VEAQ'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_5937c/fast
+        /usr/bin/make  -f CMakeFiles/cmTC_5937c.dir/build.make CMakeFiles/cmTC_5937c.dir/build
+        make[1]: Entering directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-pL73oE'
+        Building CXX object CMakeFiles/cmTC_5937c.dir/src.cxx.o
+        /usr/bin/c++ -DCMAKE_HAVE_LIBC_PTHREAD  -std=gnu++17 -o CMakeFiles/cmTC_5937c.dir/src.cxx.o -c /home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-pL73oE/src.cxx
+        Linking CXX executable cmTC_5937c
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5937c.dir/link.txt --verbose=1
+        /usr/bin/c++ CMakeFiles/cmTC_5937c.dir/src.cxx.o -o cmTC_5937c
+        make[1]: Leaving directory '/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/CMakeScratch/TryCompile-pL73oE'
         
       exitCode: 0
 ...
