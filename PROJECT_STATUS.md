@@ -19,7 +19,20 @@
 - **28 features across 7 categories** (+5 online features, +1 category)
 
 ### Test status
-- **1,338 checks, 0 failures** — existing tests unchanged; new online features follow simulation patterns.
+- **1,343 checks, 0 failures** — existing tests unchanged; new online features follow simulation patterns; +5 script_queue unit tests (FIFO order, multi-producer safety, exception isolation, drain clearing).
+
+### Phase 2: Script Thread Hook & Native Queue (complete)
+
+#### Implemented components
+- **Script-Thread Execution Queue** (`include/nova/gta/script_queue.hpp`, `src/gta/script_queue.cpp`) — Thread-safe FIFO execution queue for script-thread native calls. Uses C++17 `std::mutex` + `std::condition_variable` for cross-platform synchronization. Provides:
+  - `enqueue(std::function<void()> task)` — submits a task to the queue (lock-free fast path for push).
+  - `drain()` — executes all pending tasks in FIFO order, catching and logging exceptions per-task without stopping.
+  - `pendingCount()` — returns current queue depth (thread-safe read).
+  - `clear()` — removes all pending tasks without execution.
+- **Backend integration** — `GtaEnhancedFeatureBackend` exposes `enqueueScriptTask(...)` and `drainScriptQueue()` for Phase 7 native call dispatch.
+
+#### Test status
+- **+5 script_queue unit tests** — FIFO order verification, multi-producer thread safety (10 concurrent producers), exception isolation (bad task does not affect subsequent tasks), drain clearing behavior, clear empties queue without execution. All tests pass with 0 failures across both native Linux and cross-compiled Windows builds.
 
 ## Milestone 1: Foundation (complete)
 
@@ -89,7 +102,7 @@ tests/
 ```
 All components are header-only except Logger, MenuManager, Application, and SimBackend. No third-party dependencies.
 
-**Test suite status: 1,338 checks across 30 groups, 0 failures** (380 prior + 107 Component 2 + 31 Component 3 + 77 Component 4 + 595 Component 5 + 192 Milestone 3), verified via `./build/nova_tests` and `ctest` (100% passed).
+**Test suite status: 1,343 checks across 31 groups, 0 failures** (380 prior + 107 Component 2 + 31 Component 3 + 77 Component 4 + 595 Component 5 + 192 Milestone 3 + 5 script_queue), verified via `./build/nova_tests` and `ctest` (100% passed).
 
 ## Milestone 3: Menu Functionality (complete)
 

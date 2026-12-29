@@ -45,6 +45,7 @@ void runKeybindingTests();
 void runGlobalSearchTests();
 void runConcurrencyRegressionTests();
 void runIntegrationTests();
+void runScriptQueueTests();
 
 int main() {
     std::cout << "1:CommandRegistry" << std::flush;
@@ -113,6 +114,10 @@ int main() {
     runConcurrencyRegressionTests();
     std::cout << "30:Integration" << std::flush;
     runIntegrationTests();
+
+    // Phase 7: Script-Thread Execution Queue tests
+    std::cout << "31:ScriptQueue" << std::flush;
+    runScriptQueueTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";
