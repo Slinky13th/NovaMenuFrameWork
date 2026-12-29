@@ -21,6 +21,9 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 #include <sys/stat.h>
 
 // ---------------------------------------------------------------------------
@@ -30,7 +33,11 @@
 static void ensure_dir(const std::string& path) {
     struct stat st;
     if (stat(path.c_str(), &st) != 0) {
+#ifdef _WIN32
+        _mkdir(path.c_str());
+#else
         mkdir(path.c_str(), 0755);
+#endif
     }
 }
 

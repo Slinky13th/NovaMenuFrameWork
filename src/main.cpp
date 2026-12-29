@@ -34,7 +34,7 @@
 #include "nova/features/sim_backend.hpp"
 #include "nova/features/category.hpp"
 
-#ifdef NOVA_SIM_GUI
+#ifdef NOVA_HAS_SDL2
 #include <SDL.h>
 #endif
 

@@ -46,41 +46,46 @@ endif()
 if (NOVA_BUILD_SIM)
     target_compile_definitions(nova_menu PRIVATE NOVA_SIM_BACKEND=1)
 
-    # SDL2 + Dear ImGui for GUI mode.
-    find_package(PkgConfig QUIET)
-    if (PKGCONFIG_FOUND)
-        pkg_check_modules(SDL2 REQUIRED sdl2)
-        find_package(OpenGL QUIET)
-        set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
-        target_compile_definitions(nova_menu PRIVATE NOVA_SIM_GUI=1)
-        target_include_directories(nova_menu PRIVATE
-            ${SDL2_INCLUDE_DIRS}
-            ${IMGUI_DIR}
-            ${IMGUI_DIR}/backends
-        )
-        target_sources(nova_menu PRIVATE
-            ${IMGUI_DIR}/imgui.cpp
-            ${IMGUI_DIR}/imgui_demo.cpp
-            ${IMGUI_DIR}/imgui_draw.cpp
-            ${IMGUI_DIR}/imgui_tables.cpp
-            ${IMGUI_DIR}/imgui_widgets.cpp
-            ${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp
-            ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
-        )
-        target_link_libraries(nova_menu PRIVATE ${SDL2_LDFLAGS})
-        if (OpenGL_FOUND)
-            target_link_libraries(nova_menu PRIVATE ${OPENGL_LIBRARIES})
-            target_include_directories(nova_menu PRIVATE ${OPENGL_INCLUDE_DIR})
+    # Dear ImGui for GUI mode (unconditional; imgui sources compile everywhere).
+    set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
+    target_compile_definitions(nova_menu PRIVATE NOVA_SIM_GUI=1)
+    target_include_directories(nova_menu PRIVATE
+        ${IMGUI_DIR}
+        ${IMGUI_DIR}/backends
+    )
+    target_sources(nova_menu PRIVATE
+        ${IMGUI_DIR}/imgui.cpp
+        ${IMGUI_DIR}/imgui_demo.cpp
+        ${IMGUI_DIR}/imgui_draw.cpp
+        ${IMGUI_DIR}/imgui_tables.cpp
+        ${IMGUI_DIR}/imgui_widgets.cpp
+    )
+
+    # SDL2-dependent backends: Linux only.
+    if(NOT WIN32)
+        find_package(PkgConfig QUIET)
+        if (PKGCONFIG_FOUND)
+            pkg_check_modules(SDL2 REQUIRED sdl2)
+            target_compile_definitions(nova_menu PRIVATE NOVA_HAS_SDL2=1)
+            find_package(OpenGL QUIET)
+            target_include_directories(nova_menu PRIVATE ${SDL2_INCLUDE_DIRS})
+            target_sources(nova_menu PRIVATE
+                ${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp
+                ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+            )
+            target_link_libraries(nova_menu PRIVATE ${SDL2_LDFLAGS})
+            if (OpenGL_FOUND)
+                target_link_libraries(nova_menu PRIVATE ${OPENGL_LIBRARIES})
+                target_include_directories(nova_menu PRIVATE ${OPENGL_INCLUDE_DIR})
+            else()
+                target_link_libraries(nova_menu PRIVATE GL)
+            endif()
+            message(STATUS "SDL2 + ImGui found: GUI mode enabled")
         else()
-            target_link_libraries(nova_menu PRIVATE GL)
+            message(STATUS "SDL2 not found: GUI mode disabled (headless only)")
         endif()
-        message(STATUS "SDL2 + ImGui found: GUI mode enabled")
-    else()
-        message(STATUS "SDL2 not found: GUI mode disabled (headless only)")
     endif()
 endif()
-
-# pthreads for std::thread on Linux
 find_package(Threads REQUIRED)
 target_link_libraries(nova_menu PRIVATE Threads::Threads)
 
@@ -96,28 +101,32 @@ else()
 endif()
 target_link_libraries(nova_tests PRIVATE Threads::Threads)
 
-# Component 5: GUI tests (requires SDL2 + ImGui)
-if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
+# ImGui sources: compile unconditionally (linux, win32, cross-compile).
+set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
+target_sources(nova_tests PRIVATE
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_demo.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+)
+target_include_directories(nova_tests PRIVATE
+    ${IMGUI_DIR}
+    ${IMGUI_DIR}/backends
+)
+
+# SDL2-dependent sources: only on non-Windows when SDL2 is available.
+if(NOT WIN32)
     pkg_check_modules(SDL2 QUIET sdl2)
     if (SDL2_FOUND)
+        target_compile_definitions(nova_tests PRIVATE NOVA_HAS_SDL2=1)
         find_package(OpenGL QUIET)
-        target_sources(nova_tests PRIVATE tests/gui_tests.cpp tests/notification_tests.cpp tests/sdl_renderer_tests.cpp src/gui/sdl_renderer.cpp src/gui/menu_renderer.cpp src/gui/notification.cpp src/gui/font_loader.cpp)
-        set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui")
-        target_compile_definitions(nova_tests PRIVATE NOVA_SIM_GUI=1)
-        target_include_directories(nova_tests PRIVATE
-            ${SDL2_INCLUDE_DIRS}
-            ${IMGUI_DIR}
-            ${IMGUI_DIR}/backends
-        )
+        target_sources(nova_tests PRIVATE src/gui/sdl_renderer.cpp)
         target_sources(nova_tests PRIVATE
-            ${IMGUI_DIR}/imgui.cpp
-            ${IMGUI_DIR}/imgui_demo.cpp
-            ${IMGUI_DIR}/imgui_draw.cpp
-            ${IMGUI_DIR}/imgui_tables.cpp
-            ${IMGUI_DIR}/imgui_widgets.cpp
             ${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp
             ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
         )
+        target_include_directories(nova_tests PRIVATE ${SDL2_INCLUDE_DIRS})
         target_link_libraries(nova_tests PRIVATE ${SDL2_LDFLAGS})
         if (OpenGL_FOUND)
             target_link_libraries(nova_tests PRIVATE ${OPENGL_LIBRARIES})
@@ -128,10 +137,30 @@ if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
     endif()
 endif()
 
+# ImGui is always compiled for nova_tests, so define NOVA_SIM_GUI unconditionally.
+target_compile_definitions(nova_tests PRIVATE NOVA_SIM_GUI=1)
+
+# GUI tests (notification, menu_renderer, gui_tests): compile unconditionally.
+# They depend on ImGui but NOT SDL2, so they work everywhere imgui is available.
+target_sources(nova_tests PRIVATE
+    tests/gui_tests.cpp
+    src/gui/menu_renderer.cpp
+    src/gui/notification.cpp
+    src/gui/font_loader.cpp
+)
+
+# Component 5: GUI renderer tests (requires SDL2; Linux only).
+if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND AND NOT WIN32)
+    pkg_check_modules(SDL2 QUIET sdl2)
+    if (SDL2_FOUND)
+        target_sources(nova_tests PRIVATE tests/sdl_renderer_tests.cpp)
+    endif()
+endif()
+
 # Component 6: Standalone GUI demo binary (novedemo).
 # Demonstrates the NovaMenu GUI layer with all item types, keyboard nav,
 # and nested submenus. Completely separate from the production nova_menu target.
-if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND)
+if (NOVA_BUILD_SIM AND PKGCONFIG_FOUND AND NOT WIN32)
     pkg_check_modules(SDL2 QUIET sdl2)
     if (SDL2_FOUND)
         find_package(OpenGL QUIET)

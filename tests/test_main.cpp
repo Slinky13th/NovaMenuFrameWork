@@ -38,7 +38,9 @@ void runConfigTests();
 void runConfigPersistenceTests();
 void runNotificationTests();
 void runGuiTests();
+#ifdef NOVA_HAS_SDL2
 void runSdlRendererTests();
+#endif
 void runKeybindingTests();
 void runGlobalSearchTests();
 void runConcurrencyRegressionTests();
@@ -71,8 +73,10 @@ int main() {
     runNotificationTests();
     std::cout << "13:Gui" << std::flush;
     runGuiTests();
+#ifdef NOVA_HAS_SDL2
     std::cout << "14:SDLRenderer" << std::flush;
     runSdlRendererTests();
+#endif
     std::cout << "15:Keybinding" << std::flush;
     runKeybindingTests();
     std::cout << "16:GlobalSearch" << std::flush;

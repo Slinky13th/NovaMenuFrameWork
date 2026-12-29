@@ -35,6 +35,10 @@
 #include <chrono>
 #include <algorithm>
 #include <memory>
+#include <filesystem>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -49,7 +53,11 @@
 static void ensure_dir(const std::string& path) {
     struct stat st;
     if (stat(path.c_str(), &st) != 0) {
+#ifdef _WIN32
+        _mkdir(path.c_str());
+#else
         mkdir(path.c_str(), 0755);
+#endif
     }
 }
 
@@ -61,7 +69,11 @@ static void remove_dir_recursive(const std::string& path) {
         std::string name = entry->d_name;
         if (name == "." || name == "..") continue;
         std::string full = path + "/" + name;
+#ifdef _WIN32
+        if (std::filesystem::is_directory(full)) {
+#else
         if (entry->d_type == DT_DIR) {
+#endif
             remove_dir_recursive(full);
         } else {
             remove(full.c_str());

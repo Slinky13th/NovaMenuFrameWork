@@ -16,3 +16,4 @@ build/
 
 build/
 build_asan/
+build_win64/

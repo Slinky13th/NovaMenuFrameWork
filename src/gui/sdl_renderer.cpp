@@ -6,8 +6,12 @@
 // SDL2 and OpenGL3 backends, and handles per-frame begin/poll/end/swap.
 
 #include "nova/gui/sdl_renderer.hpp"
+
+#ifdef NOVA_HAS_SDL2
+
 #include <SDL.h>
 #include <SDL_opengl.h>
+
 #include "imgui.h"
 #include "imgui_impl_sdl2.h"
 
@@ -144,3 +148,5 @@ void SdlRenderer::reset() {
 }
 
 } // namespace nova::gui
+
+#endif // NOVA_HAS_SDL2

@@ -10,31 +10,36 @@
 #include "nova/backends/sim_backend.hpp"
 #include "nova/core/menu_manager.hpp"
 
-#if NOVA_SIM_GUI
+#if NOVA_HAS_SDL2
 #include "nova/gui/sdl_renderer.hpp"
-#include "nova/gui/menu_renderer.hpp"
 #include <SDL.h>
+#endif
+
+#if NOVA_SIM_GUI
+#include "nova/gui/menu_renderer.hpp"
 #endif
 
 namespace nova {
 
 SimBackend::SimBackend() = default;
 SimBackend::~SimBackend() {
-#if NOVA_SIM_GUI
-    if (menu_renderer_) {
-        delete menu_renderer_;
-        menu_renderer_ = nullptr;
-    }
+#if NOVA_HAS_SDL2
     if (renderer_) {
         renderer_->destroy();
         delete renderer_;
         renderer_ = nullptr;
     }
 #endif
+#if NOVA_SIM_GUI
+    if (menu_renderer_) {
+        delete menu_renderer_;
+        menu_renderer_ = nullptr;
+    }
+#endif
 }
 
 bool SimBackend::enableGui(const char* title, int width, int height) {
-#if NOVA_SIM_GUI
+#if NOVA_HAS_SDL2
     guiActive_ = true;
     renderer_ = new gui::SdlRenderer();
     if (!renderer_->create(title, width, height)) {
@@ -46,6 +51,7 @@ bool SimBackend::enableGui(const char* title, int width, int height) {
     return true;
 #else
     (void)title; (void)width; (void)height;
+    guiActive_ = false;
     return false;
 #endif
 }
@@ -70,7 +76,7 @@ void SimBackend::saveConfig() {
 #endif
 }
 
-#if NOVA_SIM_GUI
+#if NOVA_HAS_SDL2
 void SimBackend::stepBegin() {
     if (!renderer_) return;
     renderer_->pollEvents();
@@ -80,6 +86,7 @@ void SimBackend::stepBegin() {
 void SimBackend::stepEnd() {
     if (!renderer_) return;
     // Render GUI overlay if menu manager is set.
+#if NOVA_SIM_GUI
     if (menuMgr_ && guiActive_) {
         if (!menu_renderer_) {
             menu_renderer_ = new gui::MenuRenderer();
@@ -93,6 +100,7 @@ void SimBackend::stepEnd() {
             menu_renderer_->saveConfig();
         }
     }
+#endif
     renderer_->endFrame();
     renderer_->swapBuffers();
 }

@@ -18,7 +18,9 @@
 #include "test_harness.hpp"
 
 #include "nova/gui/sdl_renderer.hpp"
+#ifndef _WIN32
 #include <SDL.h>
+#endif
 
 using namespace nova::gui;
 
