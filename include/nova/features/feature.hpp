@@ -60,6 +60,17 @@ public:
     // Returns true if this feature is simulated (no real GTA V integration).
     virtual bool isSimulation() const { return true; }
 
+    // Online compatibility of this feature.
+    enum class OnlineCompatibility {
+        StoryOnly,   // May crash in online mode
+        OnlineSafe,  // Safe to use in any mode
+        OnlineRisk   // May get flagged/banned in online mode
+    };
+
+    virtual OnlineCompatibility onlineCompatibility() const {
+        return OnlineCompatibility::OnlineSafe;
+    }
+
     // Configure the feature with options. Override to populate options_.
     // Default: no options (toggle-only feature).
     virtual void registerOptions() {}

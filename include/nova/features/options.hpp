@@ -138,6 +138,9 @@ public:
     // Set a change callback (for GUI update notification).
     void setOnChange(std::function<void()> cb) { onChanged_ = std::move(cb); }
 
+    // Set the choices list for Choice options.
+    void setOptions(const std::vector<std::string>& opts) { options_ = opts; }
+
 private:
     std::string name_;
     std::string label_;

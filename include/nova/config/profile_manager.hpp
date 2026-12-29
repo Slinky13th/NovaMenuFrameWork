@@ -49,6 +49,9 @@ public:
     void set_default_profile(const std::string& name) { default_profile_ = name; }
     const std::string& default_profile() const { return default_profile_; }
 
+    // Set the active profile name.
+    void set_active_profile(const std::string& name) { active_ = name; }
+
     // -- Listing -----------------------------------------------------------
 
     // List all profile names.

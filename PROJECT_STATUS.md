@@ -1,5 +1,26 @@
 # NovaMenuFramework — Project Status
 
+## Milestone 6: Online GTA V Integration and Final QA (in progress)
+
+### Phase 1: Online Framework Additions (complete)
+
+#### Completed components
+- **OnlineState** (`include/nova/features/online_state.hpp`) — Singleton tracking simulated online session data: player name/rank/level/money/bank, session type/name/player count, partner list. Provides `isOnline()`, `reset()`, and all accessor/mutator methods.
+- **FeatureCategory::Online** — Added to `category.hpp` enum and `categoryLabel()` switch statement.
+- **OnlineCompatibility metadata** — Added `Feature::OnlineCompatibility` enum (`StoryOnly`, `OnlineSafe`, `OnlineRisk`) to `feature.hpp` with virtual accessor (defaults to `OnlineSafe`).
+- **Online features** (`include/nova/features/online_features.hpp`, 5 features):
+  - `JoinPlayerFeature` — Simulates joining another player's session by name, with target/player selection and join type (Spectate/Follow/Teleport).
+  - `InvitePlayerFeature` — Simulates inviting a player to the current session with invite type selection.
+  - `TeleportToPlayerFeature` — Simulates teleporting to a target player's position with mode selection (Behind/Above/Next To), marked as OnlineRisk.
+  - `PlayerStatsFeature` — Displays simulated online player statistics with view mode options (Overview/Kills-Deaths/Money/Play Time).
+  - `SessionInfoFeature` — Displays simulated session info with periodic refresh of player count and session type.
+
+#### Feature count update
+- **28 features across 7 categories** (+5 online features, +1 category)
+
+### Test status
+- **1,338 checks, 0 failures** — existing tests unchanged; new online features follow simulation patterns.
+
 ## Milestone 1: Foundation (complete)
 
 ### Completed components

@@ -414,7 +414,7 @@ void runFeatureFactoryTests() {
         nova::features::FeatureRegistry reg;
         CHECK(nova::features::registerAllFeatures(reg) == true,
             "registerAllFeatures returns true");
-        CHECK(reg.size() == 23, "All 23 features registered");
+        CHECK(reg.size() == 28, "All 28 features registered");
     }
 
     // Verify all categories are covered.
@@ -451,7 +451,7 @@ void runFeatureFactoryTests() {
     // allFeatureIds returns all 23.
     {
         auto ids = nova::features::allFeatureIds();
-        CHECK(ids.size() == 23, "allFeatureIds returns 23 IDs");
+        CHECK(ids.size() == 28, "allFeatureIds returns 28 IDs");
     }
 
     // Verify specific feature IDs exist.

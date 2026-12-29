@@ -10,6 +10,7 @@
 #include "nova/features/world_features.hpp"
 #include "nova/features/teleport_features.hpp"
 #include "nova/features/protection_features.hpp"
+#include "nova/features/online_features.hpp"
 
 namespace nova::features {
 
@@ -57,6 +58,13 @@ bool registerAllFeatures(FeatureRegistry& registry) {
     add(std::make_unique<AntiTrollFeature>());
     add(std::make_unique<FeatureMonitorFeature>());
     add(std::make_unique<ConfigValidationFeature>());
+
+    // --- Online features --------------------------------------------------
+    add(std::make_unique<JoinPlayerFeature>());
+    add(std::make_unique<InvitePlayerFeature>());
+    add(std::make_unique<TeleportToPlayerFeature>());
+    add(std::make_unique<PlayerStatsFeature>());
+    add(std::make_unique<SessionInfoFeature>());
 
     return all_ok;
 }

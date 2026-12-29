@@ -16,6 +16,7 @@ enum class FeatureCategory {
     World,
     Teleport,
     Protections,
+    Online,
     Unknown = -1
 };
 
@@ -28,6 +29,7 @@ inline const char* categoryLabel(FeatureCategory cat) {
         case FeatureCategory::World:         return "World";
         case FeatureCategory::Teleport:      return "Teleport";
         case FeatureCategory::Protections:   return "Protections";
+        case FeatureCategory::Online:        return "Online";
         default:                             return "Unknown";
     }
 }

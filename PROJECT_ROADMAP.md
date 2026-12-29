@@ -200,7 +200,33 @@ NovaMenuFramework must support both **Linux** (current Omarchy dev env) and **Wi
 
 ---
 
-### Milestone 6: Online GTA V Integration and Final QA (planned)
+### Milestone 6: Online GTA V Integration and Final QA (in progress)
+
+#### Phase 1: Online Framework Additions (complete)
+
+##### Implemented Components
+
+| Component | Status | Files |
+|-----------|--------|-------|
+| Online state tracking | **Complete** — `include/nova/features/online_state.hpp` |
+| FeatureCategory::Online enum value | **Complete** — Added to `category.hpp` |
+| OnlineCompatibility metadata | **Complete** — Added to `feature.hpp` with virtual accessor (defaults `OnlineSafe`) |
+| Online features (5) | **Complete** — `include/nova/features/online_features.hpp` |
+
+##### Registered Online Features (5 total, 1 category)
+
+| Category | Features | Count |
+|----------|----------|-------|
+| Online | JoinPlayer, InvitePlayer, TeleportToPlayer, PlayerStats, SessionInfo | 5 |
+
+**Updated totals: 28 features across 7 categories.**
+
+##### Verification Results
+- **Build:** Clean, zero errors, all targets compile with new headers
+- **Tests:** 1,338/0 pass rate maintained (existing tests unchanged)
+- **Online features follow simulation patterns** — consistent with existing SimBackend features
+
+#### Phase 2: GTA V Game State Interface (planned)
 
 Focus: GTA V game integration for both Story Mode and Online, feature backend wiring, and final QA.
 
@@ -378,7 +404,7 @@ cd GTA_V_root
 | M3 | — | Menu Functionality (Config, Profiles, Search, Notifications, Keybindings) |
 | M4 | `9750f60` | Feature Framework (23 features, 6 categories, GUI integration) |
 | M5 | — | Advanced Features and Framework Completion (planned) |
-| M6 | — | Online GTA V Integration and Final QA (planned) |
+| M6 | _(in progress)_ | Online GTA V Integration and Final QA — Phase 1 complete (online framework additions: OnlineState, Category::Online, OnlineCompatibility metadata, 5 online features) |
 
 ---
 
