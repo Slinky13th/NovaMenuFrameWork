@@ -277,7 +277,7 @@ bool ConfigManager::load() {
         // Outdated schema — merge what we can, update version, and persist.
         config_version_ = kConfigVersion;
         auto migrated = *loaded;
-        migrated["config_version"] = JsonValue(kConfigVersion);
+        migrated.set("config_version", JsonValue(kConfigVersion));
         profile_mgr_.save_active(migrated);
     }
 
