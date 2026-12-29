@@ -11,11 +11,11 @@
 
 namespace nova::gta {
 
-void NativeInvoker::registerNative(std::uint32_t hash, NativeHandler handler) {
+void NativeInvoker::registerNative(std::uint64_t hash, NativeHandler handler) {
     handlers_[hash] = handler;
 }
 
-void NativeInvoker::unregisterNative(std::uint32_t hash) {
+void NativeInvoker::unregisterNative(std::uint64_t hash) {
     handlers_.erase(hash);
 }
 

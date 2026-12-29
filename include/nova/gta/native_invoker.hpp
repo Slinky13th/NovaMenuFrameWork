@@ -89,12 +89,12 @@ public:
     /**
      * Register a native handler for a given hash.
      */
-    void registerNative(std::uint32_t hash, NativeHandler handler);
+    void registerNative(std::uint64_t hash, NativeHandler handler);
 
     /**
      * Unregister a native handler.
      */
-    void unregisterNative(std::uint32_t hash);
+    void unregisterNative(std::uint64_t hash);
 
     /**
      * Templated invoke: look up the handler by hash and call it with the
@@ -107,11 +107,11 @@ public:
      * @return      The return value cast to `Ret`.
      */
     template <typename Ret, typename... Args>
-    Ret invoke(std::uint32_t hash, Args&&... args);
+    Ret invoke(std::uint64_t hash, Args&&... args);
 
 private:
     // Lookup table: hash → handler.
-    std::unordered_map<std::uint32_t, NativeHandler> handlers_;
+    std::unordered_map<std::uint64_t, NativeHandler> handlers_;
 };
 
 // ---------------------------------------------------------------------------
@@ -143,7 +143,7 @@ inline void marshalArgs(ScrNativeCallContext*, std::int32_t) {}
 } // namespace detail
 
 template <typename Ret, typename... Args>
-inline Ret NativeInvoker::invoke(std::uint32_t hash, Args&&... args) {
+inline Ret NativeInvoker::invoke(std::uint64_t hash, Args&&... args) {
     auto it = handlers_.find(hash);
     if (it == handlers_.end()) {
         if constexpr (std::is_void_v<Ret>) {
