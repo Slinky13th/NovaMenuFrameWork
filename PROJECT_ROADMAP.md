@@ -33,6 +33,14 @@ NovaMenuFramework is a modular C++17 framework for building a GTA V Story Mode m
 
 **Total: 787+ checks, 0 failures across all components.**
 
+### Milestone 6 Phase 2: Script Thread Hook & Native Queue (complete)
+| Component | Status |
+|-----------|--------|
+| Script-Thread Execution Queue | **Complete** — Thread-safe FIFO queue for script-thread native calls, 5 tests |
+| Backend integration | **Complete** — GtaEnhancedFeatureBackend exposes enqueueScriptTask/drainScriptQueue |
+
+**Total: 1,343+ checks, 0 failures across all components.**
+
 ### Milestone 3: Menu Functionality (complete)
 
 | Component | Status |
@@ -226,16 +234,34 @@ NovaMenuFramework must support both **Linux** (current Omarchy dev env) and **Wi
 - **Tests:** 1,338/0 pass rate maintained (existing tests unchanged)
 - **Online features follow simulation patterns** — consistent with existing SimBackend features
 
-#### Phase 2: GTA V Game State Interface (planned)
+#### Phase 2: GTA V Game State Interface (complete)
+
+Focus: Thread-safe script-thread native call queue for GTA V integration.
+
+##### Implemented Components
+
+###### 6.1 Script-Thread Execution Queue
+- `ScriptQueue` class: thread-safe FIFO queue using `std::mutex` + `std::condition_variable`
+- `enqueue(std::function<void()> task)`: submits a task for script-thread execution
+- `drain()`: executes all pending tasks in FIFO order, catching/logging exceptions per-task
+- `pendingCount()`: returns current queue depth (thread-safe read)
+- `clear()`: removes all pending tasks without execution
+
+###### 6.2 Backend Integration
+- `GtaEnhancedFeatureBackend::enqueueScriptTask()`: submits tasks to script thread queue
+- `GtaEnhancedFeatureBackend::drainScriptQueue()`: drains queue in game tick loop
+- Exception isolation: task failures logged but do not block queue drain
+
+##### Verification Results
+- **Build:** Clean, zero errors, all targets compile (`novedemo`, `nova_menu`, `nova_tests`)
+- **Tests:** 1,343/0 pass rate maintained; +5 script_queue unit tests (FIFO order, multi-producer safety, exception isolation, drain clearing, clear empties queue)
+- **Cross-platform:** Both native Linux and Windows cross-compilation (`build_win64/`) verified
+
+#### Phase 3: Real Backend & Feature Wiring (planned)
 
 Focus: GTA V game integration for both Story Mode and Online, feature backend wiring, and final QA.
 
-#### Goal
-Connect the framework to actual GTA V game state via a real backend, enabling all features to interact with the running game.
-
-#### Planned Components
-
-##### 6.1 GTA V Game State Interface
+##### 3.1 GTA V Game State Interface
 - `GameState` struct: player position, velocity, health, armor, money, vehicle, weapon, wanted level, weather, time of day
 - `GameStateReader` abstract interface: read game state into `GameState`
 - `GameStateWriter` abstract interface: write game state from `GameState`
@@ -243,7 +269,7 @@ Connect the framework to actual GTA V game state via a real backend, enabling al
 - Delta-time aware: features receive accurate simulation time
 - Snapshot isolation: reads are consistent within a single frame
 
-##### 6.2 Real Backend (GTA V)
+##### 3.2 Real Backend (GtaBackend)
 - `GtaBackend` subclasses `Backend` (Milestone 2)
 - DirectX 11 overlay rendering (ImGui via ImGui-SFML or direct DirectX integration)
 - Process attachment: inject into GTA V process via `CreateRemoteThread` or similar
@@ -252,7 +278,7 @@ Connect the framework to actual GTA V game state via a real backend, enabling al
 - Input passthrough: forward player input to game while menu is open
 - Detour hooks: intercept game functions for feature effects
 
-##### 6.3 Story Mode Feature Backend Wiring
+##### 3.3 Story Mode Feature Backend Wiring
 - Map existing SimFeatureBackend logic to real game state
 - God Mode: set player health/armor invincibility flags
 - Super Speed: multiply player movement vector
@@ -264,7 +290,7 @@ Connect the framework to actual GTA V game state via a real backend, enabling al
 - NeverWanted: clear wanted stars
 - Feature options: apply sliders/scale factors to game values
 
-##### 6.4 Online Mode Support (Unauthorized)
+##### 3.4 Online Mode Support (Unauthorized)
 - Anti-cheat awareness: detect EAC/ BattlEye status
 - Stealth mode: minimize detectable state changes
 - Hook-based: use Script Hook V for online-compatible changes
@@ -273,7 +299,7 @@ Connect the framework to actual GTA V game state via a real backend, enabling al
 - Feature whitelist: Online-safe features vs. Online-risk features
 - Anti-cheat: basic anti-cheat hook (optional, for Story Mode only)
 
-##### 6.5 Safety and Compatibility
+##### 3.5 Safety and Compatibility
 - Feature conflict detection: incompatible features warn before enabling together
 - Feature compatibility matrix: document which features work in Online vs. Story Mode
 - Graceful degradation: features degrade to simulation if game state unavailable
@@ -281,10 +307,10 @@ Connect the framework to actual GTA V game state via a real backend, enabling al
 - Crash recovery: detect game crashes, reset to safe state
 - Config validation on startup: warn about unsupported feature combinations
 
-##### 6.6 Final QA
+##### 3.6 Final QA
 - Story Mode testing: all 23 features in all supported scenarios
 - Online Mode testing: all 23 features in Online (where applicable)
-- Regression testing: 1090/0 tests pass rate maintained
+- Regression testing: 1343/0 tests pass rate maintained
 - Performance testing: ≤ 1% FPS impact with all features enabled
 - Stability testing: 1+ hour continuous run without crashes
 - Memory testing: no leaks with ASAN, ≤ 50MB additional memory overhead
