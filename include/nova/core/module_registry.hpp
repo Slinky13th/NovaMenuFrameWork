@@ -69,21 +69,22 @@ public:
     // If the module is enabled it is shut down first (onShutdown()).
     // Returns false if no such module is registered.
     bool remove(const std::string& name) {
-        Module* m = find(name);
+        std::string target = name;
+        Module* m = find(target);
         if (m == nullptr)
             return false;
-        if (m->isEnabled()) {
-            m->setEnabled(false);
-            m->onShutdown();
-        }
-        index_.erase(name);
-        // Re-lookup in the vector after onShutdown(), in case the callback
-        // removed other modules and shifted positions.
+        index_.erase(target);
+        std::unique_ptr<Module> owned;
         for (auto it = modules_.begin(); it != modules_.end(); ++it) {
             if (it->get() == m) {
+                owned = std::move(*it);
                 modules_.erase(it);
                 break;
             }
+        }
+        if (owned && owned->isEnabled()) {
+            owned->setEnabled(false);
+            owned->onShutdown();
         }
         return true;
     }

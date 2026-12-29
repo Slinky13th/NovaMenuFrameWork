@@ -1,0 +1,6 @@
+{
+  "config_version": 1,
+  "keybindings.0": "Feature_A",
+  "keybindings.0.key": 1,
+  "keybindings.count": 5
+}

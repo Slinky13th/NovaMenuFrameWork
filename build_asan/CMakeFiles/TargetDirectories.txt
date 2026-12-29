@@ -1,0 +1,6 @@
+/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/nova_menu.dir
+/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/nova_tests.dir
+/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/novedemo.dir
+/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/test.dir
+/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/edit_cache.dir
+/home/slinky/gta5_mod_menu/build_asan/CMakeFiles/rebuild_cache.dir

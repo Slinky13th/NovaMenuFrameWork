@@ -1,0 +1,536 @@
+[
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/app/application.cpp.o -c /home/slinky/gta5_mod_menu/src/app/application.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/app/application.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/app/application.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/backends/sim_backend.cpp.o -c /home/slinky/gta5_mod_menu/src/backends/sim_backend.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/backends/sim_backend.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/backends/sim_backend.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/config/config_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/config/config_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/config_manager.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/config/config_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/config/json_helper.cpp.o -c /home/slinky/gta5_mod_menu/src/config/json_helper.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/json_helper.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/config/json_helper.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/config/profile_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/config/profile_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/profile_manager.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/config/profile_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/core/logger.cpp.o -c /home/slinky/gta5_mod_menu/src/core/logger.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/core/logger.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/core/logger.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/core/menu_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/core/menu_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/core/menu_manager.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/core/menu_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/features/feature_dependency.cpp.o -c /home/slinky/gta5_mod_menu/src/features/feature_dependency.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/features/feature_dependency.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/features/feature_dependency.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/features/feature_factory.cpp.o -c /home/slinky/gta5_mod_menu/src/features/feature_factory.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/features/feature_factory.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/features/feature_factory.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/features/sim_backend.cpp.o -c /home/slinky/gta5_mod_menu/src/features/sim_backend.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/features/sim_backend.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/features/sim_backend.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/gui/font_loader.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/font_loader.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/font_loader.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/gui/font_loader.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/gui/menu_renderer.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/menu_renderer.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/menu_renderer.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/gui/menu_renderer.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/gui/notification.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/notification.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/notification.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/gui/notification.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/gui/renderer_registry.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/renderer_registry.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/renderer_registry.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/gui/renderer_registry.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/gui/sdl_renderer.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/sdl_renderer.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/sdl_renderer.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/gui/sdl_renderer.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/input/input_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/input/input_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/input/input_manager.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/input/input_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/input/keybindings.cpp.o -c /home/slinky/gta5_mod_menu/src/input/keybindings.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/input/keybindings.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/input/keybindings.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/src/main.cpp.o -c /home/slinky/gta5_mod_menu/src/main.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/main.cpp",
+  "output": "CMakeFiles/nova_menu.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/deps/imgui/imgui.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui.cpp",
+  "output": "CMakeFiles/nova_menu.dir/deps/imgui/imgui.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/deps/imgui/imgui_demo.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_demo.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_demo.cpp",
+  "output": "CMakeFiles/nova_menu.dir/deps/imgui/imgui_demo.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/deps/imgui/imgui_draw.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_draw.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_draw.cpp",
+  "output": "CMakeFiles/nova_menu.dir/deps/imgui/imgui_draw.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/deps/imgui/imgui_tables.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_tables.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_tables.cpp",
+  "output": "CMakeFiles/nova_menu.dir/deps/imgui/imgui_tables.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/deps/imgui/imgui_widgets.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_widgets.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_widgets.cpp",
+  "output": "CMakeFiles/nova_menu.dir/deps/imgui/imgui_widgets.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/deps/imgui/backends/imgui_impl_sdl2.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_sdl2.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_sdl2.cpp",
+  "output": "CMakeFiles/nova_menu.dir/deps/imgui/backends/imgui_impl_sdl2.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_HAS_LUA=1 -DNOVA_SIM_BACKEND=1 -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_menu.dir/deps/imgui/backends/imgui_impl_opengl3.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_opengl3.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_opengl3.cpp",
+  "output": "CMakeFiles/nova_menu.dir/deps/imgui/backends/imgui_impl_opengl3.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/test_main.cpp.o -c /home/slinky/gta5_mod_menu/tests/test_main.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/test_main.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/test_main.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/command_registry_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/command_registry_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/command_registry_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/command_registry_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/menu_item_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/menu_item_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/menu_item_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/menu_item_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/menu_manager_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/menu_manager_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/menu_manager_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/menu_manager_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/event_bus_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/event_bus_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/event_bus_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/event_bus_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/logger_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/logger_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/logger_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/logger_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/module_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/module_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/module_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/module_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/application_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/application_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/application_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/application_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/backend_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/backend_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/backend_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/backend_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/input_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/input_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/input_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/input_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/config_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/config_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/config_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/config_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/config_persistence_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/config_persistence_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/config_persistence_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/config_persistence_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/notification_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/notification_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/notification_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/notification_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/keybinding_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/keybinding_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/keybinding_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/keybinding_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/global_search_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/global_search_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/global_search_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/global_search_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/feature_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/feature_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/feature_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/feature_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/concurrency_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/concurrency_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/concurrency_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/concurrency_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/concurrency_regression_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/concurrency_regression_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/concurrency_regression_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/concurrency_regression_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/integration_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/integration_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/integration_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/integration_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/core/menu_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/core/menu_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/core/menu_manager.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/core/menu_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/core/logger.cpp.o -c /home/slinky/gta5_mod_menu/src/core/logger.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/core/logger.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/core/logger.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/app/application.cpp.o -c /home/slinky/gta5_mod_menu/src/app/application.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/app/application.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/app/application.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/backends/sim_backend.cpp.o -c /home/slinky/gta5_mod_menu/src/backends/sim_backend.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/backends/sim_backend.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/backends/sim_backend.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/input/input_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/input/input_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/input/input_manager.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/input/input_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/input/keybindings.cpp.o -c /home/slinky/gta5_mod_menu/src/input/keybindings.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/input/keybindings.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/input/keybindings.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/config/json_helper.cpp.o -c /home/slinky/gta5_mod_menu/src/config/json_helper.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/json_helper.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/config/json_helper.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/config/profile_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/config/profile_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/profile_manager.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/config/profile_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/config/config_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/config/config_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/config_manager.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/config/config_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/features/sim_backend.cpp.o -c /home/slinky/gta5_mod_menu/src/features/sim_backend.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/features/sim_backend.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/features/sim_backend.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/features/feature_factory.cpp.o -c /home/slinky/gta5_mod_menu/src/features/feature_factory.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/features/feature_factory.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/features/feature_factory.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/features/feature_dependency.cpp.o -c /home/slinky/gta5_mod_menu/src/features/feature_dependency.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/features/feature_dependency.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/features/feature_dependency.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/gui/renderer_registry.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/renderer_registry.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/renderer_registry.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/gui/renderer_registry.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/gui_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/gui_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/gui_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/gui_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/tests/sdl_renderer_tests.cpp.o -c /home/slinky/gta5_mod_menu/tests/sdl_renderer_tests.cpp",
+  "file": "/home/slinky/gta5_mod_menu/tests/sdl_renderer_tests.cpp",
+  "output": "CMakeFiles/nova_tests.dir/tests/sdl_renderer_tests.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/gui/sdl_renderer.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/sdl_renderer.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/sdl_renderer.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/gui/sdl_renderer.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/gui/menu_renderer.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/menu_renderer.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/menu_renderer.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/gui/menu_renderer.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/gui/notification.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/notification.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/notification.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/gui/notification.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/src/gui/font_loader.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/font_loader.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/font_loader.cpp",
+  "output": "CMakeFiles/nova_tests.dir/src/gui/font_loader.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/deps/imgui/imgui.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui.cpp",
+  "output": "CMakeFiles/nova_tests.dir/deps/imgui/imgui.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/deps/imgui/imgui_demo.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_demo.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_demo.cpp",
+  "output": "CMakeFiles/nova_tests.dir/deps/imgui/imgui_demo.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/deps/imgui/imgui_draw.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_draw.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_draw.cpp",
+  "output": "CMakeFiles/nova_tests.dir/deps/imgui/imgui_draw.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/deps/imgui/imgui_tables.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_tables.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_tables.cpp",
+  "output": "CMakeFiles/nova_tests.dir/deps/imgui/imgui_tables.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/deps/imgui/imgui_widgets.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_widgets.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_widgets.cpp",
+  "output": "CMakeFiles/nova_tests.dir/deps/imgui/imgui_widgets.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/deps/imgui/backends/imgui_impl_sdl2.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_sdl2.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_sdl2.cpp",
+  "output": "CMakeFiles/nova_tests.dir/deps/imgui/backends/imgui_impl_sdl2.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/nova_tests.dir/deps/imgui/backends/imgui_impl_opengl3.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_opengl3.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_opengl3.cpp",
+  "output": "CMakeFiles/nova_tests.dir/deps/imgui/backends/imgui_impl_opengl3.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/demo/main.cpp.o -c /home/slinky/gta5_mod_menu/src/demo/main.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/demo/main.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/demo/main.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/config/json_helper.cpp.o -c /home/slinky/gta5_mod_menu/src/config/json_helper.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/json_helper.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/config/json_helper.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/config/profile_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/config/profile_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/profile_manager.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/config/profile_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/config/config_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/config/config_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/config/config_manager.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/config/config_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/gui/sdl_renderer.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/sdl_renderer.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/sdl_renderer.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/gui/sdl_renderer.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/gui/menu_renderer.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/menu_renderer.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/menu_renderer.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/gui/menu_renderer.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/gui/notification.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/notification.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/notification.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/gui/notification.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/gui/font_loader.cpp.o -c /home/slinky/gta5_mod_menu/src/gui/font_loader.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/gui/font_loader.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/gui/font_loader.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/core/logger.cpp.o -c /home/slinky/gta5_mod_menu/src/core/logger.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/core/logger.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/core/logger.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/core/menu_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/core/menu_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/core/menu_manager.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/core/menu_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/input/input_manager.cpp.o -c /home/slinky/gta5_mod_menu/src/input/input_manager.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/input/input_manager.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/input/input_manager.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/src/input/keybindings.cpp.o -c /home/slinky/gta5_mod_menu/src/input/keybindings.cpp",
+  "file": "/home/slinky/gta5_mod_menu/src/input/keybindings.cpp",
+  "output": "CMakeFiles/novedemo.dir/src/input/keybindings.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/deps/imgui/imgui.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui.cpp",
+  "output": "CMakeFiles/novedemo.dir/deps/imgui/imgui.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/deps/imgui/imgui_demo.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_demo.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_demo.cpp",
+  "output": "CMakeFiles/novedemo.dir/deps/imgui/imgui_demo.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/deps/imgui/imgui_draw.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_draw.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_draw.cpp",
+  "output": "CMakeFiles/novedemo.dir/deps/imgui/imgui_draw.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/deps/imgui/imgui_tables.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_tables.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_tables.cpp",
+  "output": "CMakeFiles/novedemo.dir/deps/imgui/imgui_tables.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/deps/imgui/imgui_widgets.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/imgui_widgets.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/imgui_widgets.cpp",
+  "output": "CMakeFiles/novedemo.dir/deps/imgui/imgui_widgets.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/deps/imgui/backends/imgui_impl_sdl2.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_sdl2.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_sdl2.cpp",
+  "output": "CMakeFiles/novedemo.dir/deps/imgui/backends/imgui_impl_sdl2.cpp.o"
+},
+{
+  "directory": "/home/slinky/gta5_mod_menu/build_asan",
+  "command": "/usr/bin/c++ -DNOVA_SIM_GUI=1 -I/home/slinky/gta5_mod_menu/include -I/usr/include/SDL2 -I/home/slinky/gta5_mod_menu/deps/imgui -I/home/slinky/gta5_mod_menu/deps/imgui/backends -fsanitize=address -g -g -std=gnu++17 -Wall -Wextra -Wpedantic -o CMakeFiles/novedemo.dir/deps/imgui/backends/imgui_impl_opengl3.cpp.o -c /home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_opengl3.cpp",
+  "file": "/home/slinky/gta5_mod_menu/deps/imgui/backends/imgui_impl_opengl3.cpp",
+  "output": "CMakeFiles/novedemo.dir/deps/imgui/backends/imgui_impl_opengl3.cpp.o"
+}
+]

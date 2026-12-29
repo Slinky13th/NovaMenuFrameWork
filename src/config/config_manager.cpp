@@ -274,10 +274,11 @@ bool ConfigManager::load() {
     // Validate config version.
     int ver = (*loaded)["config_version"].as_int(kConfigVersion);
     if (ver < kConfigVersion) {
-        // Outdated schema — merge what we can but warn.
-        std::cerr << "[ConfigManager] Warning: profile version " << ver
-                  << " is older than current format (" << kConfigVersion << "). "
-                     "Partial migration applied.\n";
+        // Outdated schema — merge what we can, update version, and persist.
+        config_version_ = kConfigVersion;
+        auto migrated = *loaded;
+        migrated["config_version"] = JsonValue(kConfigVersion);
+        profile_mgr_.save_active(migrated);
     }
 
     merge_from_json(*loaded);

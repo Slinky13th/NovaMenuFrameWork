@@ -138,10 +138,9 @@ public:
         if (!f->isEnabled()) {
             f->setEnabled(true);
             f->onInit();
-            // Resolve dependencies for this feature.
-            resolveDeps(id, true);
-            return true;
         }
+        lock.unlock();
+        auto toggled = resolveDeps(id, true);
         return true;
     }
 
@@ -155,10 +154,9 @@ public:
         if (f->isEnabled()) {
             f->setEnabled(false);
             f->onShutdown();
-            // Resolve dependencies for this feature.
-            resolveDeps(id, false);
-            return true;
         }
+        lock.unlock();
+        auto toggled = resolveDeps(id, false);
         return true;
     }
 
@@ -181,6 +179,18 @@ public:
                 f->setEnabled(false);
                 f->onShutdown();
             }
+        }
+        // Release lock before resolveDeps for each to avoid deadlock.
+        // Collect feature IDs first, then resolve outside the main loop
+        // (each resolveDeps releases the lock).
+        std::vector<std::string> allIds;
+        for (auto& f : features_) {
+            if (f) allIds.push_back(f->id());
+        }
+        lock.unlock();
+        for (auto& id : allIds) {
+            auto* f = findUnlocked(id);
+            if (f) resolveDeps(id, false);
         }
     }
 
@@ -428,6 +438,10 @@ public:
     }
 
     // Access the dependency manager (for external use, e.g. diagnostics).
+    FeatureDependencyManager& dependencyManager() {
+        std::unique_lock<std::shared_mutex> lock(mtx_);
+        return dep_manager_;
+    }
     const FeatureDependencyManager& dependencyManager() const {
         std::shared_lock<std::shared_mutex> lock(mtx_);
         return dep_manager_;

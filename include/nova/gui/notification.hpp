@@ -60,11 +60,21 @@ public:
     bool has_active() const;
 
     // Get the currently visible or queued notification (if any).
+    // Returns a pointer valid until the next show()/update()/clear() call.
+    // Must acquire the mutex because the pointers refer into vector internals.
     const Notification* current() const {
         std::unique_lock<std::mutex> lock(mtx_);
         if (!active_.empty()) return &active_[0];
         if (!queue_.empty()) return &queue_.back();
         return nullptr;
+    }
+
+    // Get the most-recently queued notification (if any).
+    // Returns a pointer valid until the next show()/update()/clear() call.
+    const Notification* queued() const {
+        std::unique_lock<std::mutex> lock(mtx_);
+        if (queue_.empty()) return nullptr;
+        return &queue_.back();
     }
 
 private:
