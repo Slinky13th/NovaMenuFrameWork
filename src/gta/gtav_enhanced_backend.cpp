@@ -6,6 +6,8 @@
 // calls via NativeInvoker. Mirrors SimFeatureBackend execution logic.
 
 #include "nova/gta/gtav_enhanced_backend.hpp"
+#include "nova/features/feature.hpp"
+#include "nova/features/feature_registry.hpp"
 
 #ifdef _WIN32
 
@@ -66,7 +68,7 @@ NativeFuncPtr ResolveNative(const PatternScanner& scanner, const char* name, con
 // Helper: register a native if its address is valid.
 bool RegisterIfValid(NativeInvoker& invoker, std::uint64_t hash, NativeFuncPtr ptr) {
     if (!ptr) return false;
-    invoker.registerNative(hash, ptr);
+    invoker.registerNative(hash, reinterpret_cast<NativeHandler>(ptr));
     return true;
 }
 
@@ -83,7 +85,7 @@ void GtaEnhancedFeatureBackend::setRegistry(FeatureRegistry* registry) {
 bool GtaEnhancedFeatureBackend::registerNatives() {
     // The scanner resolves "GTA5_Enhanced.exe" in its constructor.
     // If the module handle is valid, base_ and size_ are non-null/non-zero.
-    if (!scanner_.isReady()) {
+    if (!static_cast<bool>(scanner_)) {
         std::cerr << "[GtaEnhancedBackend] GTA5_Enhanced.exe module not loaded"
                   << std::endl;
         return false;
@@ -134,7 +136,7 @@ std::vector<FeatureExecResult> GtaEnhancedFeatureBackend::executeFrame(float del
 
     const auto frameStart = std::chrono::high_resolution_clock::now();
 
-    for (auto* f : registry_->allFeatures()) {
+    for (const auto& f : registry_->allFeatures()) {
         if (!f->isEnabled()) continue;
         results.push_back(executeFeature(f->id(), deltaTime));
     }
@@ -198,7 +200,7 @@ std::size_t GtaEnhancedFeatureBackend::featureCount() const {
 std::size_t GtaEnhancedFeatureBackend::enabledCount() const {
     if (!registry_) return 0;
     std::size_t count = 0;
-    for (auto* f : registry_->allFeatures()) {
+    for (const auto& f : registry_->allFeatures()) {
         if (f->isEnabled()) ++count;
     }
     return count;
@@ -303,10 +305,10 @@ FeatureExecResult GtaEnhancedFeatureBackend::executeSingleFeature(
     const auto tickStart = std::chrono::high_resolution_clock::now();
 
     // Look up the feature.
-    auto* feature = nullptr;
-    for (auto* f : registry_->allFeatures()) {
+    nova::features::Feature* feature = nullptr;
+    for (const auto& f : registry_->allFeatures()) {
         if (f->id() == featureId) {
-            feature = f;
+            feature = f.get();
             break;
         }
     }

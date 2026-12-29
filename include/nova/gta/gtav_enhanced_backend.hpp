@@ -29,6 +29,7 @@
 #include "nova/gta/pattern_scanner.hpp"
 
 namespace nova::gta {
+using nova::features::FeatureRegistry;
 
 // Execution statistics for a single feature tick — same layout as SimFeatureBackend.
 struct FeatureExecResult {

@@ -129,6 +129,9 @@ void marshalArgument(ScrNativeCallContext* ctx, std::int32_t index, T&& value) {
     }
 }
 
+/** Base case: no more arguments. */
+inline void marshalArgs(ScrNativeCallContext*, std::int32_t) {}
+
 /** Recursively marshal arguments. */
 template <typename T, typename... Rest>
 void marshalArgs(ScrNativeCallContext* ctx, std::int32_t index,
@@ -136,9 +139,6 @@ void marshalArgs(ScrNativeCallContext* ctx, std::int32_t index,
     marshalArgument(ctx, index, std::forward<T>(first));
     marshalArgs(ctx, index + 1, std::forward<Rest>(rest)...);
 }
-
-/** Base case: no more arguments. */
-inline void marshalArgs(ScrNativeCallContext*, std::int32_t) {}
 
 } // namespace detail
 

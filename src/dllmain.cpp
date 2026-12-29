@@ -13,11 +13,14 @@
 #include <filesystem>
 #include <fstream>
 #include <thread>
+#include <unordered_map>
 
 #include "imgui.h"
+#include "nova/core/menu_manager.hpp"
 #include "nova/features/feature_registry.hpp"
-#include "nova/gta/gtav_enhanced_backend.hpp"
+#include "nova/features/category.hpp"
 #include "nova/gui/dx12_renderer.hpp"
+#include "nova/gui/menu_renderer.hpp"
 #include "nova/platform/win32_input.hpp"
 
 namespace {
@@ -33,6 +36,11 @@ nova::gui::Dx12Renderer* g_renderer = nullptr;
 nova::Win32Input* g_input = nullptr;
 nova::FeatureRegistry* g_registry = nullptr;
 nova::gta::GtaEnhancedFeatureBackend* g_backend = nullptr;
+
+nova::MenuManager* g_menu_manager = nullptr;
+nova::MenuRenderer* g_menu_renderer = nullptr;
+nova::Submenu* g_root_menu = nullptr;
+std::unordered_map<nova::Category, nova::Submenu*> g_category_submenus;
 
 ID3D12Device* g_d3d_device = nullptr;
 ID3D12CommandQueue* g_cmd_queue = nullptr;
@@ -103,6 +111,27 @@ HRESULT STDMETHODCALLTYPE hkPresent(IDXGISwapChain3* swap_chain, UINT sync_inter
                     g_input = new nova::Win32Input();
                     g_input->attach(g_game_hwnd);
                     g_input->setMenuVisible(g_menu_open.load());
+
+                    g_root_menu = new Submenu("NovaMenu", nullptr);
+                    g_menu_manager = new MenuManager();
+                    g_menu_manager->setRoot(g_root_menu);
+
+                    for (auto cat : *g_registry->allCategories()) {
+                        auto* sub = new Submenu(nova::categoryLabel(cat), g_root_menu);
+                        g_category_submenus[cat] = sub;
+                        g_root_menu->addItem(sub);
+                    }
+
+                    for (auto* feat : *g_registry->allFeatures()) {
+                        if (!feat) continue;
+                        auto cat = feat->category();
+                        auto it = g_category_submenus.find(cat);
+                        if (it != g_category_submenus.end()) {
+                            it->second->addItem(feat);
+                        }
+                    }
+
+                    g_menu_renderer = new MenuRenderer(g_renderer);
                 }
             }
         }
@@ -113,6 +142,27 @@ HRESULT STDMETHODCALLTYPE hkPresent(IDXGISwapChain3* swap_chain, UINT sync_inter
             if (g_input) g_input->setMenuVisible(next);
         }
 
+        if (g_menu_manager && g_menu_renderer && g_menu_open.load()) {
+            if (GetAsyncKeyState(VK_RIGHT) & 1) {
+                g_menu_manager->navigate(0, 1);
+            } else if (GetAsyncKeyState(VK_LEFT) & 1) {
+                g_menu_manager->navigate(0, -1);
+            } else if (GetAsyncKeyState(VK_DOWN) & 1) {
+                g_menu_manager->adjust(nova::Direction::Down);
+            } else if (GetAsyncKeyState(VK_UP) & 1) {
+                g_menu_manager->adjust(nova::Direction::Up);
+            } else if (GetAsyncKeyState(VK_RETURN) & 1 || GetAsyncKeyState(VK_SPACE) & 1) {
+                g_menu_manager->select();
+            } else if (GetAsyncKeyState(VK_ESCAPE) & 1) {
+                g_menu_open.store(false);
+                if (g_input) g_input->setMenuVisible(false);
+            }
+
+            g_menu_renderer->new_frame();
+            g_menu_renderer->draw(*g_root_menu, *g_menu_manager);
+            g_menu_renderer->end_frame();
+        }
+
         const auto now = std::chrono::steady_clock::now();
         const float dt = std::chrono::duration<float>(now - g_last_frame).count();
         g_last_frame = now;
@@ -121,24 +171,18 @@ HRESULT STDMETHODCALLTYPE hkPresent(IDXGISwapChain3* swap_chain, UINT sync_inter
             g_backend->executeFrame(dt);
         }
 
-        if (g_renderer && g_renderer->is_ready() && g_menu_open.load()) {
+        if (g_registry) {
+            g_registry->updateAll();
+        }
+
+        if (g_renderer && g_renderer->is_ready()) {
             g_renderer->new_frame();
-
-            ImGui::Begin("NovaMenu - GTA V Enhanced (Story Mode)");
-            ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.4f, 1.0f), "NovaMenu v0.1.0 | GTA5_Enhanced.exe");
-            ImGui::Separator();
-            ImGui::Text("INSERT: Toggle Menu | END: Eject DLL");
-            ImGui::Text("Features: %zu | Enabled: %zu",
-                        g_backend ? g_backend->featureCount() : 0u,
-                        g_backend ? g_backend->enabledCount() : 0u);
-            ImGui::End();
-
+            g_renderer->renderFrame(g_cmd_list);
             g_renderer->end_frame();
 
             if (SUCCEEDED(g_cmd_alloc->Reset()) && SUCCEEDED(g_cmd_list->Reset(g_cmd_alloc, nullptr))) {
                 ID3D12DescriptorHeap* heaps[] = { g_srv_heap };
                 g_cmd_list->SetDescriptorHeaps(1, heaps);
-                g_renderer->renderFrame(g_cmd_list);
                 g_cmd_list->Close();
                 ID3D12CommandList* lists[] = { g_cmd_list };
                 g_cmd_queue->ExecuteCommandLists(1, lists);
