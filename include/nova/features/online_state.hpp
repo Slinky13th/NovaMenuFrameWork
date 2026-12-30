@@ -8,6 +8,9 @@
 #pragma once
 
 #include <algorithm>
+#include <chrono>
+#include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -78,6 +81,38 @@ public:
     void setSessionType(OnlineSession::Type t) { session_.sessionType = t; }
     void setSessionName(const std::string& n) { session_.sessionName = n; }
     void setMaxPlayers(int m) { session_.maxPlayers = (m < 2 ? 2 : (m > 30 ? 30 : m)); }
+
+    using NativeDispatchFn = std::function<bool(std::uint64_t, const std::vector<std::uint64_t>&)>;
+    void setNativeDispatcher(NativeDispatchFn fn) { native_dispatcher_ = std::move(fn); }
+    void clearNativeDispatcher() { native_dispatcher_ = nullptr; }
+    bool hasNativeDispatcher() const { return static_cast<bool>(native_dispatcher_); }
+    bool dispatchNative(std::uint64_t hash, const std::vector<std::uint64_t>& args = {}) {
+        const auto t0 = std::chrono::steady_clock::now();
+        bool ok = false;
+        if (native_dispatcher_) { try { ok = native_dispatcher_(hash, args); } catch (...) { ok = false; } }
+        const auto t1 = std::chrono::steady_clock::now();
+        last_native_exec_ns_ = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+        if (ok) ++native_success_count_; else ++native_fallback_count_;
+        return ok;
+    }
+    static constexpr std::uint64_t kNativeNetStartSession = 0xB629A298081F876FULL;
+    static constexpr std::uint64_t kNativeNetEndSession   = 0xA02E59562D71AB00ULL;
+    bool startLiveSession(OnlineSession::Type type = OnlineSession::Type::FreeMode, bool inviteOnly = false) {
+        const bool ok = dispatchNative(kNativeNetStartSession, {static_cast<std::uint64_t>(type), inviteOnly ? 1ULL : 0ULL});
+        session_.sessionType = type; session_.isInviteOnly = inviteOnly; session_.isPublic = !inviteOnly; session_.isSessionHost = true;
+        if (session_.currentPlayers < 1) session_.currentPlayers = 1;
+        return ok;
+    }
+    bool endLiveSession() {
+        const bool ok = dispatchNative(kNativeNetEndSession, {});
+        session_.sessionType = OnlineSession::Type::None; session_.currentPlayers = 0; session_.isSessionHost = false;
+        return ok;
+    }
+    std::uint64_t nativeSuccessCount() const { return native_success_count_; }
+    std::uint64_t nativeFallbackCount() const { return native_fallback_count_; }
+    std::int64_t lastNativeExecNs() const { return last_native_exec_ns_; }
+    void resetNativeStats() { native_success_count_ = 0; native_fallback_count_ = 0; last_native_exec_ns_ = 0; }
+
     void setCurrentPlayers(int c) { session_.currentPlayers = (c < 1 ? 1 : (c > session_.maxPlayers ? session_.maxPlayers : c)); }
     void setPublic(bool p) { session_.isPublic = p; session_.isInviteOnly = !p; }
     void setIsHost(bool h) { session_.isSessionHost = h; }
@@ -114,6 +149,10 @@ private:
     float player_bank_{0.0f};
 
     OnlineSession session_;
+    NativeDispatchFn native_dispatcher_{nullptr};
+    std::uint64_t native_success_count_{0};
+    std::uint64_t native_fallback_count_{0};
+    std::int64_t last_native_exec_ns_{0};
     std::vector<OnlinePlayer> partners_;
 };
 

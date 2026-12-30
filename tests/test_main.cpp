@@ -137,6 +137,9 @@ int main() {
     runNativeCallBuilderTests();
     std::cout << "35:ScriptThreadHook" << std::flush;
     runScriptThreadHookTests();
+    void runOnlineLiveExecutionTests();
+    std::cout << "36:OnlineLiveExec" << std::flush;
+    runOnlineLiveExecutionTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";

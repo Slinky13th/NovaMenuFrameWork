@@ -10,6 +10,8 @@
 //   - SessionInfo: Displays simulated online session information.
 
 #pragma once
+#include <cstdint>
+#include <cstring>
 
 #include "nova/features/feature.hpp"
 #include "nova/features/online_state.hpp"
@@ -83,6 +85,9 @@ public:
         auto* targetOpt = option("target_player");
         if (!targetOpt || targetOpt->choiceCurrent().empty() || targetOpt->choiceCurrent() == "None") return false;
 
+        if (OnlineState::instance().dispatchNative(OnlineState::kNativeNetStartSession, {1ULL})) {
+            simulated_joined_player_ = targetOpt->choiceCurrent(); simulated_join_progress_ = 0.0f; return true;
+        }
         // Simulate session join progress.
         simulated_join_progress_ += deltaTime * 2.0f; // ~0.5s join time
         if (simulated_join_progress_ >= 1.0f) {
@@ -172,6 +177,7 @@ public:
         auto* targetOpt = option("invite_target");
         if (!targetOpt || targetOpt->choiceCurrent().empty() || targetOpt->choiceCurrent() == "None") return false;
 
+        OnlineState::instance().dispatchNative(0x7259D8A21D719478ULL, {1ULL});
         // Simulate invite sent.
         simulated_invite_sent_ = true;
         return true;
@@ -247,6 +253,9 @@ public:
         auto* targetOpt = option("tp_target");
         if (!targetOpt || targetOpt->choiceCurrent().empty() || targetOpt->choiceCurrent() == "None") return false;
 
+        if (OnlineState::instance().dispatchNative(0x7FAD2E63ULL, {0ULL})) {
+            simulated_tp_progress_ = 0.0f; return true;
+        }
         // Simulate teleport position interpolation.
         simulated_tp_progress_ += deltaTime * 3.0f; // ~0.33s teleport time
         if (simulated_tp_progress_ >= 1.0f) {
@@ -303,6 +312,7 @@ public:
     bool execute(float deltaTime) override {
         (void)deltaTime;
         if (!isEnabled()) return false;
+        OnlineState::instance().dispatchNative(0x767FBC2AC802EF3DULL, {0ULL});
         return true;
     }
 };
@@ -330,6 +340,7 @@ public:
         (void)deltaTime;
         if (!isEnabled()) return false;
 
+        OnlineState::instance().dispatchNative(0xA4A79DD2D9600654ULL, {});
         // Use PlayerList for session detection and refresh.
         auto& pl = PlayerList::instance();
         simulated_refresh_timer_ += deltaTime;

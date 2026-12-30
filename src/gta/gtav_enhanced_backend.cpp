@@ -30,6 +30,8 @@ constexpr std::uint64_t kHashSetPedIntoVehicle         = 0x9FD6BCAF; // SET_PED_
 constexpr std::uint64_t kHashSetEntityCoordsNoOffset   = 0x7FAD2E63; // SET_ENTITY_COORDS_NO_OFFSET
 constexpr std::uint64_t kHashSetWeatherTypeNowPersist  = 0x6F2E8DBB; // SET_WEATHER_TYPE_NOW_PERSIST
 constexpr std::uint64_t kHashSetTimeOfDay              = 0x1A9C13D5; // SET_TIME_OF_DAY
+constexpr std::uint64_t kHashNetStartSession           = 0xB629A298081F876F; // NET_START_SESSION
+constexpr std::uint64_t kHashNetEndSession             = 0xA02E59562D71AB00; // NET_END_SESSION
 
 // ---------------------------------------------------------------------------
 // Pattern strings for native function signatures (IDA-style).
@@ -43,6 +45,9 @@ constexpr const char* kPatternSetPedIntoVehicle         = "48 89 5C 24 ?? 48 89 
 constexpr const char* kPatternSetEntityCoordsNoOffset   = "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 41 54 41 55 41 56 41 57 48 83 EC 20 F3 0F 10 49";
 constexpr const char* kPatternSetWeatherTypeNowPersist  = "48 89 5C 24 ?? 57 48 83 EC 20 48 8B D9 48 85 D2";
 constexpr const char* kPatternSetTimeOfDay              = "48 89 5C 24 ?? 57 48 83 EC 20 8B F2 8B FA";
+constexpr const char* kPatternSetTimeOfDayFallback      = "40 53 48 83 EC 20 8B D9 8B FA 48 8D 0D";
+constexpr const char* kPatternNetStartSession           = "48 89 5C 24 ?? 57 48 83 EC 20 8B F9 E8 ?? ?? ?? ?? 84 C0";
+constexpr const char* kPatternNetEndSession             = "48 83 EC 28 E8 ?? ?? ?? ?? 84 C0 74 ?? E8";
 
 namespace {
 
@@ -113,6 +118,8 @@ bool GtaEnhancedFeatureBackend::registerNatives() {
     anyRegistered |= RegisterIfValid(invoker_, kHashSetTimeOfDay,
                                      ResolveNative(scanner_, "SET_TIME_OF_DAY",
                                                    kPatternSetTimeOfDay));
+    anyRegistered |= RegisterIfValid(invoker_, kHashNetStartSession, ResolveNative(scanner_, "NET_START_SESSION", kPatternNetStartSession));
+    anyRegistered |= RegisterIfValid(invoker_, kHashNetEndSession, ResolveNative(scanner_, "NET_END_SESSION", kPatternNetEndSession));
 
     if (!anyRegistered) {
         std::cerr << "[GtaEnhancedBackend] No natives registered (all pattern scans failed)"
@@ -264,7 +271,7 @@ FeatureExecResult GtaEnhancedFeatureBackend::getLastResult(
 
 void GtaEnhancedFeatureBackend::drainScriptQueue() {
     // Drain script execution queue tasks.
-    scriptQueue_->drain();
+    if (scriptQueue_) { scriptQueue_->drain(); }
 
     // Drain native ring buffer slots.
     NativeCallSlot slot{};
@@ -300,6 +307,18 @@ void GtaEnhancedFeatureBackend::setWeatherTypeNowPersist(const char* weatherType
 
 void GtaEnhancedFeatureBackend::setTimeOfDay(int hour, int minute) {
     invoker_.invoke<void>(kHashSetTimeOfDay, hour, minute);
+}
+
+bool GtaEnhancedFeatureBackend::netStartSession(int flags) {
+    if (!invoker_.hasNative(kHashNetStartSession)) return false;
+    invoker_.invoke<void>(kHashNetStartSession, flags);
+    return true;
+}
+
+bool GtaEnhancedFeatureBackend::netEndSession() {
+    if (!invoker_.hasNative(kHashNetEndSession)) return false;
+    invoker_.invoke<void>(kHashNetEndSession);
+    return true;
 }
 
 // ---------------------------------------------------------------------------

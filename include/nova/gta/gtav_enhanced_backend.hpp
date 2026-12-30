@@ -173,6 +173,9 @@ public:
      */
     void setTimeOfDay(int hour, int minute);
 
+    bool netStartSession(int flags = 0);
+    bool netEndSession();
+
 private:
     // --- Internal helpers ---------------------------------------------------
 
