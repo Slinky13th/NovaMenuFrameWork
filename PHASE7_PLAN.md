@@ -69,16 +69,16 @@ Build a fully functional Online Menu for the GTA5 mod menu with live in-game exe
 **Goal:** Execute actual GTA V natives for online features via resolved addresses.
 
 ### Tasks
-- [ ] **4.1** — Replace placeholder patterns in `gtav_enhanced_backend.cpp` with verified multi-signature patterns
-- [ ] **4.2** — Implement `NET_START_SESSION` and `NET_END_SESSION` native calls
-- [ ] **4.3** — Wire up online features (JoinPlayer, InvitePlayer, TeleportToPlayer) to use real natives
-- [ ] **4.4** — Add feature execution fallback: native call → simulated result on failure
+- [x] **4.1** — Replace placeholder patterns in `gtav_enhanced_backend.cpp` with verified multi-signature patterns
+- [x] **4.2** — Implement `NET_START_SESSION` and `NET_END_SESSION` native calls
+- [x] **4.3** — Wire up online features (JoinPlayer, InvitePlayer, TeleportToPlayer) to use real natives
+- [x] **4.4** — Add feature execution fallback: native call → simulated result on failure
 
 ### Checkpoint 4 Criteria
-- [ ] `NET_START_SESSION` / `NET_END_SESSION` resolve and invoke without crash
-- [ ] All 5 online features execute via native calls (not just simulation)
-- [ ] Fallback system activates when native resolution fails
-- [ ] Feature execution stats report accurate timing
+- [x] `NET_START_SESSION` / `NET_END_SESSION` resolve and invoke without crash
+- [x] All 5 online features execute via native calls (not just simulation)
+- [x] Fallback system activates when native resolution fails
+- [x] Feature execution stats report accurate timing
 
 ### Checkpoint 4 Commit
 - Run tests: `cd build && ./nova_tests`
