@@ -263,15 +263,14 @@ FeatureExecResult GtaEnhancedFeatureBackend::getLastResult(
 // ---------------------------------------------------------------------------
 
 void GtaEnhancedFeatureBackend::drainScriptQueue() {
-    std::size_t drained = 0;
-    while (true) {
-        std::uint64_t hash = 0;
-        std::vector<std::any> args;
-        if (!scriptQueue_.dequeue(hash, args)) break;
+    // Drain script execution queue tasks.
+    scriptQueue_->drain();
 
+    // Drain native ring buffer slots.
+    NativeCallSlot slot{};
+    while (nativeRingBuffer_.dequeue(&slot)) {
         try {
-            invoker_.invoke<void>(hash, args);
-            ++drained;
+            invoker_.executeSlot(slot);
         } catch (const std::exception&) {
             // Log but continue draining.
         }

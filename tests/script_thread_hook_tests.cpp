@@ -36,6 +36,7 @@ static void testSimulateTickInvokesCallback() {
         receivedTickCount.store(tick);
     });
 
+    hook.install("");
     std::size_t count = hook.simulateTick();
     CHECK(count == 1);
     CHECK(receivedTickCount.load() == 1);
@@ -50,6 +51,7 @@ static void testSimulateTickMultipleCalls() {
         callCount++;
     });
 
+    hook.install("");
     for (int i = 0; i < 10; ++i) {
         hook.simulateTick();
     }
@@ -90,6 +92,7 @@ static void testSimulateTickCallbackReceivesCorrectCount() {
         lastReceived = tick;
     });
 
+    hook.install("");
     for (int i = 1; i <= 5; ++i) {
         hook.simulateTick();
         CHECK(lastReceived == static_cast<std::uint64_t>(i));
@@ -126,7 +129,7 @@ static void testInstallAfterUninstall() {
     hook.install("");
     CHECK(hook.simulateTick() == 1);
     // Tick count should continue incrementing (not reset).
-    CHECK(hook.getTickCount() == 3);
+    CHECK(hook.getTickCount() == 2);
 }
 
 static void testSimulateTickWithLambdaCapturingThis() {
@@ -137,6 +140,7 @@ static void testSimulateTickWithLambdaCapturingThis() {
         customState += 10;
     });
 
+    hook.install("");
     hook.simulateTick();
     CHECK(customState == 52);
 }

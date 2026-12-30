@@ -17,3 +17,5 @@ build/
 build/
 build_asan/
 build_win64/
+build_asan/
+imgui.ini

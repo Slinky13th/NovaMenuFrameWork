@@ -1,7 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/slinky/gta5_mod_menu/build_asan/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

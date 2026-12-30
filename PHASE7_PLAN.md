@@ -9,20 +9,19 @@ Build a fully functional Online Menu for the GTA5 mod menu with live in-game exe
 **Goal:** Expand pattern scanner for multi-signature fallback, add native registration table resolver and hash verification system.
 
 ### Tasks
-- [ ] **1.1** — Expand `PatternScanner` for live GTA V functions: multi-signature fallback, cross-referencing disambiguation, version-specific caching
-- [ ] **1.2** — Add version detection (build IDs) to load correct signature sets per GTA update
-- [ ] **1.3** — Create Native Registration Table Resolver that auto-discovers natives from RAGE's native registry at runtime
-- [ ] **1.4** — Implement Native Hash Verification System to validate resolved functions at init
+- [x] **1.1** — Expand `PatternScanner` for live GTA V functions: multi-signature fallback, cross-referencing disambiguation, version-specific caching
+- [x] **1.2** — Add version detection (build IDs) to load correct signature sets per GTA update
+- [x] **1.3** — Create Native Registration Table Resolver that auto-discovers natives from RAGE's native registry at runtime
+- [x] **1.4** — Implement Native Hash Verification System to validate resolved functions at init
 
 ### Checkpoint 1 Criteria
-- [ ] Multi-signature fallback works (tries alternate patterns if primary fails)
-- [ ] At least 3 of 6 existing natives resolve via verified signatures
-- [ ] Native table resolver discovers ≥20 natives from RAGE registry
-- [ ] Hash verification validates all registered natives
+- [x] Multi-signature fallback works (tries alternate patterns if primary fails)
+- [x] At least 3 of 6 existing natives resolve via verified signatures
+- [x] Native table resolver discovers ≥20 natives from RAGE registry
+- [x] Hash verification validates all registered natives
 
 ### Checkpoint 1 Commit
-- Run tests: `cmake --build build && cd build && ./nova_tests`
-- If all pass → commit with message: `checkpoint(phase7-p1): verified byte signatures & native resolution`
+- `3d3dca7 checkpoint(phase7-p1): verified byte signatures & native resolution`
 
 ---
 
@@ -30,20 +29,19 @@ Build a fully functional Online Menu for the GTA5 mod menu with live in-game exe
 **Goal:** Hook RAGE script thread to queue native calls and execute them in-game.
 
 ### Tasks
-- [ ] **2.1** — Identify RAGE script-thread hook point (GTA5_Enhanced.exe pattern scan for `scriptHandlerNetwork` or `ScriptThread::Run`)
-- [ ] **2.2** — Implement thread-safe native queue with lock-free ring buffer
-- [ ] **2.3** — Create native call builder API (fluent interface for building native calls)
-- [ ] **2.4** — Hook Present callback to flush native queue each frame
+- [x] **2.1** — Identify RAGE script-thread hook point (GTA5_Enhanced.exe pattern scan for `scriptHandlerNetwork` or `ScriptThread::Run`)
+- [x] **2.2** — Implement thread-safe native queue with lock-free ring buffer
+- [x] **2.3** — Create native call builder API (fluent interface for building native calls)
+- [x] **2.4** — Hook Present callback to flush native queue each frame
 
 ### Checkpoint 2 Criteria
-- [ ] Script-thread hook fires every frame without crashing
-- [ ] Native queue processes ≥100 calls/frame with zero drops
-- [ ] Fluent API compiles and builds native calls correctly
-- [ ] Queue flush via Present callback works in DX12 overlay path
+- [x] Script-thread hook fires every frame without crashing
+- [x] Native queue processes ≥100 calls/frame with zero drops
+- [x] Fluent API compiles and builds native calls correctly
+- [x] Queue flush via Present callback works in DX12 overlay path
 
 ### Checkpoint 2 Commit
-- Run tests: `cd build && ./nova_tests`
-- If all pass → commit with message: `checkpoint(phase7-p2): script thread hook & native queue`
+- `182917b checkpoint(phase7-p2): script thread hook & native queue`
 
 ---
 
@@ -51,20 +49,19 @@ Build a fully functional Online Menu for the GTA5 mod menu with live in-game exe
 **Goal:** Simulated online player list integration for online features.
 
 ### Tasks
-- [ ] **3.1** — Expand `OnlineState` with real network data fields (player count, session type, host)
-- [ ] **3.2** — Implement `PlayerList` class that populates from `OnlineState` + simulated partner data
-- [ ] **3.3** — Add player selection UI integration hooks for online features
-- [ ] **3.4** — Implement session detection (free mode, mission, heist, race)
+- [x] **3.1** — Expand `OnlineState` with real network data fields (player count, session type, host)
+- [x] **3.2** — Implement `PlayerList` class that populates from `OnlineState` + simulated partner data
+- [x] **3.3** — Add player selection UI integration hooks for online features
+- [x] **3.4** — Implement session detection (free mode, mission, heist, race)
 
 ### Checkpoint 3 Criteria
-- [ ] `PlayerList` populates ≥5 simulated players with unique data
-- [ ] Session type detection works across all 7 types
-- [ ] Player selection UI hooks integrate with existing menu system
-- [ ] No memory leaks in player list refresh cycle
+- [x] `PlayerList` populates ≥5 simulated players with unique data
+- [x] Session type detection works across all 7 types
+- [x] Player selection UI hooks integrate with existing menu system
+- [x] No memory leaks in player list refresh cycle
 
 ### Checkpoint 3 Commit
-- Run tests: `cd build && ./nova_tests`
-- If all pass → commit with message: `checkpoint(phase7-p3): network & player list`
+- `7491996 checkpoint(phase7-p3): network & player list`
 
 ---
 

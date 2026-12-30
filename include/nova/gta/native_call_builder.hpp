@@ -29,10 +29,12 @@ template<std::size_t Capacity> class NativeRingBuffer; // forward declaration
  */
 class NativeCallBuilder {
 public:
+    using InvokeFn = void(*)(void*, std::uint64_t, const char*, std::int32_t);
+
     /**
      * Construct a builder with the given invoker and native hash.
      */
-    explicit NativeCallBuilder(void* invoker, std::uint64_t hash);
+    explicit NativeCallBuilder(InvokeFn invoker, std::uint64_t hash);
 
     // Non-copyable.
     NativeCallBuilder(const NativeCallBuilder&)            = delete;
@@ -60,7 +62,7 @@ public:
     Ret invoke();
 
 private:
-    void* invoker_;
+    InvokeFn invoker_;
     std::uint64_t hash_;
     alignas(8) char buffer_[512];
     std::int32_t argCount_ = 0;
@@ -71,14 +73,15 @@ private:
 // Template implementation
 // ---------------------------------------------------------------------------
 
-inline NativeCallBuilder::NativeCallBuilder(void* invoker, std::uint64_t hash)
+inline NativeCallBuilder::NativeCallBuilder(InvokeFn invoker, std::uint64_t hash)
     : invoker_(invoker), hash_(hash) {}
 
 template <typename T>
 inline NativeCallBuilder& NativeCallBuilder::arg(T&& value) {
-    static_assert(std::is_trivially_copyable_v<T>, "Argument must be trivially copyable");
-    constexpr std::size_t sz = sizeof(T);
-    if (offset_ + sz <= sizeof(buffer_)) {
+    using DecayedT = std::decay_t<T>;
+    static_assert(std::is_trivially_copyable_v<DecayedT>, "Argument must be trivially copyable");
+    constexpr std::size_t sz = sizeof(DecayedT);
+    if (argCount_ < 64 && offset_ + sz <= sizeof(buffer_)) {
         std::memcpy(buffer_ + offset_, &value, sz);
         offset_ += sz;
         argCount_++;
@@ -105,24 +108,12 @@ inline Ret NativeCallBuilder::invoke() {
 
     if constexpr (std::is_void_v<Ret>) {
         if (invoker_) {
-            using InvokeFn = void(*)(void*, std::uint64_t, const char*, std::int32_t);
-            auto fn = reinterpret_cast<InvokeFn>(invoker_);
-            if (fn) {
-                fn(nullptr, hash_, buffer_, argCount_);
-            }
+            invoker_(nullptr, hash_, buffer_, argCount_);
         }
     } else {
-        // Zero-out return storage and invoke.
         Ret result{};
-        // Platform-specific invocation happens here via the invoker pointer.
-        // The invoker is expected to have an invoke(hash, args, argCount) method.
         if (invoker_) {
-            // Cast to a callable interface — depends on platform native_invoker.hpp implementation.
-            using InvokeFn = void(*)(void*, std::uint64_t, const char*, std::int32_t);
-            auto fn = reinterpret_cast<InvokeFn>(invoker_);
-            if (fn) {
-                fn(&result, hash_, buffer_, argCount_);
-            }
+            invoker_(&result, hash_, buffer_, argCount_);
         }
         return result;
     }

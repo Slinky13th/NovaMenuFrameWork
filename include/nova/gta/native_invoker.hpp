@@ -13,6 +13,8 @@
 #include <string>
 #include <unordered_map>
 
+#include "nova/gta/native_ring_buffer.hpp"
+
 namespace nova::gta {
 
 /**
@@ -109,6 +111,13 @@ public:
     template <typename Ret, typename... Args>
     Ret invoke(std::uint64_t hash, Args&&... args);
 
+    /**
+     * Execute a native call from a ring buffer slot.
+     * Marshals the raw bytes in the slot into ScrNativeCallContext and
+     * dispatches via the registered handler.
+     */
+    void executeSlot(const NativeCallSlot& slot);
+
 private:
     // Lookup table: hash → handler.
     std::unordered_map<std::uint64_t, NativeHandler> handlers_;
@@ -179,6 +188,24 @@ inline Ret NativeInvoker::invoke(std::uint64_t hash, Args&&... args) {
         // Return value is obtained via setReturnValue / getReturnValue.
         return ctx.template getReturnValue<Ret>(0);
     }
+}
+
+inline void NativeInvoker::executeSlot(const NativeCallSlot& slot) {
+    auto it = handlers_.find(slot.hash);
+    if (it == handlers_.end()) {
+        return;
+    }
+
+    ScrNativeCallContext ctx{};
+    ctx.argumentCount = slot.argumentCount;
+
+    // Copy raw bytes from the slot into argument pointers.
+    for (std::int32_t i = 0; i < slot.argumentCount && i < 64; ++i) {
+        constexpr std::size_t argSize = sizeof(NativeCallSlot::arguments) / 64;
+        ctx.arguments[i] = const_cast<char*>(slot.arguments) + (i * argSize);
+    }
+
+    it->second(&ctx);
 }
 
 } // namespace nova::gta

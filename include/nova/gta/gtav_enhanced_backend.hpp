@@ -26,6 +26,7 @@
 
 #include "nova/features/feature_registry.hpp"
 #include "nova/gta/native_invoker.hpp"
+#include "nova/gta/native_ring_buffer.hpp"
 #include "nova/gta/pattern_scanner.hpp"
 
 namespace nova::gta {
@@ -187,6 +188,12 @@ private:
     std::vector<FeatureExecResult> lastResults_;
 
     ExecLogLevel exec_log_level_{ExecLogLevel::ErrorsOnly};
+
+    // Script execution queue — populated by any thread, drained on Present.
+    ScriptExecutionQueue* scriptQueue_{nullptr};
+
+    // Lock-free ring buffer for native calls between threads.
+    NativeRingBuffer<> nativeRingBuffer_;
 
     /**
      * Execute a single feature: look it up, call execute(), measure time,

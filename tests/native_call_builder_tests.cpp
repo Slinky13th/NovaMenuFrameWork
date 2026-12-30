@@ -6,8 +6,23 @@
 #include "nova/gta/native_ring_buffer.hpp"
 #include "nova/gta/native_call_builder.hpp"
 
+#include <algorithm>
 #include <cstring>
 #include <functional>
+
+// Shared stub state: always populated regardless of return type.
+static struct {
+    std::uint64_t hash       = 0;
+    int32_t     argCount     = 0;
+    char        buffer[512]  = {};
+} g_stubLastCall{};
+
+// Reset stub state before each test that inspects it.
+static void resetStub() {
+    g_stubLastCall.hash       = 0;
+    g_stubLastCall.argCount   = 0;
+    std::memset(g_stubLastCall.buffer, 0, sizeof(g_stubLastCall.buffer));
+}
 
 // Stub invoker: a function pointer matching the InvokeFn signature used by invoke().
 struct StubInvoker {
@@ -17,46 +32,60 @@ struct StubInvoker {
 };
 
 static void stubInvokeFn(void* ret, std::uint64_t hash, const char* buffer, int32_t argCount) {
-    // Record the call.
-    auto* invoker = static_cast<StubInvoker*>(ret);
-    invoker->lastHash = hash;
-    invoker->lastArgCount = argCount;
-    if (argCount > 0 && argCount <= 512) {
-        std::memcpy(invoker->lastBuffer, buffer, static_cast<std::size_t>(argCount));
+    // Always record into the shared stub state.
+    g_stubLastCall.hash       = hash;
+    g_stubLastCall.argCount   = argCount;
+    if (argCount > 0) {
+        const std::size_t bytes = std::min<std::size_t>(static_cast<std::size_t>(argCount) * sizeof(int32_t), sizeof(g_stubLastCall.buffer));
+        std::memcpy(g_stubLastCall.buffer, buffer, bytes);
+    }
+
+    // Also write to the test-provided context when ret is non-null.
+    if (ret) {
+        auto* invoker = static_cast<StubInvoker*>(ret);
+        invoker->lastHash       = hash;
+        invoker->lastArgCount   = argCount;
+        if (argCount > 0) {
+            const std::size_t bytes = std::min<std::size_t>(static_cast<std::size_t>(argCount) * sizeof(int32_t), sizeof(invoker->lastBuffer));
+            std::memcpy(invoker->lastBuffer, buffer, bytes);
+        }
     }
 }
 
 static void testBuilderConstruction() {
+    resetStub();
     StubInvoker invoker;
-    nova::gta::NativeCallBuilder builder(&invoker, 0xTESTHASHULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xTESTHASHULL);
     CHECK(true); // Just construction.
 }
 
 static void testArgChaining() {
+    resetStub();
     StubInvoker invoker;
-    nova::gta::NativeCallBuilder builder(&invoker, 0xCHAINHASHULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xCHAINHASHULL);
 
     auto& ret = builder.arg(42).arg(3.14f);
     CHECK(&ret == &builder); // fluent chaining returns self
 
     builder.invoke<void>();
 
-    CHECK(invoker.lastHash == 0xCHAINHASHULL);
-    CHECK(invoker.lastArgCount >= 2);
+    CHECK(g_stubLastCall.hash == 0xCHAINHASHULL);
+    CHECK(g_stubLastCall.argCount >= 2);
 
     int32_t readInt;
     float readFloat;
-    std::memcpy(&readInt, invoker.lastBuffer, sizeof(readInt));
-    std::memcpy(&readFloat, invoker.lastBuffer + sizeof(readInt), sizeof(readFloat));
+    std::memcpy(&readInt, g_stubLastCall.buffer, sizeof(readInt));
+    std::memcpy(&readFloat, g_stubLastCall.buffer + sizeof(readInt), sizeof(readFloat));
     CHECK(readInt == 42);
     CHECK(std::abs(readFloat - 3.14f) < 0.01f);
 }
 
 static void testBuilderEnqueueToRing() {
+    resetStub();
     nova::gta::NativeRingBuffer<64> rb;
     StubInvoker invoker;
 
-    nova::gta::NativeCallBuilder builder(&invoker, 0xENQHASHULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xENQHASHULL);
     builder.arg(123).enqueue(rb);
 
     CHECK(rb.size() == 1);
@@ -72,12 +101,13 @@ static void testBuilderEnqueueToRing() {
     CHECK(val == 123);
 
     // Invoker should NOT have been called.
-    CHECK(invoker.lastHash == 0);
+    CHECK(g_stubLastCall.hash == 0);
 }
 
 static void testBuilderOverflowBuffer() {
+    resetStub();
     StubInvoker invoker;
-    nova::gta::NativeCallBuilder builder(&invoker, 0xOVERFLOWULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xOVERFLOWULL);
 
     for (int i = 0; i < 64; ++i) {
         builder.arg(static_cast<int32_t>(i));
@@ -87,40 +117,42 @@ static void testBuilderOverflowBuffer() {
 
     builder.invoke<void>();
 
-    CHECK(invoker.lastHash == 0xOVERFLOWULL);
-    CHECK(invoker.lastArgCount <= 64); // 64 args fit, 65th doesn't
+    CHECK(g_stubLastCall.hash == 0xOVERFLOWULL);
+    CHECK(g_stubLastCall.argCount <= 64); // 64 args fit, 65th doesn't
 
     int32_t lastVal;
-    std::memcpy(&lastVal, invoker.lastBuffer + (invoker.lastArgCount - 1) * sizeof(int32_t), sizeof(lastVal));
+    std::memcpy(&lastVal, g_stubLastCall.buffer + (g_stubLastCall.argCount - 1) * sizeof(int32_t), sizeof(lastVal));
     CHECK(lastVal == static_cast<int32_t>(63)); // last valid arg is 63
 }
 
 static void testBuilderVoidInvoke() {
+    resetStub();
     StubInvoker invoker;
-    nova::gta::NativeCallBuilder builder(&invoker, 0xVOIDHASHULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xVOIDHASHULL);
     builder.arg(777);
 
     builder.invoke<void>();
 
-    CHECK(invoker.lastHash == 0xVOIDHASHULL);
+    CHECK(g_stubLastCall.hash == 0xVOIDHASHULL);
 }
 
 static void testBuilderMultipleChains() {
+    resetStub();
     StubInvoker invoker;
 
     // First chain.
-    nova::gta::NativeCallBuilder b1(&invoker, 0xCHAIN1ULL);
+    nova::gta::NativeCallBuilder b1(stubInvokeFn, 0xCHAIN1ULL);
     b1.arg(1).arg(2).invoke<void>();
-    CHECK(invoker.lastHash == 0xCHAIN1ULL);
+    CHECK(g_stubLastCall.hash == 0xCHAIN1ULL);
 
     // Second chain on same invoker — should overwrite.
-    nova::gta::NativeCallBuilder b2(&invoker, 0xCHAIN2ULL);
+    nova::gta::NativeCallBuilder b2(stubInvokeFn, 0xCHAIN2ULL);
     b2.arg(3).arg(4).invoke<void>();
-    CHECK(invoker.lastHash == 0xCHAIN2ULL);
+    CHECK(g_stubLastCall.hash == 0xCHAIN2ULL);
 
     int32_t v1, v2;
-    std::memcpy(&v1, invoker.lastBuffer, sizeof(v1));
-    std::memcpy(&v2, invoker.lastBuffer + sizeof(v1), sizeof(v2));
+    std::memcpy(&v1, g_stubLastCall.buffer, sizeof(v1));
+    std::memcpy(&v2, g_stubLastCall.buffer + sizeof(v1), sizeof(v2));
     CHECK(v1 == 3);
     CHECK(v2 == 4);
 }
