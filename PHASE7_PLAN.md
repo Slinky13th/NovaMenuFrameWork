@@ -90,16 +90,16 @@ Build a fully functional Online Menu for the GTA5 mod menu with live in-game exe
 **Goal:** Online menu UI with player list, session info, and online feature controls.
 
 ### Tasks
-- [ ] **5.1** — Add "Online" tab to menu renderer with player list display
-- [ ] **5.2** — Implement player selection dropdown for online features
-- [ ] **5.3** — Add session info panel (type, players, host, invite-only)
-- [ ] **5.4** — Integrate online feature options with existing option system
+- [x] **5.1** — Add "Online" tab to menu renderer with player list display
+- [x] **5.2** — Implement player selection dropdown for online features
+- [x] **5.3** — Add session info panel (type, players, host, invite-only)
+- [x] **5.4** — Integrate online feature options with existing option system
 
 ### Checkpoint 5 Criteria
-- [ ] Online tab renders with player list and session info
-- [ ] Player selection dropdown populates from `PlayerList`
-- [ ] Session info panel shows real-time data from `OnlineState`
-- [ ] All online features accessible through menu UI
+- [x] Online tab renders with player list and session info
+- [x] Player selection dropdown populates from `PlayerList`
+- [x] Session info panel shows real-time data from `OnlineState`
+- [x] All online features accessible through menu UI
 
 ### Checkpoint 5 Commit
 - Run tests: `cd build && ./nova_tests`

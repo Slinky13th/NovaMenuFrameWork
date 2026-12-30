@@ -140,6 +140,9 @@ int main() {
     void runOnlineLiveExecutionTests();
     std::cout << "36:OnlineLiveExec" << std::flush;
     runOnlineLiveExecutionTests();
+    void runOnlineUiTests();
+    std::cout << "37:OnlineUI" << std::flush;
+    runOnlineUiTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";

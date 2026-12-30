@@ -201,6 +201,37 @@ public:
         return it != category_expanded_.end() ? it->second : true;
     }
 
+    // --- Phase 5: Online Tab & Cherax-style Online UI Integration ------------
+
+    struct SessionInfoDisplay {
+        std::string sessionType{"None"};
+        int currentPlayers{0};
+        int maxPlayers{30};
+        bool isHost{false};
+        bool isInviteOnly{false};
+        bool isPublic{true};
+    };
+
+    // Refresh player list & synchronize Online tab state.
+    void syncOnlineState();
+
+    // True when the active submenu is "Online".
+    bool isOnlineTabActive() const;
+
+    // Return connected player names from PlayerList.
+    std::vector<std::string> getOnlinePlayerNames() const;
+
+    // Select a player by index in the Online player dropdown (bounds-safe).
+    bool selectOnlinePlayer(std::size_t index);
+    std::size_t selectedOnlinePlayerIndex() const { return selected_online_player_idx_; }
+    std::string selectedOnlinePlayerName() const;
+
+    // Snapshot of real-time session info from OnlineState.
+    SessionInfoDisplay getSessionInfoDisplay() const;
+
+    // Execute an online feature by ID ("join_player", "invite_player", "teleport_to_player", "player_stats", "session_info").
+    bool triggerOnlineFeature(const std::string& featureId, float deltaTime = 0.5f);
+
 private:
     // Render one category (top-level submenu) as a collapsible section.
     void renderCategory(const nova::Submenu* cat, const char* name);
@@ -261,6 +292,10 @@ private:
     // Sidebar category state.
     std::vector<std::string> category_names_;
     std::unordered_map<std::string, bool> category_expanded_;
+
+    // Phase 5: Online tab state
+    std::size_t selected_online_player_idx_{0};
+    std::vector<std::string> cached_online_players_;
 };
 
 // Convert a KeyCode enum value to a human-readable string for display.

@@ -16,6 +16,9 @@
 #include "nova/config/config_manager.hpp"
 #include "nova/gui/notification.hpp"
 #include "nova/input/keybindings.hpp"
+#include "nova/features/online_features.hpp"
+#include "nova/features/online_state.hpp"
+#include "nova/features/player_list.hpp"
 #include "imgui.h"
 
 #include <algorithm>
@@ -599,7 +602,8 @@ bool MenuRenderer::draw() {
                             {"World", "Freeze Time, Gravity, Time Factor, Weather Control"},
                             {"Teleport", "Teleport to Waypoint, Coordinates, Map Locations"},
                             {"Protections", "Unlimited Wanted, Never Wanted, Explosion Proof"},
-                            {"Vehicle", "Fly Mode, Speed Boost, Engine Power, Jump Force"}
+                            {"Vehicle", "Fly Mode, Speed Boost, Engine Power, Jump Force"},
+                            {"Online", "Player List, Session Info, Join, Invite, Teleport & Stats"}
                         };
                         auto descIt = category_descriptions_.find(catName);
                         const char* tooltip = nullptr;
@@ -644,6 +648,86 @@ bool MenuRenderer::draw() {
         // --- Right content panel: two-column card grid ----------------------
         {
                 // contentX and availW are set above based on depth level.
+
+            // --- Phase 5: Cherax-style Online Tab View -------------------------
+            if (sub && sub->label() == "Online" && search_.empty()) {
+                syncOnlineState();
+                float colW = (availW - CARD_PAD * 2 - CARD_GAP) * 0.5f;
+                float leftX = contentX + CARD_PAD;
+                float rightX = leftX + colW + CARD_GAP;
+                float topY = contentTop + 4.0f;
+                float panelH = std::max(240.0f, availContentH - 12.0f);
+
+                // Left Card: Player List & Player Selection Dropdown
+                ImGui::SetCursorScreenPos(ImVec2(leftX, topY));
+                ImGui::BeginChild("##OnlinePlayerCard", ImVec2(colW, panelH), true);
+                ImGui::TextColored(ImVec4(0.20f, 0.65f, 1.00f, 1.00f), "PLAYERS (%zu)", cached_online_players_.size());
+                ImGui::Separator();
+
+                std::string preview = selectedOnlinePlayerName();
+                if (preview.empty()) preview = "No Players";
+                ImGui::SetNextItemWidth(-1.0f);
+                if (ImGui::BeginCombo("##OnlinePlayerDropdown", preview.c_str())) {
+                    for (std::size_t idx = 0; idx < cached_online_players_.size(); ++idx) {
+                        bool isSel = (idx == selected_online_player_idx_);
+                        if (ImGui::Selectable(cached_online_players_[idx].c_str(), isSel)) {
+                            selectOnlinePlayer(idx);
+                        }
+                        if (isSel) ImGui::SetItemDefaultFocus();
+                    }
+                    ImGui::EndCombo();
+                }
+                ImGui::Spacing();
+                for (std::size_t idx = 0; idx < cached_online_players_.size(); ++idx) {
+                    bool isSel = (idx == selected_online_player_idx_);
+                    char rowBuf[128];
+                    snprintf(rowBuf, sizeof(rowBuf), "[%zu] %s", idx + 1, cached_online_players_[idx].c_str());
+                    if (ImGui::Selectable(rowBuf, isSel)) {
+                        selectOnlinePlayer(idx);
+                    }
+                }
+                ImGui::EndChild();
+
+                // Right Top Card: Real-time Session Info Panel
+                float infoH = panelH * 0.44f;
+                float featH = panelH - infoH - CARD_GAP;
+                auto info = getSessionInfoDisplay();
+
+                ImGui::SetCursorScreenPos(ImVec2(rightX, topY));
+                ImGui::BeginChild("##OnlineSessionInfoCard", ImVec2(colW, infoH), true);
+                ImGui::TextColored(ImVec4(0.20f, 0.65f, 1.00f, 1.00f), "SESSION INFO");
+                ImGui::Separator();
+                ImGui::Text("Type: %s", info.sessionType.c_str());
+                ImGui::Text("Players: %d / %d", info.currentPlayers, info.maxPlayers);
+                ImGui::Text("Host: %s", info.isHost ? "Local Player (Host)" : "Remote Host");
+                ImGui::Text("Privacy: %s", info.isInviteOnly ? "Invite Only" : "Public");
+                ImGui::EndChild();
+
+                // Right Bottom Card: Online Feature Controls
+                ImGui::SetCursorScreenPos(ImVec2(rightX, topY + infoH + CARD_GAP));
+                ImGui::BeginChild("##OnlineFeatureControlsCard", ImVec2(colW, featH), true);
+                ImGui::TextColored(ImVec4(0.20f, 0.65f, 1.00f, 1.00f), "ONLINE ACTIONS");
+                ImGui::Separator();
+                if (ImGui::Button("Join Selected Player", ImVec2(-1.0f, 0.0f))) {
+                    triggerOnlineFeature("join_player");
+                }
+                if (ImGui::Button("Invite Selected Player", ImVec2(-1.0f, 0.0f))) {
+                    triggerOnlineFeature("invite_player");
+                }
+                if (ImGui::Button("Teleport To Player", ImVec2(-1.0f, 0.0f))) {
+                    triggerOnlineFeature("teleport_to_player");
+                }
+                if (ImGui::Button("Refresh Player Stats", ImVec2(-1.0f, 0.0f))) {
+                    triggerOnlineFeature("player_stats");
+                }
+                if (ImGui::Button("Sync Session Info", ImVec2(-1.0f, 0.0f))) {
+                    triggerOnlineFeature("session_info");
+                }
+                ImGui::EndChild();
+
+                ImGui::End();
+                return false;
+            }
 
             constexpr float CARD_H       = 125.0f;  // reduced to 125px — guarantees 12px+ footer clearance
             constexpr float CARD_HEADER  = 36.0f;
@@ -2754,4 +2838,111 @@ void MenuRenderer::drawConfirmationDialog() {
 }
 
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Phase 5: Online Tab State & Feature Control Helpers
+// ---------------------------------------------------------------------------
+
+void MenuRenderer::syncOnlineState() {
+    auto& pl = nova::features::PlayerList::instance();
+    pl.refresh();
+    cached_online_players_.clear();
+    for (const auto& p : pl.getAllPlayers()) {
+        cached_online_players_.push_back(p.name);
+    }
+    if (cached_online_players_.empty()) {
+        selected_online_player_idx_ = 0;
+    } else if (selected_online_player_idx_ >= cached_online_players_.size()) {
+        selected_online_player_idx_ = cached_online_players_.size() - 1;
+    }
+}
+
+bool MenuRenderer::isOnlineTabActive() const {
+    if (!manager_) return false;
+    const auto* sub = manager_->currentSubmenu();
+    return sub && sub->label() == "Online";
+}
+
+std::vector<std::string> MenuRenderer::getOnlinePlayerNames() const {
+    return cached_online_players_;
+}
+
+bool MenuRenderer::selectOnlinePlayer(std::size_t index) {
+    if (index >= cached_online_players_.size()) {
+        return false;
+    }
+    selected_online_player_idx_ = index;
+    return true;
+}
+
+std::string MenuRenderer::selectedOnlinePlayerName() const {
+    if (selected_online_player_idx_ < cached_online_players_.size()) {
+        return cached_online_players_[selected_online_player_idx_];
+    }
+    return "";
+}
+
+MenuRenderer::SessionInfoDisplay MenuRenderer::getSessionInfoDisplay() const {
+    const auto& sess = nova::features::OnlineState::instance().session();
+    SessionInfoDisplay out;
+    switch (sess.sessionType) {
+        case nova::features::OnlineSession::Type::FreeMode:   out.sessionType = "Free Mode"; break;
+        case nova::features::OnlineSession::Type::Mission:    out.sessionType = "Mission"; break;
+        case nova::features::OnlineSession::Type::Heist:      out.sessionType = "Heist"; break;
+        case nova::features::OnlineSession::Type::Race:       out.sessionType = "Race"; break;
+        case nova::features::OnlineSession::Type::Deathmatch: out.sessionType = "Deathmatch"; break;
+        case nova::features::OnlineSession::Type::Adversary:  out.sessionType = "Adversary"; break;
+        case nova::features::OnlineSession::Type::Custom:     out.sessionType = "Custom"; break;
+        default:                                              out.sessionType = "None"; break;
+    }
+    out.currentPlayers = sess.currentPlayers;
+    out.maxPlayers = sess.maxPlayers;
+    out.isHost = sess.isSessionHost;
+    out.isInviteOnly = sess.isInviteOnly;
+    out.isPublic = sess.isPublic;
+    return out;
+}
+
+bool MenuRenderer::triggerOnlineFeature(const std::string& featureId, float deltaTime) {
+    const std::string target = selectedOnlinePlayerName();
+    if (featureId == "join_player") {
+        nova::features::JoinPlayerFeature feat;
+        feat.setEnabled(true);
+        if (auto* opt = feat.option("target_player")) {
+            opt->setOptions({"None", target.empty() ? "None" : target});
+            opt->setChoiceIndex(target.empty() ? 0 : 1);
+        }
+        return feat.execute(deltaTime);
+    }
+    if (featureId == "invite_player") {
+        nova::features::InvitePlayerFeature feat;
+        feat.setEnabled(true);
+        if (auto* opt = feat.option("invite_target")) {
+            opt->setOptions({"None", target.empty() ? "None" : target});
+            opt->setChoiceIndex(target.empty() ? 0 : 1);
+        }
+        return feat.execute(deltaTime);
+    }
+    if (featureId == "teleport_to_player") {
+        nova::features::TeleportToPlayerFeature feat;
+        feat.setEnabled(true);
+        if (auto* opt = feat.option("tp_target")) {
+            opt->setOptions({"None", target.empty() ? "None" : target});
+            opt->setChoiceIndex(target.empty() ? 0 : 1);
+        }
+        return feat.execute(deltaTime);
+    }
+    if (featureId == "player_stats") {
+        nova::features::PlayerStatsFeature feat;
+        feat.setEnabled(true);
+        return feat.execute(deltaTime);
+    }
+    if (featureId == "session_info") {
+        nova::features::SessionInfoFeature feat;
+        feat.setEnabled(true);
+        return feat.execute(6.0f);
+    }
+    return false;
+}
+
 } // namespace nova::gui
