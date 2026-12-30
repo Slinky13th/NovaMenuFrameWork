@@ -20,6 +20,9 @@ bool ConfigManager::init(const std::string& base_dir, const std::string& default
         std::filesystem::create_directories(base_dir);
     }
 
+    profile_mgr_.set_base_dir(base_dir);
+    profile_mgr_.set_default_profile(default_profile);
+
     // Check for .bak file and auto-recover if current config is missing or empty.
     std::string active_profile = profile_mgr_.active_profile().empty() ? default_profile : profile_mgr_.active_profile();
     if (active_profile.empty()) active_profile = default_profile;
@@ -30,9 +33,6 @@ bool ConfigManager::init(const std::string& base_dir, const std::string& default
         // No active config — restore from backup.
         std::filesystem::copy_file(bak_path, config_path, std::filesystem::copy_options::overwrite_existing);
     }
-
-    profile_mgr_.set_base_dir(base_dir);
-    profile_mgr_.set_default_profile(default_profile);
 
     // Initialize defaults.
     bool_defaults_["config_version"] = kConfigVersion;
