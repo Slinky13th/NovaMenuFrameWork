@@ -43,6 +43,7 @@ void runOnlinePhase7PolishTests() {
     // 7.3 Graceful degradation when online session & native dispatcher are unavailable
     st.clearNativeDispatcher();
     st.setNativeErrorCallback(nullptr);
+    st.reset();
     st.setSessionType(OnlineSession::Type::None);
     PlayerList::instance().clear();
     renderer.syncOnlineState();

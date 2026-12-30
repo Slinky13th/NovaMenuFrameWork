@@ -35,6 +35,7 @@ bool registerAllFeatures(FeatureRegistry& registry) {
     add(std::make_unique<VehicleDamageFeature>());
     add(std::make_unique<VehicleJumpFeature>());
     add(std::make_unique<VehicleFlyFeature>());
+    add(std::make_unique<VehicleSpawnFeature>());
 
     // --- Weapons features -------------------------------------------------
     add(std::make_unique<WeaponDamageFeature>());

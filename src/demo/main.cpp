@@ -100,6 +100,22 @@ static nova::Submenu* buildDemoMenu() {
     (void)stamina;
     root->addRaw(player);
 
+    // --- Vehicle category (Spawner + Modifiers) ---
+    {
+        auto* vehicle = new nova::Submenu("Vehicle");
+        auto* modelChoice = vehicle->add<nova::Choice>("Vehicle Model",
+            std::vector<std::string>{"Adder", "Zentorno", "Kuruma", "Elegy RH8", "Infernus", "Bati 801", "Buzzard", "Hydra"});
+        auto* spawnInside = vehicle->add<nova::Toggle>("Spawn Inside Vehicle", true);
+        (void)spawnInside;
+        auto* spawnBtn = new nova::Item("Spawn Selected Vehicle", nova::MenuItemType::Action);
+        spawnBtn->setAction([modelChoice] {
+            printf("[vehicle] Spawning %s\n", modelChoice->current().c_str());
+        });
+        vehicle->addRaw(spawnBtn);
+        vehicle->add<nova::FloatRange>("Vehicle Speed Multiplier", 1.0f, 5.0f, 1.0f);
+        root->addRaw(vehicle);
+    }
+
     // --- Online category (Cherax-style Player List, Session Info & Actions) ---
     {
         auto& st = nova::features::OnlineState::instance();

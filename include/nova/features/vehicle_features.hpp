@@ -13,6 +13,8 @@
 #pragma once
 
 #include "nova/features/feature.hpp"
+#include "nova/features/online_state.hpp"
+#include <cstdint>
 
 namespace nova::features {
 
@@ -118,6 +120,55 @@ public:
 private:
     bool simulated_flying_{false};
     float simulated_altitude_{0.0f};
+};
+
+
+// VehicleSpawnFeature: Story Mode & simulated vehicle spawner.
+class VehicleSpawnFeature : public Feature {
+public:
+    VehicleSpawnFeature() : Feature() { registerOptions(); }
+
+    std::string id() const override { return "vehicle_spawn"; }
+    std::string name() const override { return "Spawn Vehicle"; }
+    std::string description() const override {
+        return "Spawn a selected vehicle model in front of the player (Story Mode).";
+    }
+    FeatureCategory category() const override { return FeatureCategory::Vehicle; }
+
+    void registerOptions() override {
+        options_.emplace_back("vehicle_model", "Vehicle Model", OptionKind::Choice);
+        options_.back().setOptions({
+            "Adder", "Zentorno", "Kuruma", "Elegy RH8",
+            "Infernus", "Bati 801", "Buzzard", "Hydra"
+        });
+        options_.emplace_back("spawn_inside", "Spawn Inside Vehicle", OptionKind::Toggle);
+    }
+
+    bool execute(float deltaTime) override {
+        (void)deltaTime;
+        auto* modelOpt = option("vehicle_model");
+        if (!modelOpt) return false;
+        const std::string chosen = modelOpt->choiceCurrent();
+        if (chosen.empty()) return false;
+
+        // Dispatch REQUEST_MODEL + CREATE_VEHICLE when live native hook is bound; fall back cleanly offline.
+        constexpr std::uint64_t kNativeRequestModel  = 0x963D27A58DF860ACULL;
+        constexpr std::uint64_t kNativeCreateVehicle = 0xAF35D0D2583051B0ULL;
+        auto& st = OnlineState::instance();
+        st.dispatchNative(kNativeRequestModel, {static_cast<std::uint64_t>(modelOpt->choiceIndex())});
+        st.dispatchNative(kNativeCreateVehicle, {static_cast<std::uint64_t>(modelOpt->choiceIndex())});
+
+        last_spawned_model_ = chosen;
+        ++spawn_count_;
+        return true;
+    }
+
+    const std::string& lastSpawnedModel() const { return last_spawned_model_; }
+    int spawnCount() const { return spawn_count_; }
+
+private:
+    std::string last_spawned_model_;
+    int spawn_count_{0};
 };
 
 } // namespace nova::features
