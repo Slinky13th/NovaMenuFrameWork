@@ -91,6 +91,12 @@ bool Dx12Renderer::init(void* window_handle) {
     if (ready_) return true;
 
     window_handle_ = window_handle;
+    if (!ImGui::GetCurrentContext()) {
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGuiIO& io = ImGui::GetIO();
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    }
 
     // Initialise the Win32 platform backend first.
     if (!ImGui_ImplWin32_Init(window_handle)) {
@@ -428,11 +434,9 @@ bool Dx12Renderer::initFromSwapChain(
         handle = CD3DX12_CPU_DESCRIPTOR_HANDLE(handle, 1, descriptorSize);
     }
 
-    rtv_heap->Release();
-
-    // Initialise the DX12 backend with our swap chain.
-    DXGI_SWAP_CHAIN_DESC sc_desc;
-    swap_chain_->GetDesc(&sc_desc);
+    static ID3D12DescriptorHeap* s_persistent_rtv_heap = nullptr;
+    if (s_persistent_rtv_heap) s_persistent_rtv_heap->Release();
+    s_persistent_rtv_heap = rtv_heap;
 
     ImGui_ImplDX12_InitInfo init_info = {};
     init_info.Device = device_;
@@ -441,6 +445,20 @@ bool Dx12Renderer::initFromSwapChain(
     init_info.RTVFormat = rtv_format;
     init_info.DSVFormat = dsv_format;
     init_info.SrvDescriptorHeap = srv_heap;
+    init_info.UserData = srv_heap;
+    init_info.SrvDescriptorAllocFn = [](ImGui_ImplDX12_InitInfo* info, D3D12_CPU_DESCRIPTOR_HANDLE* out_cpu, D3D12_GPU_DESCRIPTOR_HANDLE* out_gpu) {
+        auto* heap = static_cast<ID3D12DescriptorHeap*>(info->UserData);
+        static UINT next_idx = 0;
+        const UINT inc = info->Device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+        D3D12_CPU_DESCRIPTOR_HANDLE cpu = heap->GetCPUDescriptorHandleForHeapStart();
+        D3D12_GPU_DESCRIPTOR_HANDLE gpu = heap->GetGPUDescriptorHandleForHeapStart();
+        cpu.ptr += static_cast<SIZE_T>(next_idx) * inc;
+        gpu.ptr += static_cast<UINT64>(next_idx) * inc;
+        ++next_idx;
+        *out_cpu = cpu;
+        *out_gpu = gpu;
+    };
+    init_info.SrvDescriptorFreeFn = [](ImGui_ImplDX12_InitInfo*, D3D12_CPU_DESCRIPTOR_HANDLE, D3D12_GPU_DESCRIPTOR_HANDLE) {};
 
     if (!ImGui_ImplDX12_Init(&init_info)) {
         return false;
@@ -451,7 +469,21 @@ bool Dx12Renderer::initFromSwapChain(
 }
 
 void Dx12Renderer::renderFrame(ID3D12GraphicsCommandList* command_list) {
+    if (!swap_chain_ || !command_list) return;
+    UINT idx = swap_chain_->GetCurrentBackBufferIndex();
+    if (idx >= static_cast<UINT>(num_frames_in_flight_) || !render_targets_[idx]) return;
+
+    D3D12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(
+        render_targets_[idx], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    command_list->ResourceBarrier(1, &barrier);
+    command_list->OMSetRenderTargets(1, &rtv_handle_heap_[idx], FALSE, nullptr);
+
+    ImGui::Render();
     ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), command_list);
+
+    barrier = CD3DX12_RESOURCE_BARRIER::Transition(
+        render_targets_[idx], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+    command_list->ResourceBarrier(1, &barrier);
 }
 
 void Dx12Renderer::onResize(int width, int height) {
