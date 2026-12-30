@@ -7,7 +7,7 @@
 
 #include "nova/gta/native_invoker.hpp"
 
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__linux__)
 
 namespace nova::gta {
 
@@ -15,9 +15,13 @@ void NativeInvoker::registerNative(std::uint64_t hash, NativeHandler handler) {
     handlers_[hash] = handler;
 }
 
+void NativeInvoker::registerNative(std::uint64_t hash, uintptr_t handler) {
+    handlers_[hash] = reinterpret_cast<NativeHandler>(handler);
+}
+
 void NativeInvoker::unregisterNative(std::uint64_t hash) {
     handlers_.erase(hash);
 }
 
 } // namespace nova::gta
-#endif // _WIN32
+#endif // _WIN32 || __linux__

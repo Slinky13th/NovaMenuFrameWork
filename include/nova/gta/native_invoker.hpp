@@ -13,8 +13,6 @@
 #include <string>
 #include <unordered_map>
 
-#ifdef _WIN32
-
 namespace nova::gta {
 
 /**
@@ -91,6 +89,8 @@ public:
      */
     void registerNative(std::uint64_t hash, NativeHandler handler);
 
+    void registerNative(std::uint64_t hash, uintptr_t handler);
+
     /**
      * Unregister a native handler.
      */
@@ -112,6 +112,8 @@ public:
 private:
     // Lookup table: hash → handler.
     std::unordered_map<std::uint64_t, NativeHandler> handlers_;
+
+    friend class NativeHashVerifier;
 };
 
 // ---------------------------------------------------------------------------
@@ -180,5 +182,3 @@ inline Ret NativeInvoker::invoke(std::uint64_t hash, Args&&... args) {
 }
 
 } // namespace nova::gta
-
-#endif // _WIN32

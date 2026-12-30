@@ -119,6 +119,11 @@ int main() {
     std::cout << "31:ScriptQueue" << std::flush;
     runScriptQueueTests();
 
+    // Phase 7: NativeTableResolver & NativeHashVerifier tests
+    void runNativeResolverTests();
+    std::cout << "32:NativeResolver" << std::flush;
+    runNativeResolverTests();
+
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";
     if (g_failures == 0) {
