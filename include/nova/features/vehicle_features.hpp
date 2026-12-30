@@ -123,7 +123,26 @@ private:
 };
 
 
-// VehicleSpawnFeature: Story Mode & simulated vehicle spawner.
+// Compute 32-bit RAGE Jenkins one-at-a-time (joaat) hash for GTA V model names.
+inline std::uint32_t joaat(const std::string& key) {
+    std::uint32_t hash = 0;
+    for (unsigned char ch : key) {
+        if (ch >= 'A' && ch <= 'Z') ch = static_cast<unsigned char>(ch + ('a' - 'A'));
+        hash += ch;
+        hash += (hash << 10);
+        hash ^= (hash >> 6);
+    }
+    hash += (hash << 3);
+    hash ^= (hash >> 11);
+    hash += (hash << 15);
+    return hash;
+}
+
+struct VehicleCatalogEntry {
+    std::string displayName;
+    std::string spawnName;
+};
+
 class VehicleSpawnFeature : public Feature {
 public:
     VehicleSpawnFeature() : Feature() { registerOptions(); }
@@ -131,18 +150,95 @@ public:
     std::string id() const override { return "vehicle_spawn"; }
     std::string name() const override { return "Spawn Vehicle"; }
     std::string description() const override {
-        return "Spawn a selected vehicle model in front of the player (Story Mode).";
+        return "Spawn a categorized GTA V vehicle model using its RAGE joaat hash.";
     }
     FeatureCategory category() const override { return FeatureCategory::Vehicle; }
 
-    void registerOptions() override {
-        options_.emplace_back("vehicle_model", "Vehicle Model", OptionKind::Choice);
-        options_.back().setOptions({
-            "Adder", "Zentorno", "Kuruma", "Elegy RH8",
-            "Infernus", "Bati 801", "Buzzard", "Hydra"
-        });
-        options_.emplace_back("spawn_inside", "Spawn Inside Vehicle", OptionKind::Toggle);
+    static const std::vector<std::string>& classNames() {
+        static const std::vector<std::string> kClasses = {
+            "Super", "Sports", "Muscle", "Off-Road",
+            "Motorcycles", "Helicopters", "Planes", "Emergency & Military"
+        };
+        return kClasses;
     }
+
+    static const std::vector<VehicleCatalogEntry>& modelsForClass(const std::string& cls) {
+        static const std::vector<VehicleCatalogEntry> kSuper = {
+            {"Adder", "adder"}, {"Zentorno", "zentorno"}, {"T20", "t20"},
+            {"Krieger", "krieger"}, {"Emerus", "emerus"}, {"Turismo R", "turismor"}
+        };
+        static const std::vector<VehicleCatalogEntry> kSports = {
+            {"Elegy RH8", "elegy2"}, {"Itali GTO", "italigto"}, {"Pariah", "pariah"},
+            {"Jester RR", "jester4"}, {"Comet S2", "comet6"}
+        };
+        static const std::vector<VehicleCatalogEntry> kMuscle = {
+            {"Dominator", "dominator"}, {"Gauntlet Hellfire", "gauntlet4"},
+            {"Duke O'Death", "dukes2"}, {"Sabre Turbo", "sabregt"}, {"Buffalo STX", "buffalo4"}
+        };
+        static const std::vector<VehicleCatalogEntry> kOffRoad = {
+            {"Kuruma (Armored)", "kuruma2"}, {"Nightshark", "nightshark"},
+            {"Insurgent", "insurgent2"}, {"Trophy Truck", "trophytruck"}, {"Sanchez", "sanchez"}
+        };
+        static const std::vector<VehicleCatalogEntry> kBikes = {
+            {"Bati 801", "bati"}, {"Hakuchou Drag", "hakuchou2"}, {"Shotaro", "shotaro"},
+            {"Shinobi", "shinobi"}, {"Oppressor Mk II", "oppressor2"}
+        };
+        static const std::vector<VehicleCatalogEntry> kHelis = {
+            {"Buzzard", "buzzard2"}, {"Akula", "akula"}, {"Savage", "savage"},
+            {"Sparrow", "seasparrow2"}, {"Cargobob", "cargobob"}
+        };
+        static const std::vector<VehicleCatalogEntry> kPlanes = {
+            {"Hydra", "hydra"}, {"P-996 LAZER", "lazer"}, {"B-11 Strikeforce", "strikeforce"},
+            {"F-160 Raiju", "raiju"}, {"Besra", "besra"}
+        };
+        static const std::vector<VehicleCatalogEntry> kMilitary = {
+            {"Rhino Tank", "rhino"}, {"TM-02 Khanjali", "khanjali"},
+            {"Police Cruiser", "police3"}, {"FIB Buffalo", "fbi"}, {"SWAT Riot", "riot"}
+        };
+        if (cls == "Sports") return kSports;
+        if (cls == "Muscle") return kMuscle;
+        if (cls == "Off-Road") return kOffRoad;
+        if (cls == "Motorcycles") return kBikes;
+        if (cls == "Helicopters") return kHelis;
+        if (cls == "Planes") return kPlanes;
+        if (cls == "Emergency & Military") return kMilitary;
+        return kSuper;
+    }
+
+    void registerOptions() override {
+        options_.emplace_back("vehicle_class", "Vehicle Class", OptionKind::Choice);
+        auto* classOpt = &options_.back();
+        classOpt->setOptions(classNames());
+        classOpt->setOnChange([this]() { syncModelsForSelectedClass(); });
+
+        options_.emplace_back("vehicle_model", "Vehicle Model", OptionKind::Choice);
+        options_.emplace_back("spawn_inside", "Spawn Inside Vehicle", OptionKind::Toggle);
+        syncModelsForSelectedClass();
+    }
+
+    void syncModelsForSelectedClass() {
+        auto* classOpt = option("vehicle_class");
+        auto* modelOpt = option("vehicle_model");
+        if (!classOpt || !modelOpt) return;
+        const auto& entries = modelsForClass(classOpt->choiceCurrent());
+        std::vector<std::string> labels;
+        labels.reserve(entries.size());
+        for (const auto& e : entries) labels.push_back(e.displayName);
+        modelOpt->setOptions(labels);
+        modelOpt->setChoiceIndex(0);
+    }
+
+    std::string selectedSpawnName() const {
+        const auto* classOpt = option("vehicle_class");
+        const auto* modelOpt = option("vehicle_model");
+        if (!classOpt || !modelOpt) return "adder";
+        const auto& entries = modelsForClass(classOpt->choiceCurrent());
+        const std::size_t idx = modelOpt->choiceIndex();
+        if (idx < entries.size()) return entries[idx].spawnName;
+        return entries.empty() ? "adder" : entries[0].spawnName;
+    }
+
+    std::uint32_t selectedModelHash() const { return joaat(selectedSpawnName()); }
 
     bool execute(float deltaTime) override {
         (void)deltaTime;
@@ -151,23 +247,28 @@ public:
         const std::string chosen = modelOpt->choiceCurrent();
         if (chosen.empty()) return false;
 
-        // Dispatch REQUEST_MODEL + CREATE_VEHICLE when live native hook is bound; fall back cleanly offline.
+        const std::string spawnName = selectedSpawnName();
+        const std::uint32_t modelHash = joaat(spawnName);
+
         constexpr std::uint64_t kNativeRequestModel  = 0x963D27A58DF860ACULL;
         constexpr std::uint64_t kNativeCreateVehicle = 0xAF35D0D2583051B0ULL;
         auto& st = OnlineState::instance();
-        st.dispatchNative(kNativeRequestModel, {static_cast<std::uint64_t>(modelOpt->choiceIndex())});
-        st.dispatchNative(kNativeCreateVehicle, {static_cast<std::uint64_t>(modelOpt->choiceIndex())});
+        st.dispatchNative(kNativeRequestModel, {static_cast<std::uint64_t>(modelHash)});
+        st.dispatchNative(kNativeCreateVehicle, {static_cast<std::uint64_t>(modelHash)});
 
         last_spawned_model_ = chosen;
+        last_spawned_hash_  = modelHash;
         ++spawn_count_;
         return true;
     }
 
     const std::string& lastSpawnedModel() const { return last_spawned_model_; }
+    std::uint32_t lastSpawnedHash() const { return last_spawned_hash_; }
     int spawnCount() const { return spawn_count_; }
 
 private:
     std::string last_spawned_model_;
+    std::uint32_t last_spawned_hash_{0};
     int spawn_count_{0};
 };
 

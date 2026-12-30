@@ -35,6 +35,7 @@
 #include "nova/input/input_manager.hpp"
 #include "nova/features/online_state.hpp"
 #include "nova/features/player_list.hpp"
+#include "nova/features/vehicle_features.hpp"
 
 // ---------------------------------------------------------------------------
 // Demo menu tree builder — all item types exercised.
@@ -100,16 +101,34 @@ static nova::Submenu* buildDemoMenu() {
     (void)stamina;
     root->addRaw(player);
 
-    // --- Vehicle category (Spawner + Modifiers) ---
+    // --- Vehicle category (Categorized Spawner + Modifiers) ---
     {
         auto* vehicle = new nova::Submenu("Vehicle");
-        auto* modelChoice = vehicle->add<nova::Choice>("Vehicle Model",
-            std::vector<std::string>{"Adder", "Zentorno", "Kuruma", "Elegy RH8", "Infernus", "Bati 801", "Buzzard", "Hydra"});
-        auto* spawnInside = vehicle->add<nova::Toggle>("Spawn Inside Vehicle", true);
-        (void)spawnInside;
+        const auto& classes = nova::features::VehicleSpawnFeature::classNames();
+        auto* classChoice = vehicle->add<nova::Choice>("Vehicle Class", classes);
+
+        std::vector<std::string> initialModels;
+        for (const auto& e : nova::features::VehicleSpawnFeature::modelsForClass(classes[0])) {
+            initialModels.push_back(e.displayName);
+        }
+        auto* modelChoice = vehicle->add<nova::Choice>("Vehicle Model", initialModels);
+
+        classChoice->setAction([classChoice, modelChoice] {
+            const auto& entries = nova::features::VehicleSpawnFeature::modelsForClass(classChoice->current());
+            std::vector<std::string> names;
+            for (const auto& e : entries) names.push_back(e.displayName);
+            modelChoice->setOptions(names);
+            modelChoice->setIndex(0);
+        });
+
         auto* spawnBtn = new nova::Item("Spawn Selected Vehicle", nova::MenuItemType::Action);
-        spawnBtn->setAction([modelChoice] {
-            printf("[vehicle] Spawning %s\n", modelChoice->current().c_str());
+        spawnBtn->setAction([classChoice, modelChoice] {
+            const auto& entries = nova::features::VehicleSpawnFeature::modelsForClass(classChoice->current());
+            std::string spawnName = "adder";
+            if (modelChoice->index() < entries.size()) spawnName = entries[modelChoice->index()].spawnName;
+            std::uint32_t hash = nova::features::joaat(spawnName);
+            printf("[vehicle] Spawning %s (%s -> 0x%08X)\n",
+                   modelChoice->current().c_str(), spawnName.c_str(), hash);
         });
         vehicle->addRaw(spawnBtn);
         vehicle->add<nova::FloatRange>("Vehicle Speed Multiplier", 1.0f, 5.0f, 1.0f);

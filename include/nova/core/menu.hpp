@@ -87,6 +87,7 @@ public:
     Choice(std::string label, std::vector<std::string> options)
         : Item(std::move(label), MenuItemType::Choice), options_(std::move(options)) {}
     const std::vector<std::string>& options() const { return options_; }
+    void setOptions(std::vector<std::string> opts) { options_ = std::move(opts); index_ = 0; markDirty(); }
     size_t index() const { return index_; }
     const std::string& current() const {
         // Return a static empty string when there are no options, avoiding
