@@ -46,6 +46,9 @@ void runGlobalSearchTests();
 void runConcurrencyRegressionTests();
 void runIntegrationTests();
 void runScriptQueueTests();
+void runNativeRingBufferTests();
+void runNativeCallBuilderTests();
+void runScriptThreadHookTests();
 
 int main() {
     std::cout << "1:CommandRegistry" << std::flush;
@@ -123,6 +126,14 @@ int main() {
     void runNativeResolverTests();
     std::cout << "32:NativeResolver" << std::flush;
     runNativeResolverTests();
+
+    // Phase 8: GTA native execution tests
+    std::cout << "33:NativeRingBuffer" << std::flush;
+    runNativeRingBufferTests();
+    std::cout << "34:NativeCallBuilder" << std::flush;
+    runNativeCallBuilderTests();
+    std::cout << "35:ScriptThreadHook" << std::flush;
+    runScriptThreadHookTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";

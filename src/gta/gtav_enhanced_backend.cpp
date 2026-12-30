@@ -261,6 +261,22 @@ FeatureExecResult GtaEnhancedFeatureBackend::getLastResult(
 // Native-specific helpers
 // ---------------------------------------------------------------------------
 
+void GtaEnhancedFeatureBackend::drainScriptQueue() {
+    std::size_t drained = 0;
+    while (true) {
+        std::uint64_t hash = 0;
+        std::vector<std::any> args;
+        if (!scriptQueue_.dequeue(hash, args)) break;
+
+        try {
+            invoker_.invoke<void>(hash, args);
+            ++drained;
+        } catch (const std::exception&) {
+            // Log but continue draining.
+        }
+    }
+}
+
 void GtaEnhancedFeatureBackend::setPlayerInvincible(bool toggle) {
     invoker_.invoke<void>(kHashSetPlayerInvincible, toggle);
 }

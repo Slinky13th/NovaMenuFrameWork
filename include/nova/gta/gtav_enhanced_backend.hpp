@@ -125,6 +125,14 @@ public:
     // Get the current execution log level.
     ExecLogLevel execLogLevel() const { return exec_log_level_; }
 
+    // --- Script queue drain -------------------------------------------------
+
+    /**
+     * Drain the native call ring buffer and execute all queued calls.
+     * Called from the Present hook or script thread hook each frame.
+     */
+    void drainScriptQueue();
+
     // --- Native-specific helpers --------------------------------------------
 
     /**

@@ -21,6 +21,8 @@
 #include "nova/features/category.hpp"
 #include "nova/gui/dx12_renderer.hpp"
 #include "nova/gui/menu_renderer.hpp"
+#include "nova/gta/native_ring_buffer.hpp"
+#include "nova/gta/script_thread_hook.hpp"
 #include "nova/platform/win32_input.hpp"
 
 namespace {
@@ -41,6 +43,8 @@ nova::MenuManager* g_menu_manager = nullptr;
 nova::MenuRenderer* g_menu_renderer = nullptr;
 nova::Submenu* g_root_menu = nullptr;
 std::unordered_map<nova::Category, nova::Submenu*> g_category_submenus;
+
+nova::gta::ScriptThreadHook* g_script_hook = nullptr;
 
 ID3D12Device* g_d3d_device = nullptr;
 ID3D12CommandQueue* g_cmd_queue = nullptr;
@@ -132,6 +136,14 @@ HRESULT STDMETHODCALLTYPE hkPresent(IDXGISwapChain3* swap_chain, UINT sync_inter
                     }
 
                     g_menu_renderer = new MenuRenderer(g_renderer);
+
+                    // Install script thread hook for native call draining.
+                    g_script_hook = new nova::gta::ScriptThreadHook();
+                    g_script_hook->setTickCallback([](std::uint64_t tick) {
+                        if (g_backend) {
+                            g_backend->drainScriptQueue();
+                        }
+                    });
                 }
             }
         }
@@ -166,6 +178,11 @@ HRESULT STDMETHODCALLTYPE hkPresent(IDXGISwapChain3* swap_chain, UINT sync_inter
         const auto now = std::chrono::steady_clock::now();
         const float dt = std::chrono::duration<float>(now - g_last_frame).count();
         g_last_frame = now;
+
+        // Drain any queued native calls before executing frame features.
+        if (g_script_hook && g_script_hook->isInstalled()) {
+            g_script_hook->simulateTick();
+        }
 
         if (g_backend) {
             g_backend->executeFrame(dt);
