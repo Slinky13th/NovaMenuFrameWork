@@ -17,7 +17,12 @@
 
 namespace nova::features {
 
-// JoinPlayer: Simulates joining another player's session.
+// --- JoinPlayerFeature ------------------------------------------------------
+// Simulates joining another player's session by their name.
+// Registers a "Target Player" choice option (populated from PlayerList) and
+// a "Join Type" choice with Spectate / Follow / Teleport To options.
+// On execute, periodically refreshes the player list and simulates a join
+// progress bar (~0.5s).  Returns true once the simulated join completes.
 class JoinPlayerFeature : public Feature {
 public:
     JoinPlayerFeature() : Feature() { registerOptions(); }
@@ -103,7 +108,12 @@ private:
     std::string simulated_joined_player_;
 };
 
-// InvitePlayer: Simulates inviting a player to the current session.
+// --- InvitePlayerFeature ----------------------------------------------------
+// Simulates inviting a player to the current session.
+// Registers an "Invite Target" choice option (populated from PlayerList) and
+// an "Invite Type" choice with Free Mode / Mission / Heist options.
+// On execute, periodically refreshes the player list and simulates an invite
+// being sent.  Returns true once the simulated invite completes.
 class InvitePlayerFeature : public Feature {
 public:
     InvitePlayerFeature() : Feature() { registerOptions(); }
@@ -174,7 +184,12 @@ private:
     bool simulated_invite_sent_{false};
 };
 
-// TeleportToPlayer: Simulates teleporting to a target player's position.
+// --- TeleportToPlayerFeature ------------------------------------------------
+// Simulates teleporting to another player's position.
+// Registers a "Target Player" choice option (populated from PlayerList) and
+// a "Teleport Mode" choice with Behind / Above / Next To options.
+// On execute, periodically refreshes the player list and simulates a teleport
+// progress bar (~0.33s).  Returns true once the simulated teleport completes.
 class TeleportToPlayerFeature : public Feature {
 public:
     TeleportToPlayerFeature() : Feature() { registerOptions(); }
@@ -260,7 +275,11 @@ private:
     float simulated_refresh_timer_{0.0f};
 };
 
-// PlayerStats: Displays simulated online player statistics.
+// --- PlayerStatsFeature -----------------------------------------------------
+// Displays simulated online player statistics and rank.
+// Registers a "View Mode" choice option with Overview / Kills-Deaths / Money Earned / Play Time options.
+// On execute returns true when enabled, allowing the UI to read stats from
+// OnlineState for display in the menu.
 class PlayerStatsFeature : public Feature {
 public:
     PlayerStatsFeature() : Feature() { registerOptions(); }
@@ -288,7 +307,11 @@ public:
     }
 };
 
-// SessionInfo: Displays simulated online session information.
+// --- SessionInfoFeature -----------------------------------------------------
+// Displays simulated online session information including player count and type.
+// On execute, periodically refreshes PlayerList and updates the detected
+// session type (FreeMode, Deathmatch, etc.) from OnlineState.  The UI can
+// read simulated_player_count_ and simulated_session_type_ for display.
 class SessionInfoFeature : public Feature {
 public:
     SessionInfoFeature() : Feature() {}
