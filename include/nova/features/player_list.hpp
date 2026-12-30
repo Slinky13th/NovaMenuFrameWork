@@ -142,7 +142,7 @@ public:
         OnlineSession::Type detected = detectCurrentSession();
         if (state.session().sessionType != detected) {
             state.setSessionType(detected);
-            onSessionChanged_(detected);
+            if (onSessionChanged_) onSessionChanged_(detected);
         }
     }
 

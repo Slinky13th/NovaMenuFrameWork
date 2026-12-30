@@ -2883,6 +2883,16 @@ void MenuRenderer::drawConfirmationDialog() {
 // Phase 5: Online Tab State & Feature Control Helpers
 // ---------------------------------------------------------------------------
 
+void MenuRenderer::bindOnlineErrorNotifications() {
+    nova::features::OnlineState::instance().setNativeErrorCallback(
+        [this](std::uint64_t hash, const std::string& reason) {
+            char msg[160];
+            snprintf(msg, sizeof(msg), "Native 0x%llX fallback: %s",
+                     static_cast<unsigned long long>(hash), reason.c_str());
+            notifications_.warning(msg);
+        });
+}
+
 void MenuRenderer::syncOnlineState() {
     auto& pl = nova::features::PlayerList::instance();
     pl.refresh();

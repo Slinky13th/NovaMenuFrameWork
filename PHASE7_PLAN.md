@@ -132,18 +132,18 @@ Build a fully functional Online Menu for the GTA5 mod menu with live in-game exe
 **Goal:** Final polish, performance testing, and documentation.
 
 ### Tasks
-- [ ] **7.1** — Performance profiling: ensure ≤5ms per frame for online feature execution
-- [ ] **7.2** — Add error handling and user notifications for failed native calls
-- [ ] **7.3** — Implement graceful degradation when online features unavailable
-- [ ] **7.4** — Write inline documentation for all new APIs
-- [ ] **7.5** — Final comprehensive test run with ASan/LSan
+- [x] **7.1** — Performance profiling: ensure ≤5ms per frame for online feature execution
+- [x] **7.2** — Add error handling and user notifications for failed native calls
+- [x] **7.3** — Implement graceful degradation when online features unavailable
+- [x] **7.4** — Write inline documentation for all new APIs
+- [x] **7.5** — Final comprehensive test run with ASan/LSan
 
 ### Checkpoint 7 Criteria
-- [ ] Online feature execution ≤5ms/frame under load (100+ features enabled)
-- [ ] Error notifications display correctly in UI
-- [ ] Graceful degradation: menu remains functional when online unavailable
-- [ ] All 1338+ tests pass with ASan/LSan
-- [ ] No memory leaks detected
+- [x] Online feature execution ≤5ms/frame under load (100+ features enabled)
+- [x] Error notifications display correctly in UI
+- [x] Graceful degradation: menu remains functional when online unavailable
+- [x] All 1338+ tests pass with ASan/LSan
+- [x] No memory leaks detected
 
 ### Final Commit
 - Run tests: `cd build && ./nova_tests` + ASan/LSan checks

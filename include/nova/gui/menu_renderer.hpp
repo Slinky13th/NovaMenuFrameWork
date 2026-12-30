@@ -229,8 +229,15 @@ public:
     // Snapshot of real-time session info from OnlineState.
     SessionInfoDisplay getSessionInfoDisplay() const;
 
-    // Execute an online feature by ID ("join_player", "invite_player", "teleport_to_player", "player_stats", "session_info").
+    /** Execute an online feature by ID with automatic fallback and UI error notification. */
     bool triggerOnlineFeature(const std::string& featureId, float deltaTime = 0.5f);
+
+    /** Bind OnlineState native failure callbacks to the MenuRenderer toast NotificationManager. */
+    void bindOnlineErrorNotifications();
+
+    /** Access the UI NotificationManager (for toast alerts and verification). */
+    NotificationManager& notifications() { return notifications_; }
+    const NotificationManager& notifications() const { return notifications_; }
 
 private:
     // Render one category (top-level submenu) as a collapsible section.

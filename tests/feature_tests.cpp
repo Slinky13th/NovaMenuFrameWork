@@ -266,6 +266,7 @@ void runOnlineFeatureTests() {
         CHECK(sessionChangedCalled == false,
             "No callback on unchanged session type");
 
+        playerList.onSessionChanged(nullptr);
         std::cout << "Session detection sync tests passed" << std::endl;
     }
 

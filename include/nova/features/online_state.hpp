@@ -82,17 +82,47 @@ public:
     void setSessionName(const std::string& n) { session_.sessionName = n; }
     void setMaxPlayers(int m) { session_.maxPlayers = (m < 2 ? 2 : (m > 30 ? 30 : m)); }
 
+    /** Callback signature for live native invocation. */
     using NativeDispatchFn = std::function<bool(std::uint64_t, const std::vector<std::uint64_t>&)>;
+    /** Callback signature invoked when a native call fails or falls back. */
+    using NativeErrorFn = std::function<void(std::uint64_t hash, const std::string& reason)>;
+
+    /** Bind a live native call dispatcher. */
     void setNativeDispatcher(NativeDispatchFn fn) { native_dispatcher_ = std::move(fn); }
+    /** Clear the active native call dispatcher (reverts to simulated fallback). */
     void clearNativeDispatcher() { native_dispatcher_ = nullptr; }
+    /** True if a live native call dispatcher is currently registered. */
     bool hasNativeDispatcher() const { return static_cast<bool>(native_dispatcher_); }
+    /** Register an error notification callback for failed native invocations. */
+    void setNativeErrorCallback(NativeErrorFn fn) { native_error_cb_ = std::move(fn); }
+
+    /** Dispatch a native call by hash with automatic fallback and error reporting. */
     bool dispatchNative(std::uint64_t hash, const std::vector<std::uint64_t>& args = {}) {
         const auto t0 = std::chrono::steady_clock::now();
         bool ok = false;
-        if (native_dispatcher_) { try { ok = native_dispatcher_(hash, args); } catch (...) { ok = false; } }
+        std::string errReason;
+        if (native_dispatcher_) {
+            try {
+                ok = native_dispatcher_(hash, args);
+                if (!ok) errReason = "Native handler returned false";
+            } catch (const std::exception& e) {
+                ok = false;
+                errReason = e.what();
+            } catch (...) {
+                ok = false;
+                errReason = "Unknown native execution exception";
+            }
+        }
         const auto t1 = std::chrono::steady_clock::now();
         last_native_exec_ns_ = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
-        if (ok) ++native_success_count_; else ++native_fallback_count_;
+        if (ok) {
+            ++native_success_count_;
+        } else {
+            ++native_fallback_count_;
+            if (native_dispatcher_ && native_error_cb_) {
+                native_error_cb_(hash, errReason.empty() ? "Native dispatch failed" : errReason);
+            }
+        }
         return ok;
     }
     static constexpr std::uint64_t kNativeNetStartSession = 0xB629A298081F876FULL;
@@ -150,6 +180,7 @@ private:
 
     OnlineSession session_;
     NativeDispatchFn native_dispatcher_{nullptr};
+    NativeErrorFn native_error_cb_{nullptr};
     std::uint64_t native_success_count_{0};
     std::uint64_t native_fallback_count_{0};
     std::int64_t last_native_exec_ns_{0};

@@ -146,6 +146,9 @@ int main() {
     void runOnlineAdvancedTests();
     std::cout << "38:OnlineAdvanced" << std::flush;
     runOnlineAdvancedTests();
+    void runOnlinePhase7PolishTests();
+    std::cout << "39:OnlinePolish" << std::flush;
+    runOnlinePhase7PolishTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";
