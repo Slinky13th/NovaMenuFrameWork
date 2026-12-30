@@ -1,3 +1,4 @@
+#include <any>
 // src/gta/gtav_enhanced_backend.cpp
 //
 // NovaMenuFramework — GTA5 Enhanced (Story Mode) feature backend implementation.

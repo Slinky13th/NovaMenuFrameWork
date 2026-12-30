@@ -21,6 +21,7 @@ void runWorldFeatureTests();
 void runTeleportFeatureTests();
 void runProtectionFeatureTests();
 void runFeatureConfigPersistenceTests();
+void runOnlineFeatureTests();
 
 int g_checks = 0;
 int g_failures = 0;
@@ -111,9 +112,11 @@ int main() {
     runProtectionFeatureTests();
     std::cout << "28:FeatureConfigPersistence" << std::flush;
     runFeatureConfigPersistenceTests();
+    std::cout << "29:OnlineFeatures" << std::flush;
+    runOnlineFeatureTests();
 
     // Phase 5: Concurrency regression + integration tests
-    std::cout << "29:ConcurrencyRegression" << std::flush;
+    std::cout << "30:ConcurrencyRegression" << std::flush;
     runConcurrencyRegressionTests();
     std::cout << "30:Integration" << std::flush;
     runIntegrationTests();

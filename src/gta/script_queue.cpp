@@ -7,6 +7,15 @@
 
 namespace nova::gta {
 
+/**
+ * Enqueue a task for execution on the script thread.
+ *
+ * The task is appended to the internal queue under a mutex lock and
+ * a notification is sent to wake any waiting consumer.  Null tasks
+ * are silently discarded.
+ *
+ * @param task  Callable with signature void() to execute.
+ */
 void ScriptExecutionQueue::enqueue(std::function<void()> task) {
     if (!task) return;
     {
@@ -16,6 +25,16 @@ void ScriptExecutionQueue::enqueue(std::function<void()> task) {
     cv_.notify_one();
 }
 
+/**
+ * Drain all queued tasks and execute them sequentially.
+ *
+ * All pending tasks are atomically moved out of the queue under a
+ * lock, then each is invoked in order.  Exceptions from individual
+ * tasks are caught and suppressed so one failure does not stop the
+ * rest of the batch.
+ *
+ * @return Number of tasks executed.
+ */
 std::size_t ScriptExecutionQueue::drain() {
     // Atomically move all tasks out of the queue under lock.
     std::vector<std::function<void()>> batch;
@@ -42,12 +61,24 @@ std::size_t ScriptExecutionQueue::drain() {
     return batch.size();
 }
 
+/**
+ * Remove all pending tasks from the queue.
+ *
+ * The queue is cleared under a mutex lock and a condition-variable
+ * notification is sent in case any thread is waiting for work to
+ * appear or disappear.
+ */
 void ScriptExecutionQueue::clear() {
     std::lock_guard<std::mutex> lock(mutex_);
     queue_.clear();
     cv_.notify_one();
 }
 
+/**
+ * Return the number of pending tasks in the queue.
+ *
+ * @return Number of tasks currently queued (0 if empty).
+ */
 std::size_t ScriptExecutionQueue::pendingCount() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return queue_.size();

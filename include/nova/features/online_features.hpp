@@ -13,6 +13,7 @@
 
 #include "nova/features/feature.hpp"
 #include "nova/features/online_state.hpp"
+#include "nova/features/player_list.hpp"
 
 namespace nova::features {
 
@@ -33,7 +34,18 @@ public:
 
     void registerOptions() override {
         options_.emplace_back("target_player", "Target Player", OptionKind::Choice);
-        options_.back().setOnChange([this]() { onTargetPlayerChanged(); });
+        auto* targetOpt = &options_.back();
+        targetOpt->setOnChange([this]() { onTargetPlayerChanged(); });
+
+        // Populate player choices from PlayerList.
+        std::vector<std::string> playerNames{"None"};
+        auto& pl = PlayerList::instance();
+        pl.refresh();
+        for (const auto& p : pl.getConnectedPlayers()) {
+            playerNames.push_back(p.name);
+        }
+        targetOpt->setOptions(playerNames);
+
         options_.emplace_back("join_type", "Join Type", OptionKind::Choice);
         auto* joinOpt = &options_.back();
         joinOpt->setOptions({"Spectate", "Follow", "Teleport To"});
@@ -43,6 +55,25 @@ public:
     bool execute(float deltaTime) override {
         (void)deltaTime;
         if (!isEnabled()) return false;
+
+        // Periodically refresh player list.
+        auto& pl = PlayerList::instance();
+        simulated_refresh_timer_ += deltaTime;
+        if (simulated_refresh_timer_ >= pl.getRefreshInterval()) {
+            pl.refresh();
+            pl.updateSessionDetection();
+            simulated_refresh_timer_ = 0.0f;
+
+            // Re-populate player choices after refresh.
+            auto* targetOpt = option("target_player");
+            if (targetOpt) {
+                std::vector<std::string> playerNames{"None"};
+                for (const auto& p : pl.getConnectedPlayers()) {
+                    playerNames.push_back(p.name);
+                }
+                targetOpt->setOptions(playerNames);
+            }
+        }
 
         auto* targetOpt = option("target_player");
         if (!targetOpt || targetOpt->choiceCurrent().empty() || targetOpt->choiceCurrent() == "None") return false;
@@ -68,6 +99,7 @@ private:
     void onJoinTypeChanged() {}
 
     float simulated_join_progress_{0.0f};
+    float simulated_refresh_timer_{0.0f};
     std::string simulated_joined_player_;
 };
 
@@ -88,8 +120,18 @@ public:
 
     void registerOptions() override {
         options_.emplace_back("invite_target", "Invite Target", OptionKind::Choice);
-        auto* opt = &options_.back();
-        opt->setOnChange([this]() { onInviteTargetChanged(); });
+        auto* targetOpt = &options_.back();
+        targetOpt->setOnChange([this]() { onInviteTargetChanged(); });
+
+        // Populate player choices from PlayerList.
+        std::vector<std::string> playerNames{"None"};
+        auto& pl = PlayerList::instance();
+        pl.refresh();
+        for (const auto& p : pl.getConnectedPlayers()) {
+            playerNames.push_back(p.name);
+        }
+        targetOpt->setOptions(playerNames);
+
         options_.emplace_back("invite_type", "Invite Type", OptionKind::Choice);
         auto* typeOpt = &options_.back();
         typeOpt->setOptions({"Free Mode", "Mission", "Heist"});
@@ -98,6 +140,24 @@ public:
     bool execute(float deltaTime) override {
         (void)deltaTime;
         if (!isEnabled()) return false;
+
+        // Periodically refresh player list.
+        auto& pl = PlayerList::instance();
+        simulated_refresh_timer_ += deltaTime;
+        if (simulated_refresh_timer_ >= pl.getRefreshInterval()) {
+            pl.refresh();
+            simulated_refresh_timer_ = 0.0f;
+
+            // Re-populate player choices after refresh.
+            auto* targetOpt = option("invite_target");
+            if (targetOpt) {
+                std::vector<std::string> playerNames{"None"};
+                for (const auto& p : pl.getConnectedPlayers()) {
+                    playerNames.push_back(p.name);
+                }
+                targetOpt->setOptions(playerNames);
+            }
+        }
 
         auto* targetOpt = option("invite_target");
         if (!targetOpt || targetOpt->choiceCurrent().empty() || targetOpt->choiceCurrent() == "None") return false;
@@ -110,6 +170,7 @@ public:
 private:
     void onInviteTargetChanged() {}
 
+    float simulated_refresh_timer_{0.0f};
     bool simulated_invite_sent_{false};
 };
 
@@ -130,8 +191,18 @@ public:
 
     void registerOptions() override {
         options_.emplace_back("tp_target", "Target Player", OptionKind::Choice);
-        auto* opt = &options_.back();
-        opt->setOnChange([this]() { onTargetChanged(); });
+        auto* targetOpt = &options_.back();
+        targetOpt->setOnChange([this]() { onTargetChanged(); });
+
+        // Populate player choices from PlayerList.
+        std::vector<std::string> playerNames{"None"};
+        auto& pl = PlayerList::instance();
+        pl.refresh();
+        for (const auto& p : pl.getConnectedPlayers()) {
+            playerNames.push_back(p.name);
+        }
+        targetOpt->setOptions(playerNames);
+
         options_.emplace_back("tp_mode", "Teleport Mode", OptionKind::Choice);
         auto* modeOpt = &options_.back();
         modeOpt->setOptions({"Behind", "Above", "Next To"});
@@ -139,6 +210,24 @@ public:
 
     bool execute(float deltaTime) override {
         if (!isEnabled()) return false;
+
+        // Periodically refresh player list.
+        auto& pl = PlayerList::instance();
+        simulated_refresh_timer_ += deltaTime;
+        if (simulated_refresh_timer_ >= pl.getRefreshInterval()) {
+            pl.refresh();
+            simulated_refresh_timer_ = 0.0f;
+
+            // Re-populate player choices after refresh.
+            auto* targetOpt = option("tp_target");
+            if (targetOpt) {
+                std::vector<std::string> playerNames{"None"};
+                for (const auto& p : pl.getConnectedPlayers()) {
+                    playerNames.push_back(p.name);
+                }
+                targetOpt->setOptions(playerNames);
+            }
+        }
 
         auto* targetOpt = option("tp_target");
         if (!targetOpt || targetOpt->choiceCurrent().empty() || targetOpt->choiceCurrent() == "None") return false;
@@ -168,6 +257,7 @@ private:
     float simulated_tp_x_{0.0f};
     float simulated_tp_y_{0.0f};
     float simulated_tp_z_{0.0f};
+    float simulated_refresh_timer_{0.0f};
 };
 
 // PlayerStats: Displays simulated online player statistics.
@@ -217,13 +307,15 @@ public:
         (void)deltaTime;
         if (!isEnabled()) return false;
 
-        auto& state = OnlineState::instance();
-        // Simulate periodic session data refresh.
+        // Use PlayerList for session detection and refresh.
+        auto& pl = PlayerList::instance();
         simulated_refresh_timer_ += deltaTime;
         if (simulated_refresh_timer_ >= 5.0f) {
+            pl.refresh();
+            pl.updateSessionDetection();
             simulated_refresh_timer_ = 0.0f;
-            simulated_player_count_ = state.session().currentPlayers;
-            simulated_session_type_ = state.session().sessionType;
+            simulated_player_count_ = static_cast<int>(pl.getConnectedPlayers().size());
+            simulated_session_type_ = OnlineState::instance().session().sessionType;
         }
         return true;
     }

@@ -24,10 +24,13 @@
 #include "nova/features/teleport_features.hpp"
 #include "nova/features/protection_features.hpp"
 #include "nova/features/sim_backend.hpp"
+#include "nova/features/player_list.hpp"
+#include "nova/features/online_state.hpp"
 #include "nova/config/config_manager.hpp"
 
 #include <iostream>
 #include <unordered_set>
+#include <unordered_map>
 
 using namespace nova::features;
 
@@ -57,6 +60,354 @@ extern void runWorldFeatureTests();
 extern void runTeleportFeatureTests();
 extern void runProtectionFeatureTests();
 extern void runFeatureConfigPersistenceTests();
+extern void runOnlineFeatureTests();
+
+extern void runOnlineFeatureTests();
+
+// ===== Online Feature Tests =====
+
+void runOnlineFeatureTests() {
+    std::cout << "=== Online Feature Tests ===" << std::endl;
+
+    using namespace nova::features;
+
+    // Reset singleton state between tests.
+    auto& onlineState = OnlineState::instance();
+    auto& playerList = PlayerList::instance();
+
+    // --- Test 1: Basic PlayerList refresh populates players from OnlineState ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        onlineState.setSessionName("Free Mode Session");
+        onlineState.setMaxPlayers(30);
+        onlineState.setCurrentPlayers(4);
+
+        // Add partners so all_players_ is populated.
+        onlineState.addPartner({"Partner1", 5, 10});
+        onlineState.addPartner({"Partner2", 8, 20});
+        onlineState.addPartner({"Partner3", 12, 30});
+        onlineState.addPartner({"Partner4", 15, 40});
+
+        playerList.refresh();
+
+        CHECK(playerList.getPlayerCount() >= 4, "PlayerList has players after refresh");
+        CHECK(playerList.getConnectedPlayers().size() == 4,
+            "Connected players matches session count");
+
+        std::cout << "Basic PlayerList refresh tests passed" << std::endl;
+    }
+
+    // --- Test 2: Session type detection for FreeMode ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        onlineState.setSessionName("Open World Session");
+        onlineState.setMaxPlayers(30);
+
+        auto detected = PlayerList::detectSessionType("Open World Session", 16);
+        CHECK(detected == OnlineSession::Type::FreeMode,
+            "Large open session without keyword detected as FreeMode");
+
+        std::cout << "FreeMode detection test passed" << std::endl;
+    }
+
+    // --- Test 3: Session type detection for Deathmatch ---
+    {
+        auto detected = PlayerList::detectSessionType("Deathmatch Arena", 4);
+        CHECK(detected == OnlineSession::Type::Deathmatch,
+            "Small session detected as Deathmatch");
+
+        std::cout << "Deathmatch detection test passed" << std::endl;
+    }
+
+    // --- Test 4: Session type detection for Race ---
+    {
+        auto detected = PlayerList::detectSessionType("Night Race", 16);
+        CHECK(detected == OnlineSession::Type::Race,
+            "Session with 'Race' in name detected as Race");
+
+        std::cout << "Race detection test passed" << std::endl;
+    }
+
+    // --- Test 5: Session type detection for Heist ---
+    {
+        auto detected = PlayerList::detectSessionType("Heist Preview", 8);
+        CHECK(detected == OnlineSession::Type::Heist,
+            "Small session with 'Heist' detected as Heist");
+
+        std::cout << "Heist detection test passed" << std::endl;
+    }
+
+    // --- Test 6: Session type detection for Mission ---
+    {
+        auto detected = PlayerList::detectSessionType("Story Mission", 12);
+        CHECK(detected == OnlineSession::Type::Mission,
+            "Session with 'Mission' in name detected as Mission");
+
+        std::cout << "Mission detection test passed" << std::endl;
+    }
+
+    // --- Test 7: Session type detection for Adversary ---
+    {
+        auto detected = PlayerList::detectSessionType("Versus Mode", 10);
+        CHECK(detected == OnlineSession::Type::Adversary,
+            "Session with 'Versus' in name detected as Adversary");
+
+        std::cout << "Adversary detection test passed" << std::endl;
+    }
+
+    // --- Test 8: Session type detection for Custom ---
+    {
+        auto detected = PlayerList::detectSessionType("Custom Server", 30);
+        CHECK(detected == OnlineSession::Type::Custom,
+            "Server with >20 players detected as Custom");
+
+        std::cout << "Custom detection test passed" << std::endl;
+    }
+
+    // --- Test 9: Empty session name returns FreeMode ---
+    {
+        auto detected = PlayerList::detectSessionType("", 16);
+        CHECK(detected == OnlineSession::Type::FreeMode,
+            "Empty session name defaults to FreeMode");
+
+        std::cout << "Empty session detection test passed" << std::endl;
+    }
+
+    // --- Test 10: Player filtering works correctly ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        onlineState.setSessionName("Test Session");
+        onlineState.setMaxPlayers(20);
+        onlineState.setCurrentPlayers(3);
+
+        playerList.refresh();
+
+        // Filter players with rank >= 1.
+        auto filtered = playerList.getFilteredPlayers(
+            [](const OnlinePlayer& p) { return p.rank >= 1; });
+        CHECK(filtered.size() > 0, "Filter returned players with rank >= 1");
+
+        // Filter players with level > 100 (none should match).
+        auto noneMatch = playerList.getFilteredPlayers(
+            [](const OnlinePlayer& p) { return p.level > 100; });
+        CHECK(noneMatch.size() == 0, "No players match level > 100");
+
+        std::cout << "Player filtering tests passed" << std::endl;
+    }
+
+    // --- Test 11: findPlayer returns correct player by name ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        onlineState.setSessionName("Find Player Test");
+        onlineState.setMaxPlayers(20);
+        onlineState.setCurrentPlayers(2);
+
+        playerList.refresh();
+        playerList.addSimulatedPlayer("TestPlayer", 5, 15);
+
+        const OnlinePlayer* found = playerList.findPlayer("TestPlayer");
+        CHECK(found != nullptr, "findPlayer returns non-null for existing player");
+        CHECK(found->name == "TestPlayer", "findPlayer returns correct player name");
+        CHECK(found->rank == 5, "findPlayer returns correct rank");
+
+        const OnlinePlayer* notFound = playerList.findPlayer("NonExistent");
+        CHECK(notFound == nullptr, "findPlayer returns null for non-existent player");
+
+        std::cout << "findPlayer tests passed" << std::endl;
+    }
+
+    // --- Test 12: addSimulatedPlayer and removeSimulatedPlayer ---
+    {
+        size_t initialCount = playerList.getPlayerCount();
+
+        playerList.addSimulatedPlayer("NewPlayer", 10, 20);
+        CHECK(playerList.getPlayerCount() == initialCount + 1,
+            "addSimulatedPlayer increases count");
+
+        const OnlinePlayer* added = playerList.findPlayer("NewPlayer");
+        CHECK(added != nullptr, "Added player is findable");
+        CHECK(added->level == 20, "Added player has correct level");
+
+        playerList.removeSimulatedPlayer("NewPlayer");
+        CHECK(playerList.getPlayerCount() == initialCount,
+            "removeSimulatedPlayer decreases count back to original");
+
+        std::cout << "Add/remove simulated player tests passed" << std::endl;
+    }
+
+    // --- Test 13: Session detection sync via updateSessionDetection ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        bool sessionChangedCalled = false;
+        OnlineSession::Type lastDetectedType = OnlineSession::Type::FreeMode;
+
+        playerList.onSessionChanged([&](OnlineSession::Type type) {
+            sessionChangedCalled = true;
+            lastDetectedType = type;
+        });
+
+        onlineState.setSessionName("Race Session");
+        onlineState.setMaxPlayers(16);
+        onlineState.setCurrentPlayers(8);
+
+        playerList.updateSessionDetection();
+        CHECK(sessionChangedCalled == true, "Session changed callback invoked");
+        CHECK(lastDetectedType == OnlineSession::Type::Race,
+            "Session change reports correct type");
+
+        // Second update with same type should NOT trigger callback.
+        sessionChangedCalled = false;
+        playerList.updateSessionDetection();
+        CHECK(sessionChangedCalled == false,
+            "No callback on unchanged session type");
+
+        std::cout << "Session detection sync tests passed" << std::endl;
+    }
+
+    // --- Test 14: Refresh interval configuration ---
+    {
+        float originalInterval = playerList.getRefreshInterval();
+        CHECK(originalInterval == 10.0f, "Default refresh interval is 10.0f");
+
+        playerList.setRefreshInterval(5.0f);
+        CHECK(playerList.getRefreshInterval() == 5.0f,
+            "Custom refresh interval set correctly");
+
+        // Restore default.
+        playerList.setRefreshInterval(originalInterval);
+
+        std::cout << "Refresh interval configuration tests passed" << std::endl;
+    }
+
+    // --- Test 15: Connected players grow with session currentPlayers ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        onlineState.setSessionName("Grow Session");
+        onlineState.setMaxPlayers(20);
+        onlineState.setCurrentPlayers(3);
+
+        playerList.refresh();
+        CHECK(playerList.getConnectedPlayers().size() == 3,
+            "Connected players = session currentPlayers (3)");
+
+        onlineState.setCurrentPlayers(5);
+        playerList.refresh();
+        CHECK(playerList.getConnectedPlayers().size() == 5,
+            "Connected players grew to 5 after refresh");
+
+        onlineState.setCurrentPlayers(2);
+        playerList.refresh();
+        CHECK(playerList.getConnectedPlayers().size() == 2,
+            "Connected players shrunk to 2 after refresh");
+
+        std::cout << "Dynamic connected player count tests passed" << std::endl;
+    }
+
+    // --- Test 16: Self player added if not in partners list ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        onlineState.setPlayerName("SoloPlayer");
+        onlineState.setSessionName("Solo Session");
+        onlineState.setMaxPlayers(20);
+        onlineState.setCurrentPlayers(1);
+
+        // Partners list is empty after reset.
+        CHECK(onlineState.partners().size() == 0, "Partners list is empty after reset");
+
+        playerList.refresh();
+
+        bool foundSelf = false;
+        for (const auto& p : playerList.getAllPlayers()) {
+            if (p.name == "SoloPlayer") {
+                foundSelf = true;
+                break;
+            }
+        }
+        CHECK(foundSelf == true, "Self player added when not in partners");
+
+        std::cout << "Self player addition test passed" << std::endl;
+    }
+
+    // --- Test 17: Player names are unique after refresh ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        onlineState.setPlayerName("UniquePlayer");
+        onlineState.setSessionName("Uniqueness Test");
+        onlineState.setMaxPlayers(20);
+        onlineState.setCurrentPlayers(3);
+
+        // Add a partner with same name as auto-generated player.
+        OnlineState::instance().addPartner({"Player_1", 5, 10});
+
+        playerList.refresh();
+
+        std::unordered_map<std::string, int> nameCount;
+        for (const auto& p : playerList.getAllPlayers()) {
+            nameCount[p.name]++;
+        }
+
+        bool allUnique = true;
+        for (const auto& pair : nameCount) {
+            if (pair.second > 1) {
+                allUnique = false;
+                break;
+            }
+        }
+        CHECK(allUnique == true, "All player names are unique after refresh");
+
+        std::cout << "Player uniqueness test passed" << std::endl;
+    }
+
+    // --- Test 18: Clear resets state ---
+    {
+        onlineState.reset();
+        playerList.clear();
+        onlineState.setSessionName("Clear Test");
+        onlineState.setMaxPlayers(20);
+        onlineState.setCurrentPlayers(4);
+
+        playerList.refresh();
+        CHECK(playerList.getPlayerCount() > 0, "Players exist before clear");
+
+        playerList.clear();
+        CHECK(playerList.getPlayerCount() == 0, "Player count is 0 after clear");
+        CHECK(playerList.getConnectedPlayers().size() == 0,
+            "Connected players empty after clear");
+
+        std::cout << "Clear state test passed" << std::endl;
+    }
+
+    // --- Test 19: PlayerList singleton returns same instance ---
+    {
+        auto& instance1 = PlayerList::instance();
+        auto& instance2 = PlayerList::instance();
+        CHECK(&instance1 == &instance2, "PlayerList singleton returns same address");
+
+        std::cout << "Singleton identity test passed" << std::endl;
+    }
+
+    // --- Test 20: OnlineState singleton returns same instance ---
+    {
+        auto& instance1 = OnlineState::instance();
+        auto& instance2 = OnlineState::instance();
+        CHECK(&instance1 == &instance2, "OnlineState singleton returns same address");
+
+        std::cout << "OnlineState singleton identity test passed" << std::endl;
+    }
+
+    playerList.clear();
+    onlineState.reset();
+
+    std::cout << "Online Feature Tests Complete" << std::endl;
+}
 
 // ===== FeatureCategory Tests =====
 
