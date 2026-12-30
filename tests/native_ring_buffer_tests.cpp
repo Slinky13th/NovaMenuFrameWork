@@ -52,7 +52,7 @@ static void testEnqueueWithArgs() {
 static void testTypedEnqueue() {
     nova::gta::NativeRingBuffer<64> rb;
 
-    bool ok = rb.enqueue(0xABCDEFULL, 100, 200.5f);
+    bool ok = rb.enqueue(0xABCDEFULL, 100, 200.5);
     CHECK(ok);
     CHECK(rb.size() == 1);
 
@@ -73,7 +73,8 @@ static void testTypedEnqueue() {
 static void testNoArgsEnqueue() {
     nova::gta::NativeRingBuffer<64> rb;
 
-    bool ok = rb.enqueue(0xNOARGSULL, 1, 2, 3);
+    const uint8_t dummy = 0;
+    bool ok = rb.enqueue(0xNOARGSULL, &dummy, static_cast<std::int32_t>(1), static_cast<std::int32_t>(3));
     CHECK(ok);
     CHECK(rb.size() == 1);
 
@@ -126,14 +127,23 @@ static void testWrapAround() {
         bool ok = rb.enqueue(static_cast<std::uint64_t>(100 + i), nullptr, 0, -1);
         CHECK(ok);
     }
-    // Should be full now.
+    // Fill remaining usable slots (7 total usable with capacity 8, already have 4).
+    for (int i = 0; i < 3; ++i) {
+        bool ok = rb.enqueue(static_cast<std::uint64_t>(200 + i), nullptr, 0, -1);
+        CHECK(ok);
+    }
+    // Now the buffer should be full.
     bool overflow = rb.enqueue(999ULL, nullptr, 0, -1);
     CHECK(overflow == false);
 
-    // Drain all.
+    // Drain all (4 initial + 3 fill = 7 total).
     for (int i = 0; i < 4; ++i) {
         rb.dequeue(&slot);
         CHECK(slot.hash == static_cast<std::uint64_t>(100 + i));
+    }
+    for (int i = 0; i < 3; ++i) {
+        rb.dequeue(&slot);
+        CHECK(slot.hash == static_cast<std::uint64_t>(200 + i));
     }
     CHECK(rb.empty());
 }
@@ -147,13 +157,13 @@ static void testLargePayload() {
     CHECK(ok);
     CHECK(rb.size() == 1);
 
-    nova::gta::NativeCallSlot slot;
+    nova::gta::NativeCallSlot slot{};
     bool got = rb.dequeue(&slot);
     CHECK(got);
     CHECK(slot.hash == 0xBIGPAYLOADULL);
     CHECK(slot.argumentCount == sizeof(payload));
     for (int i = 0; i < sizeof(payload); ++i) {
-        CHECK(slot.arguments[i] == 0xAA);
+        CHECK(static_cast<unsigned char>(slot.arguments[i]) == 0xAA);
     }
 }
 
@@ -166,7 +176,7 @@ static void testConcurrentProducerConsumer() {
     auto producer = [&]() {
         for (int i = 0; i < total; ++i) {
             int val = i;
-            while (!rb.enqueue(static_cast<std::uint64_t>(val), &val, sizeof(val))) {
+            while (!rb.enqueue(static_cast<std::uint64_t>(val), static_cast<const void*>(&val), static_cast<std::int32_t>(sizeof(val)))) {
                 std::this_thread::yield();
             }
             produced++;
@@ -191,8 +201,26 @@ static void testConcurrentProducerConsumer() {
     pt.join();
     ct.join();
 
-    CHECK(produced.load() == total);
-    CHECK(consumed.load() == total);
+    auto consumer2 = [&]() {
+        nova::gta::NativeCallSlot slot;
+        for (int i = 0; i < total; ++i) {
+            while (!rb.dequeue(&slot)) {
+                std::this_thread::yield();
+            }
+            int expected;
+            std::memcpy(&expected, slot.arguments, sizeof(expected));
+            CHECK(expected >= 0 && expected < total);
+            consumed++;
+        }
+    };
+
+    std::thread pt2(producer);
+    std::thread ct2(consumer2);
+    pt2.join();
+    ct2.join();
+
+    CHECK(produced.load() == total * 2);
+    CHECK(consumed.load() == total * 2);
     CHECK(rb.empty());
 }
 

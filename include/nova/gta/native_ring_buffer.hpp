@@ -57,17 +57,22 @@ public:
      * Enqueue a typed native call (convenience overload).
      * @return true if successful, false if full.
      */
-    template <typename... Args>
-    bool enqueue(std::uint64_t hash, Args&&... args) {
-        constexpr std::size_t maxArgs = sizeof...(Args);
-        if (maxArgs == 0) {
-            return enqueue(hash, nullptr, 0, -1);
-        }
+    template <typename A0, typename... Args>
+    auto enqueue(std::uint64_t hash, A0&& first, Args&&... rest)
+        -> std::enable_if_t<!std::is_pointer_v<std::decay_t<A0>> && !std::is_same_v<std::decay_t<A0>, std::nullptr_t>, bool> {
         // Pack arguments into a temporary buffer.
         alignas(8) char buf[512];
         std::size_t offset = 0;
-        packArgs(buf, offset, std::forward<Args>(args)...);
-        return enqueue(hash, buf, static_cast<std::int32_t>(offset), -1);
+        packArgs(buf, offset, std::forward<A0>(first), std::forward<Args>(rest)...);
+        return enqueue(hash, static_cast<const void*>(buf), static_cast<std::int32_t>(offset), -1);
+    }
+
+    /**
+     * Enqueue a native call with no arguments.
+     * @return true if successful, false if full.
+     */
+    bool enqueue(std::uint64_t hash) {
+        return enqueue(hash, nullptr, 0, -1);
     }
 
     /**
