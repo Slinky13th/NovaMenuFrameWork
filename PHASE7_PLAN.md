@@ -111,16 +111,16 @@ Build a fully functional Online Menu for the GTA5 mod menu with live in-game exe
 **Goal:** Implement advanced online features (teleport, invite, stats, session management).
 
 ### Tasks
-- [ ] **6.1** — Implement `TeleportToPlayer` using real `SET_ENTITY_COORDS_NO_OFFSET` native
-- [ ] **6.2** — Implement `InvitePlayer` with session invitation native calls
-- [ ] **6.3** — Add player stats display (kills/deaths, money earned, play time)
-- [ ] **6.4** — Implement session management (start/end/invite-only/public toggle)
+- [x] **6.1** — Implement `TeleportToPlayer` using real `SET_ENTITY_COORDS_NO_OFFSET` native
+- [x] **6.2** — Implement `InvitePlayer` with session invitation native calls
+- [x] **6.3** — Add player stats display (kills/deaths, money earned, play time)
+- [x] **6.4** — Implement session management (start/end/invite-only/public toggle)
 
 ### Checkpoint 6 Criteria
-- [ ] `TeleportToPlayer` moves player entity via native call
-- [ ] `InvitePlayer` sends invitation via native call
-- [ ] Player stats display shows ≥4 stat categories
-- [ ] Session management toggles work (start/end/invite-only/public)
+- [x] `TeleportToPlayer` moves player entity via native call
+- [x] `InvitePlayer` sends invitation via native call
+- [x] Player stats display shows ≥4 stat categories
+- [x] Session management toggles work (start/end/invite-only/public)
 
 ### Checkpoint 6 Commit
 - Run tests: `cd build && ./nova_tests`

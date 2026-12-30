@@ -253,8 +253,24 @@ public:
         auto* targetOpt = option("tp_target");
         if (!targetOpt || targetOpt->choiceCurrent().empty() || targetOpt->choiceCurrent() == "None") return false;
 
-        if (OnlineState::instance().dispatchNative(0x7FAD2E63ULL, {0ULL})) {
-            simulated_tp_progress_ = 0.0f; return true;
+        {
+            auto& st = OnlineState::instance();
+            float tx = 0.0f, ty = 0.0f, tz = 0.0f;
+            for (const auto& p : st.partners()) {
+                if (p.name == targetOpt->choiceCurrent()) {
+                    tx = p.positionX; ty = p.positionY; tz = p.positionZ;
+                    break;
+                }
+            }
+            std::uint32_t ux = 0, uy = 0, uz = 0;
+            std::memcpy(&ux, &tx, sizeof(float));
+            std::memcpy(&uy, &ty, sizeof(float));
+            std::memcpy(&uz, &tz, sizeof(float));
+            if (st.dispatchNative(0x7FAD2E63ULL, {0ULL, ux, uy, uz})) {
+                simulated_tp_x_ = tx; simulated_tp_y_ = ty; simulated_tp_z_ = tz;
+                simulated_tp_progress_ = 0.0f;
+                return true;
+            }
         }
         // Simulate teleport position interpolation.
         simulated_tp_progress_ += deltaTime * 3.0f; // ~0.33s teleport time

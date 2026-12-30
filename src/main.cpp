@@ -327,6 +327,8 @@ void runGuiDemo() {
                        "Teleport", featureReg.allFeatures(), &simBackend, nullptr);
     buildCategoryMenu(rootMenu, nova::features::FeatureCategory::Protections,
                        "Protections", featureReg.allFeatures(), &simBackend, nullptr);
+    buildCategoryMenu(rootMenu, nova::features::FeatureCategory::Online,
+                       "Online", featureReg.allFeatures(), &simBackend, nullptr);
 
     // --- Original demo menu items ---
     auto* gameplay = new nova::Submenu("Gameplay");

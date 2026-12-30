@@ -282,7 +282,7 @@ bool MenuRenderer::draw() {
 
     // --- Sub-tabs: horizontal tab bar below header --------------------------
     {
-        auto* sub = manager_->currentSubmenu();
+        auto* sub = manager_->getRoot() ? manager_->getRoot() : manager_->currentSubmenu();
         if (!sub || sub->size() == 0) {
             ImGui::Dummy(ImVec2(0, SUBTAB_H + 6));
         } else {
@@ -311,10 +311,10 @@ bool MenuRenderer::draw() {
                 float totalTabsW = maxTabWidth * tabLabels.size() + (tabLabels.size() - 1) * 20.0f;
                 float startX = x0 + (availW - totalTabsW) / 2.0f;
 
-                int currentIdx = manager_->depth() > 0 ? manager_->selectedIndex() : -1;
+                auto* activeSub = manager_->currentSubmenu();
 
                 for (size_t i = 0; i < tabLabels.size(); ++i) {
-                    bool isActive = (manager_->depth() == 0 && static_cast<int>(i) == currentIdx);
+                    bool isActive = (activeSub && activeSub->label() == tabLabels[i]);
                     bool isHovered = ImGui::IsMouseHoveringRect(
                         ImVec2(startX, y0), ImVec2(startX + maxTabWidth, y0 + SUBTAB_H));
 
@@ -342,10 +342,13 @@ bool MenuRenderer::draw() {
                             BLUE_BRIGHT, 2.0f);
                     }
 
-                    // Click to navigate
+                    // Click to navigate directly to tab `i` (including index 0 = Gameplay)
                     if (isHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-                        manager_->navigate(nova::MenuManager::Direction::Up);   // reset depth
-                        manager_->navigate(nova::MenuManager::Direction::Right); // enter submenu
+                        manager_->reset();
+                        for (size_t step = 0; step < i; ++step) {
+                            manager_->navigate(nova::MenuManager::Direction::Down);
+                        }
+                        manager_->navigate(nova::MenuManager::Direction::Right);
                     }
 
                     startX += maxTabWidth + 20.0f;
@@ -422,15 +425,16 @@ bool MenuRenderer::draw() {
         float contentX;
         float availW;
 
+        const float footerReserve = FOOTER_H + 26.0f;
         if (isTopLevel) {
             contentTop = winPos.y + PAD_LEFT + HEADER_H + 10 + SUBTAB_H + 6 + 14 + SEARCH_H + 14;
-            availContentH = availH - (HEADER_H + 10 + SUBTAB_H + 6 + 14 + SEARCH_H + 14);
+            availContentH = availH - (HEADER_H + 10 + SUBTAB_H + 6 + 14 + SEARCH_H + 14 + footerReserve);
             contentX = winPos.x + PAD_LEFT + SIDEBAR_W + PAD_LEFT;
             availW   = winW - PAD_LEFT - SIDEBAR_W - PAD_RIGHT;
         } else {
-            constexpr float subPageTopPad = 72.0f;
+            constexpr float subPageTopPad = 104.0f;
             contentTop = winPos.y + PAD_LEFT + HEADER_H + subPageTopPad;
-            availContentH = availH - (HEADER_H + subPageTopPad);
+            availContentH = availH - (HEADER_H + subPageTopPad + footerReserve);
             contentX = winPos.x + PAD_LEFT;
             availW   = winW - PAD_LEFT - PAD_RIGHT;
         }
@@ -660,6 +664,7 @@ bool MenuRenderer::draw() {
 
                 // Left Card: Player List & Player Selection Dropdown
                 ImGui::SetCursorScreenPos(ImVec2(leftX, topY));
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.0f, 12.0f));
                 ImGui::BeginChild("##OnlinePlayerCard", ImVec2(colW, panelH), true);
                 ImGui::TextColored(ImVec4(0.20f, 0.65f, 1.00f, 1.00f), "PLAYERS (%zu)", cached_online_players_.size());
                 ImGui::Separator();
@@ -701,6 +706,19 @@ bool MenuRenderer::draw() {
                 ImGui::Text("Players: %d / %d", info.currentPlayers, info.maxPlayers);
                 ImGui::Text("Host: %s", info.isHost ? "Local Player (Host)" : "Remote Host");
                 ImGui::Text("Privacy: %s", info.isInviteOnly ? "Invite Only" : "Public");
+                ImGui::Spacing();
+                if (ImGui::Button("Start Session", ImVec2(colW * 0.45f, 0.0f))) {
+                    nova::features::OnlineState::instance().startLiveSession(
+                        nova::features::OnlineSession::Type::FreeMode, info.isInviteOnly);
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("End Session", ImVec2(colW * 0.45f, 0.0f))) {
+                    nova::features::OnlineState::instance().endLiveSession();
+                }
+                bool inviteOnly = info.isInviteOnly;
+                if (ImGui::Checkbox("Invite-Only Session", &inviteOnly)) {
+                    nova::features::OnlineState::instance().setPublic(!inviteOnly);
+                }
                 ImGui::EndChild();
 
                 // Right Bottom Card: Online Feature Controls
@@ -723,9 +741,27 @@ bool MenuRenderer::draw() {
                 if (ImGui::Button("Sync Session Info", ImVec2(-1.0f, 0.0f))) {
                     triggerOnlineFeature("session_info");
                 }
+                ImGui::Spacing();
+                ImGui::Separator();
+                static int joinModeIdx = 0;
+                const char* joinModes[] = {"Spectate", "Follow", "Teleport To"};
+                ImGui::Combo("Join Mode", &joinModeIdx, joinModes, 3);
+                static int invModeIdx = 0;
+                const char* invModes[] = {"Free Mode", "Mission", "Heist"};
+                ImGui::Combo("Invite Mode", &invModeIdx, invModes, 3);
+                static int tpModeIdx = 0;
+                const char* tpModes[] = {"Behind", "Above", "Next To"};
+                ImGui::Combo("Teleport Mode", &tpModeIdx, tpModes, 3);
+                static int statsViewIdx = 0;
+                const char* statsViews[] = {"Overview", "Kills/Deaths", "Money Earned", "Play Time"};
+                ImGui::Combo("Stats View", &statsViewIdx, statsViews, 4);
+                auto& os = nova::features::OnlineState::instance();
+                ImGui::TextColored(ImVec4(0.58f, 0.72f, 0.95f, 1.00f),
+                    "Rank: %d | Cash: $%.0f | Bank: $%.0f | Level: %d",
+                    os.rank(), os.money(), os.bank(), os.level());
                 ImGui::EndChild();
+                ImGui::PopStyleVar();
 
-                ImGui::End();
                 return false;
             }
 
@@ -1010,7 +1046,7 @@ bool MenuRenderer::draw() {
                         const float trackW  = singleCardW - CARD_PAD * 2;    // inner width
                         const float trackH  = 6.0f;
                         const float trackX  = cardX + CARD_PAD;
-                        const float trackY  = sliderY + 18.0f;               // below label row
+                        const float trackY  = sliderY + 26.0f;               // clean clearance below label row
 
                         // Value text on right side of label row
                         char valBuf[16];
@@ -1061,14 +1097,16 @@ bool MenuRenderer::draw() {
                         // Circular grabber dot at progress endpoint
                         const float grabX = trackX + trackW * clampedFrac;
                         const float grabY = trackY + trackH / 2.0f;
+                        ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(grabX, grabY), 8.5f, col(0.20f, 0.65f, 1.00f, 0.25f));
                         ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(grabX, grabY), 5.5f, BLUE_BRIGHT);
+                        ImGui::GetWindowDrawList()->AddCircle(ImVec2(grabX, grabY), 5.5f, TEXT_PRIMARY, 16, 1.2f);
 
                         // Interaction: detect hover and click on the slider area
                         ImVec2 mousePos = ImGui::GetIO().MousePos;
                         bool sliderHovered = (mousePos.x >= trackX && mousePos.x <= trackX + trackW &&
                                               mousePos.y >= trackY - 6.0f && mousePos.y <= trackY + trackH + 6.0f);
 
-                        if (sliderHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                        if (sliderHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
                             const float newFrac = std::clamp((mousePos.x - trackX) / trackW, 0.0f, 1.0f);
                             int newVal = static_cast<int>(range->min() + newFrac * (range->max() - range->min()));
                             newVal = std::clamp(newVal, range->min(), range->max());
@@ -1108,7 +1146,7 @@ bool MenuRenderer::draw() {
                         const float trackW  = singleCardW - CARD_PAD * 2;    // inner width
                         const float trackH  = 6.0f;
                         const float trackX  = cardX + CARD_PAD;
-                        const float trackY  = sliderY + 18.0f;               // below label row
+                        const float trackY  = sliderY + 26.0f;               // clean clearance below label row
 
                         // Value text on right side of label row
                         char valBuf[24];
@@ -1159,14 +1197,16 @@ bool MenuRenderer::draw() {
                         // Circular grabber dot at progress endpoint
                         const float grabX = trackX + trackW * clampedFrac;
                         const float grabY = trackY + trackH / 2.0f;
+                        ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(grabX, grabY), 8.5f, col(0.20f, 0.65f, 1.00f, 0.25f));
                         ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(grabX, grabY), 5.5f, BLUE_BRIGHT);
+                        ImGui::GetWindowDrawList()->AddCircle(ImVec2(grabX, grabY), 5.5f, TEXT_PRIMARY, 16, 1.2f);
 
                         // Interaction: detect hover and click on the slider area
                         ImVec2 mousePos = ImGui::GetIO().MousePos;
                         bool sliderHovered = (mousePos.x >= trackX && mousePos.x <= trackX + trackW &&
                                               mousePos.y >= trackY - 6.0f && mousePos.y <= trackY + trackH + 6.0f);
 
-                        if (sliderHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                        if (sliderHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
                             const float newFrac = std::clamp((mousePos.x - trackX) / trackW, 0.0f, 1.0f);
                             float newVal = range->min() + newFrac * (range->max() - range->min());
                             newVal = std::clamp(newVal, range->min(), range->max());

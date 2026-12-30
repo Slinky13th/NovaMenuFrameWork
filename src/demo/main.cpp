@@ -33,6 +33,8 @@
 #include "nova/core/menu_manager.hpp"
 #include "nova/core/types.hpp"
 #include "nova/input/input_manager.hpp"
+#include "nova/features/online_state.hpp"
+#include "nova/features/player_list.hpp"
 
 // ---------------------------------------------------------------------------
 // Demo menu tree builder — all item types exercised.
@@ -97,6 +99,36 @@ static nova::Submenu* buildDemoMenu() {
     auto* stamina     = player->add<nova::FloatRange>("Stamina Regen", 0.1f, 5.0f, 1.0f);
     (void)stamina;
     root->addRaw(player);
+
+    // --- Online category (Cherax-style Player List, Session Info & Actions) ---
+    {
+        auto& st = nova::features::OnlineState::instance();
+        st.setPlayerName("Slinky_Host");
+        st.setRank(420);
+        st.setSessionType(nova::features::OnlineSession::Type::FreeMode);
+        st.setSessionName("Los Santos Free Mode");
+        st.setMaxPlayers(30);
+        st.setCurrentPlayers(5);
+        st.setIsHost(true);
+        st.setPublic(true);
+
+        nova::features::OnlinePlayer p1{}; p1.name = "CheraxDev_01"; p1.rank = 315; p1.positionX = 120.0f; p1.positionY = -340.0f; p1.positionZ = 42.0f;
+        nova::features::OnlinePlayer p2{}; p2.name = "NightRider99"; p2.rank = 188; p2.positionX = -510.0f; p2.positionY = 220.0f; p2.positionZ = 83.0f;
+        nova::features::OnlinePlayer p3{}; p3.name = "ValkyrieGTA";  p3.rank = 540; p3.positionX = 890.0f; p3.positionY = -1020.0f; p3.positionZ = 28.0f;
+        nova::features::OnlinePlayer p4{}; p4.name = "GhostProtocol"; p4.rank = 92; p4.positionX = 35.0f; p4.positionY = 640.0f; p4.positionZ = 195.0f;
+        st.addPartner(p1);
+        st.addPartner(p2);
+        st.addPartner(p3);
+        st.addPartner(p4);
+        nova::features::PlayerList::instance().refresh();
+
+        auto* online = new nova::Submenu("Online");
+        online->add<nova::Item>("Join Selected Player", nova::MenuItemType::Action);
+        online->add<nova::Item>("Invite Selected Player", nova::MenuItemType::Action);
+        online->add<nova::Item>("Teleport To Player", nova::MenuItemType::Action);
+        online->add<nova::Item>("Session Info & Stats", nova::MenuItemType::Action);
+        root->addRaw(online);
+    }
 
     // --- Settings category ---
     auto* settings    = new nova::Submenu("Settings");

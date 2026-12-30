@@ -143,6 +143,9 @@ int main() {
     void runOnlineUiTests();
     std::cout << "37:OnlineUI" << std::flush;
     runOnlineUiTests();
+    void runOnlineAdvancedTests();
+    std::cout << "38:OnlineAdvanced" << std::flush;
+    runOnlineAdvancedTests();
 
     std::cout << "Ran " << g_checks << " checks, " << g_failures
               << " failure(s)\n";
