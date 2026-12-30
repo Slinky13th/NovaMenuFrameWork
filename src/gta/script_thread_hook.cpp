@@ -1,17 +1,23 @@
 // src/gta/script_thread_hook.cpp
 //
-// NovaMenuFramework — Script thread hook implementation (Linux stub).
-//
-// On Linux, provides simulateTick() for test-driven execution without
-// pattern scan or detour machinery.
+// NovaMenuFramework — Script thread hook implementation (Windows detour + Linux stub).
 
 #include "nova/gta/script_thread_hook.hpp"
 
+#include <cstring>
+
 #ifdef _WIN32
+#include <windows.h>
 #include "nova/gta/pattern_scanner.hpp"
 #endif
 
 namespace nova::gta {
+
+#ifdef _WIN32
+namespace {
+ScriptThreadHook* g_activeHookInstance = nullptr;
+} // namespace
+#endif
 
 ScriptThreadHook::ScriptThreadHook() = default;
 ScriptThreadHook::~ScriptThreadHook() {
@@ -24,32 +30,25 @@ ScriptThreadHook::~ScriptThreadHook() {
 bool ScriptThreadHook::install(const std::string& pattern) {
     if (installed_) return true;
 
-    // Use PatternScanner to find unique match.
-    auto scanner = PatternScanner::instance();
-    auto matches = scanner->scan(pattern);
-
+    PatternScanner scanner;
+    auto matches = scanner.scanAll(pattern);
     if (matches.size() != 1) {
-        // Unique match required — fall back gracefully.
         return false;
     }
 
-    void* target = matches[0];
-    hookInfo_.detourTarget = this;
+    void* target = reinterpret_cast<void*>(matches[0]);
+    hookInfo_.detourTarget = target;
+    std::memcpy(hookInfo_.originalCode, target, 5);
+    g_activeHookInstance = this;
 
-    // Simple trampoline: jump to our hook function.
-    // In production, use MinHook or similar for proper detouring.
-    std::uint8_t jmpInstruction[5] = {
-        0xE9, // JMP rel32
-        0x00, 0x00, 0x00, 0x00
-    };
+    std::uint8_t jmpInstruction[5] = { 0xE9, 0x00, 0x00, 0x00, 0x00 };
     std::int32_t relOffset = static_cast<std::int32_t>(
-        reinterpret_cast<std::uint8_t*>(hookFunction) - 
+        reinterpret_cast<std::uint8_t*>(&ScriptThreadHook::hookFunction) -
         reinterpret_cast<std::uint8_t*>(target) - 5
     );
     std::memcpy(jmpInstruction + 1, &relOffset, 4);
 
-    // Write the jump instruction (with memory protection).
-    DWORD oldProtect;
+    DWORD oldProtect = 0;
     VirtualProtect(target, 5, PAGE_EXECUTE_READWRITE, &oldProtect);
     std::memcpy(target, jmpInstruction, 5);
     VirtualProtect(target, 5, oldProtect, &oldProtect);
@@ -63,21 +62,23 @@ void ScriptThreadHook::uninstall() {
     if (!installed_) return;
 
     void* target = hookInfo_.detourTarget;
-    DWORD oldProtect;
-    VirtualProtect(target, 5, PAGE_EXECUTE_READWRITE, &oldProtect);
-    std::memset(target, 0x90, 5); // NOP out the jump
-    VirtualProtect(target, 5, oldProtect, &oldProtect);
-    FlushInstructionCache(GetCurrentProcess(), target, 5);
+    if (target) {
+        DWORD oldProtect = 0;
+        VirtualProtect(target, 5, PAGE_EXECUTE_READWRITE, &oldProtect);
+        std::memcpy(target, hookInfo_.originalCode, 5);
+        VirtualProtect(target, 5, oldProtect, &oldProtect);
+        FlushInstructionCache(GetCurrentProcess(), target, 5);
+    }
 
+    if (g_activeHookInstance == this) {
+        g_activeHookInstance = nullptr;
+    }
     installed_ = false;
 }
 
 void __stdcall ScriptThreadHook::hookFunction() {
-    // This is called when ScriptThread::Run is intercepted.
-    // Increment tick count and invoke callback.
-    auto self = static_cast<ScriptThreadHook*>(hookInfo_.detourTarget);
-    if (self && self->tickCallback_) {
-        self->onTick();
+    if (g_activeHookInstance) {
+        g_activeHookInstance->onTick();
     }
 }
 
@@ -87,12 +88,8 @@ void ScriptThreadHook::onTick() {
         tickCallback_(tickCount_);
     }
 }
-#endif
-
-// Linux stub implementation.
-
+#else
 bool ScriptThreadHook::install(const std::string& /*pattern*/) {
-    // On Linux, we don't need to install anything — simulateTick() works directly.
     installed_ = true;
     return true;
 }
@@ -100,6 +97,7 @@ bool ScriptThreadHook::install(const std::string& /*pattern*/) {
 void ScriptThreadHook::uninstall() {
     installed_ = false;
 }
+#endif
 
 void ScriptThreadHook::setTickCallback(
     std::function<void(std::uint64_t)> callback) {
@@ -112,12 +110,10 @@ void ScriptThreadHook::setTickCallback(
 
 std::size_t ScriptThreadHook::simulateTick() {
 #ifdef _WIN32
-    // On Windows, call the hook function directly for testing.
     if (!installed_) return 0;
-    hookFunction();
+    onTick();
     return tickCallback_ ? 1 : 0;
 #else
-    // Linux: increment and invoke callback.
     if (!installed_) return 0;
 
     linuxState_.tickCount++;
@@ -125,7 +121,6 @@ std::size_t ScriptThreadHook::simulateTick() {
         linuxState_.tickCallback(linuxState_.tickCount);
     }
 
-    // Return number of callbacks invoked (1 if set, 0 otherwise).
     return linuxState_.tickCallback ? 1 : 0;
 #endif
 }

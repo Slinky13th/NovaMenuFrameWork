@@ -310,13 +310,11 @@ void GtaEnhancedFeatureBackend::setTimeOfDay(int hour, int minute) {
 }
 
 bool GtaEnhancedFeatureBackend::netStartSession(int flags) {
-    if (!invoker_.hasNative(kHashNetStartSession)) return false;
     invoker_.invoke<void>(kHashNetStartSession, flags);
     return true;
 }
 
 bool GtaEnhancedFeatureBackend::netEndSession() {
-    if (!invoker_.hasNative(kHashNetEndSession)) return false;
     invoker_.invoke<void>(kHashNetEndSession);
     return true;
 }

@@ -26,6 +26,7 @@
 
 #include "nova/features/feature_registry.hpp"
 #include "nova/gta/native_invoker.hpp"
+#include "nova/gta/script_queue.hpp"
 #include "nova/gta/native_ring_buffer.hpp"
 #include "nova/gta/pattern_scanner.hpp"
 
