@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 project(NovaMenuFramework VERSION 0.1.0 LANGUAGES CXX)
 
+# Prevent Windows headers from defining min/max macros.
+add_compile_definitions(NOMINMAX)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -17,10 +20,14 @@ else()
 endif()
 
 file(GLOB_RECURSE NOVA_SOURCES "src/*.cpp")
+
+# Exclude standalone application entry points from shared sources.
 list(FILTER NOVA_SOURCES EXCLUDE REGEX "src/demo/")
 list(FILTER NOVA_SOURCES EXCLUDE REGEX "src/dllmain\\.cpp$")
+list(FILTER NOVA_SOURCES EXCLUDE REGEX "src/injector/")
 
 add_executable(nova_menu ${NOVA_SOURCES})
+
 
 target_include_directories(nova_menu PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -95,10 +102,12 @@ find_package(Threads REQUIRED)
 target_link_libraries(nova_menu PRIVATE Threads::Threads)
 
 # Unit tests
-add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp tests/backend_tests.cpp tests/input_tests.cpp tests/config_tests.cpp tests/config_persistence_tests.cpp tests/notification_tests.cpp tests/keybinding_tests.cpp tests/global_search_tests.cpp tests/feature_tests.cpp tests/concurrency_tests.cpp tests/concurrency_regression_tests.cpp tests/integration_tests.cpp tests/script_queue_tests.cpp tests/native_resolver_tests.cpp tests/native_ring_buffer_tests.cpp tests/native_call_builder_tests.cpp tests/script_thread_hook_tests.cpp tests/online_live_execution_tests.cpp tests/online_ui_tests.cpp tests/online_advanced_tests.cpp tests/online_phase7_polish_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp src/backends/sim_backend.cpp src/input/input_manager.cpp src/input/keybindings.cpp src/config/json_helper.cpp src/config/profile_manager.cpp src/config/config_manager.cpp src/features/sim_backend.cpp src/features/feature_factory.cpp src/features/feature_dependency.cpp src/features/game_state.cpp src/gui/renderer_registry.cpp src/gta/script_queue.cpp src/gta/native_invoker.cpp src/gta/native_table_resolver.cpp src/gta/native_hash_verifier.cpp src/gta/script_thread_hook.cpp)
+add_executable(nova_tests tests/test_main.cpp tests/command_registry_tests.cpp tests/menu_item_tests.cpp tests/menu_manager_tests.cpp tests/event_bus_tests.cpp tests/logger_tests.cpp tests/module_tests.cpp tests/application_tests.cpp tests/backend_tests.cpp tests/input_tests.cpp tests/config_tests.cpp tests/config_persistence_tests.cpp tests/notification_tests.cpp tests/keybinding_tests.cpp tests/global_search_tests.cpp tests/feature_tests.cpp tests/concurrency_tests.cpp tests/concurrency_regression_tests.cpp tests/integration_tests.cpp tests/script_queue_tests.cpp tests/native_resolver_tests.cpp tests/native_ring_buffer_tests.cpp tests/native_call_builder_tests.cpp tests/script_thread_hook_tests.cpp tests/online_live_execution_tests.cpp tests/online_ui_tests.cpp tests/online_advanced_tests.cpp tests/online_phase7_polish_tests.cpp src/core/menu_manager.cpp src/core/logger.cpp src/app/application.cpp src/backends/sim_backend.cpp src/input/input_manager.cpp src/input/keybindings.cpp src/config/json_helper.cpp src/config/profile_manager.cpp src/config/config_manager.cpp src/features/sim_backend.cpp src/features/feature_factory.cpp src/features/feature_dependency.cpp src/features/game_state.cpp src/gui/renderer_registry.cpp src/gta/script_queue.cpp src/gta/native_invoker.cpp src/gta/native_table_resolver.cpp src/gta/native_hash_verifier.cpp src/gta/script_thread_hook.cpp src/gta/pattern_scanner.cpp)
 target_include_directories(nova_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+# Use the simulated script hook implementation in unit tests.
+target_compile_definitions(nova_tests PRIVATE NOVA_TESTING=1)
 if (MSVC)
     target_compile_options(nova_tests PRIVATE /W4 /permissive-)
 else()
@@ -217,6 +226,7 @@ endif()
 # ---------------------------------------------------------------------------
 if(WIN32)
     set(NOVA_DLL_SOURCES ${NOVA_SOURCES})
+    list(APPEND NOVA_DLL_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/dllmain.cpp")
     list(FILTER NOVA_DLL_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
     list(FILTER NOVA_DLL_SOURCES EXCLUDE REGEX "src/gui/sdl_renderer\\.cpp$")
     add_library(NovaMenu SHARED ${NOVA_DLL_SOURCES})
@@ -229,7 +239,16 @@ if(WIN32)
         ${IMGUI_DIR}/backends/imgui_impl_dx12.cpp ${IMGUI_DIR}/backends/imgui_impl_win32.cpp
     )
     target_link_libraries(NovaMenu PRIVATE d3d12 dxgi dxguid d3dcompiler dwmapi shell32 ole32 uuid)
-    if (MSVC)
+
+    if(MINGW)
+    target_link_options(NovaMenu PRIVATE
+        -static
+        -static-libgcc
+        -static-libstdc++
+    )
+endif()
+
+   if (MSVC)
         target_compile_options(NovaMenu PRIVATE /W4 /permissive-)
     else()
         target_compile_options(NovaMenu PRIVATE -Wall -Wextra -Wpedantic)

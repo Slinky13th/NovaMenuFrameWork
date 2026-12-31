@@ -1,8 +1,7 @@
-#ifndef _WIN32
+﻿#ifndef _WIN32
 #error "dllmain.cpp requires Windows (_WIN32)"
 #endif
 
-#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <d3d12.h>
 #include <dxgi1_4.h>
@@ -51,6 +50,9 @@ ID3D12CommandQueue* g_cmd_queue = nullptr;
 ID3D12DescriptorHeap* g_srv_heap = nullptr;
 ID3D12CommandAllocator* g_cmd_alloc = nullptr;
 ID3D12GraphicsCommandList* g_cmd_list = nullptr;
+ID3D12Fence* g_frame_fence = nullptr;
+HANDLE g_fence_event = nullptr;
+UINT64 g_fence_value = 0;
 
 using PresentFn = HRESULT(STDMETHODCALLTYPE*)(IDXGISwapChain3*, UINT, UINT);
 using Present1Fn = HRESULT(STDMETHODCALLTYPE*)(IDXGISwapChain3*, UINT, UINT, const DXGI_PRESENT_PARAMETERS*);
@@ -65,11 +67,37 @@ std::chrono::steady_clock::time_point g_last_frame = std::chrono::steady_clock::
 
 void log_dx12(const std::string& msg) {
     namespace fs = std::filesystem;
-    std::error_code ec;
-    fs::create_directories("C:\\NovaMenu", ec);
-    std::ofstream("C:\\NovaMenu\\novamenu_dx12.log", std::ios::app) << msg << "\n";
-}
 
+    wchar_t local_app_data[MAX_PATH] = {};
+    DWORD len = GetEnvironmentVariableW(
+        L"LOCALAPPDATA",
+        local_app_data,
+        MAX_PATH
+    );
+
+    if (len == 0 || len >= MAX_PATH) {
+        OutputDebugStringA((msg + "\n").c_str());
+        return;
+    }
+
+    std::error_code ec;
+    fs::path log_dir = fs::path(local_app_data) / L"NovaMenu";
+
+    fs::create_directories(log_dir, ec);
+
+    if (ec) {
+        OutputDebugStringA((msg + "\n").c_str());
+        return;
+    }
+
+    std::ofstream log_file(log_dir / L"novamenu_dx12.log", std::ios::app);
+
+    if (log_file.is_open()) {
+        log_file << msg << "\n";
+    } else {
+        OutputDebugStringA((msg + "\n").c_str());
+    }
+}
 bool patch_vtable_entry(void** vtable, std::size_t index, void* hook_fn, void** orig_out) {
     if (!vtable) return false;
     DWORD old_protect = 0;
@@ -135,15 +163,32 @@ void STDMETHODCALLTYPE hkExecuteCommandLists(ID3D12CommandQueue* queue, UINT num
 }
 
 void render_overlay_frame(IDXGISwapChain3* swap_chain) {
-    if (!g_running.load() || !swap_chain || !g_cmd_queue) return;
-    if (!g_renderer) {
+   if (!g_running.load() || !swap_chain || !g_cmd_queue) return;
+
+if (!g_renderer) {
+    log_dx12("Entering renderer initialization");
+
         DXGI_SWAP_CHAIN_DESC sc_desc = {};
+
         if (SUCCEEDED(swap_chain->GetDesc(&sc_desc)) && SUCCEEDED(swap_chain->GetDevice(IID_PPV_ARGS(&g_d3d_device)))) {
             g_game_hwnd = sc_desc.OutputWindow;
             D3D12_DESCRIPTOR_HEAP_DESC srv_desc = { D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 64, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE, 0 };
-            if (SUCCEEDED(g_d3d_device->CreateDescriptorHeap(&srv_desc, IID_PPV_ARGS(&g_srv_heap))) &&
-                SUCCEEDED(g_d3d_device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&g_cmd_alloc))) &&
-                SUCCEEDED(g_d3d_device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_cmd_alloc, nullptr, IID_PPV_ARGS(&g_cmd_list)))) {
+            if (SUCCEEDED(g_d3d_device->CreateDescriptorHeap(
+        &srv_desc, IID_PPV_ARGS(&g_srv_heap))) &&
+    SUCCEEDED(g_d3d_device->CreateCommandAllocator(
+        D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&g_cmd_alloc))) &&
+    SUCCEEDED(g_d3d_device->CreateCommandList(
+        0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_cmd_alloc, nullptr,
+        IID_PPV_ARGS(&g_cmd_list))) &&
+    SUCCEEDED(g_d3d_device->CreateFence(
+        0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&g_frame_fence)))) {
+
+    g_fence_event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+
+    if (!g_fence_event) {
+        log_dx12("DX12 initialization failed: CreateEventW");
+        return;
+    }
                 g_cmd_list->Close();
                 g_renderer = new nova::gui::Dx12Renderer();
                 g_renderer->init(reinterpret_cast<void*>(g_game_hwnd));
@@ -197,55 +242,246 @@ void render_overlay_frame(IDXGISwapChain3* swap_chain) {
             ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground;
         if (ImGui::Begin("NovaMenu", nullptr, flags)) g_menu_renderer->draw();
         ImGui::End();
+g_renderer->render();
 
-        if (SUCCEEDED(g_cmd_alloc->Reset()) && SUCCEEDED(g_cmd_list->Reset(g_cmd_alloc, nullptr))) {
-            ID3D12DescriptorHeap* heaps[] = { g_srv_heap };
-            g_cmd_list->SetDescriptorHeaps(1, heaps);
-            g_renderer->renderFrame(g_cmd_list);
-            g_cmd_list->Close();
-            ID3D12CommandList* lists[] = { g_cmd_list };
-            g_cmd_queue->ExecuteCommandLists(1, lists);
+// Wait until the GPU has finished using the previous command allocator.
+if (g_fence_value > 0 &&
+    g_frame_fence->GetCompletedValue() < g_fence_value) {
+
+    HRESULT wait_hr = g_frame_fence->SetEventOnCompletion(
+        g_fence_value, g_fence_event);
+
+    if (FAILED(wait_hr)) {
+        log_dx12("DX12 fence wait registration failed");
+        return;
+    }
+
+    WaitForSingleObject(g_fence_event, INFINITE);
+}
+
+// The previous GPU work is complete. It is now safe to reset.
+if (SUCCEEDED(g_cmd_alloc->Reset()) &&
+    SUCCEEDED(g_cmd_list->Reset(g_cmd_alloc, nullptr))) {
+
+    ID3D12DescriptorHeap* heaps[] = { g_srv_heap };
+    g_cmd_list->SetDescriptorHeaps(1, heaps);
+
+    g_renderer->renderFrame(g_cmd_list);
+
+    if (SUCCEEDED(g_cmd_list->Close())) {
+        ID3D12CommandList* lists[] = { g_cmd_list };
+
+        g_cmd_queue->ExecuteCommandLists(1, lists);
+
+        // Signal completion of this submission.
+        const UINT64 next_fence_value = g_fence_value + 1;
+
+        if (SUCCEEDED(g_cmd_queue->Signal(
+                g_frame_fence, next_fence_value))) {
+            g_fence_value = next_fence_value;
+       } else {
+            log_dx12("DX12 queue fence signal failed");
         }
-        g_renderer->end_frame();
     }
 }
 
+    } // Close renderer/menu rendering block
+} // Close render_overlay_frame
 HRESULT STDMETHODCALLTYPE hkPresent(IDXGISwapChain3* swap_chain, UINT sync_interval, UINT flags) {
     render_overlay_frame(swap_chain);
     return oPresent(swap_chain, sync_interval, flags);
 }
 
-HRESULT STDMETHODCALLTYPE hkPresent1(IDXGISwapChain3* swap_chain, UINT sync_interval, UINT flags, const DXGI_PRESENT_PARAMETERS* params) {
+HRESULT STDMETHODCALLTYPE hkPresent1(
+    IDXGISwapChain3* swap_chain,
+    UINT sync_interval,
+    UINT flags,
+    const DXGI_PRESENT_PARAMETERS* present_parameters
+) {
     render_overlay_frame(swap_chain);
-    return oPresent1(swap_chain, sync_interval, flags, params);
+    return oPresent1(
+        swap_chain,
+        sync_interval,
+        flags,
+        present_parameters
+    );
 }
 
 bool install_dx12_hooks() {
-    WNDCLASSEXA wc = { sizeof(wc), 0, DefWindowProcA, 0, 0, g_hInstance, nullptr, nullptr, nullptr, nullptr, "NovaDummyDX12", nullptr };
+    WNDCLASSEXA wc = {
+        sizeof(wc), 0, DefWindowProcA, 0, 0, g_hInstance,
+        nullptr, nullptr, nullptr, nullptr, "NovaDummyDX12", nullptr
+    };
+
     RegisterClassExA(&wc);
-    HWND dummy = CreateWindowExA(0, "NovaDummyDX12", "Dummy", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, g_hInstance, nullptr);
-    if (!dummy) { UnregisterClassA("NovaDummyDX12", g_hInstance); return false; }
-    IDXGIFactory4* factory = nullptr; ID3D12Device* dev = nullptr; ID3D12CommandQueue* queue = nullptr;
-    IDXGISwapChain1* sc1 = nullptr; IDXGISwapChain3* sc3 = nullptr; bool ok = false;
-    if (SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))) && SUCCEEDED(D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&dev)))) {
-        D3D12_COMMAND_QUEUE_DESC qdesc = { D3D12_COMMAND_LIST_TYPE_DIRECT, 0, D3D12_COMMAND_QUEUE_FLAG_NONE, 0 };
-        if (SUCCEEDED(dev->CreateCommandQueue(&qdesc, IID_PPV_ARGS(&queue)))) {
-            DXGI_SWAP_CHAIN_DESC1 sc_desc = { 100, 100, DXGI_FORMAT_R8G8B8A8_UNORM, FALSE, {1, 0}, DXGI_USAGE_RENDER_TARGET_OUTPUT, 2, DXGI_SCALING_STRETCH, DXGI_SWAP_EFFECT_FLIP_DISCARD, DXGI_ALPHA_MODE_UNSPECIFIED, 0 };
-            if (SUCCEEDED(factory->CreateSwapChainForHwnd(queue, dummy, &sc_desc, nullptr, nullptr, &sc1)) && SUCCEEDED(sc1->QueryInterface(IID_PPV_ARGS(&sc3)))) {
-                g_swapchain_vtable = *reinterpret_cast<void***>(sc3);
-                g_cmdqueue_vtable = *reinterpret_cast<void***>(queue);
-                ok = patch_vtable_entry(g_cmdqueue_vtable, 10, reinterpret_cast<void*>(&hkExecuteCommandLists), reinterpret_cast<void**>(&oExecuteCommandLists)) &&
-                     patch_vtable_entry(g_swapchain_vtable, 8, reinterpret_cast<void*>(&hkPresent), reinterpret_cast<void**>(&oPresent));
-                patch_vtable_entry(g_swapchain_vtable, 22, reinterpret_cast<void*>(&hkPresent1), reinterpret_cast<void**>(&oPresent1));
-                g_hooks_installed.store(ok);
-            }
+
+    HWND dummy = CreateWindowExA(
+        0, "NovaDummyDX12", "Dummy",
+        WS_OVERLAPPEDWINDOW, 0, 0, 100, 100,
+        nullptr, nullptr, g_hInstance, nullptr
+    );
+
+    if (!dummy) {
+        UnregisterClassA("NovaDummyDX12", g_hInstance);
+        log_dx12("Hook installation failed: dummy window creation");
+        return false;
+    }
+
+    IDXGIFactory4* factory = nullptr;
+    ID3D12Device* dev = nullptr;
+    ID3D12CommandQueue* queue = nullptr;
+    IDXGISwapChain1* sc1 = nullptr;
+    IDXGISwapChain3* sc3 = nullptr;
+
+    bool execute_installed = false;
+    bool present_installed = false;
+    bool present1_installed = false;
+    bool ok = false;
+
+    // Clear any stale state before attempting installation.
+    g_hooks_installed.store(false);
+    oExecuteCommandLists = nullptr;
+    oPresent = nullptr;
+    oPresent1 = nullptr;
+    g_swapchain_vtable = nullptr;
+    g_cmdqueue_vtable = nullptr;
+
+    if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) {
+        log_dx12("Hook installation failed: CreateDXGIFactory1");
+        goto cleanup;
+    }
+
+    if (FAILED(D3D12CreateDevice(
+        nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&dev)))) {
+        log_dx12("Hook installation failed: D3D12CreateDevice");
+        goto cleanup;
+    }
+
+    {
+        D3D12_COMMAND_QUEUE_DESC qdesc = {};
+        qdesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+
+        if (FAILED(dev->CreateCommandQueue(
+            &qdesc, IID_PPV_ARGS(&queue)))) {
+            log_dx12("Hook installation failed: CreateCommandQueue");
+            goto cleanup;
         }
     }
-    if (sc3) sc3->Release(); if (sc1) sc1->Release(); if (queue) queue->Release(); if (dev) dev->Release(); if (factory) factory->Release();
-    DestroyWindow(dummy); UnregisterClassA("NovaDummyDX12", g_hInstance);
+
+    {
+        DXGI_SWAP_CHAIN_DESC1 sc_desc = {};
+        sc_desc.Width = 100;
+        sc_desc.Height = 100;
+        sc_desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        sc_desc.SampleDesc.Count = 1;
+        sc_desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+        sc_desc.BufferCount = 2;
+        sc_desc.Scaling = DXGI_SCALING_STRETCH;
+        sc_desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+        sc_desc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
+
+        if (FAILED(factory->CreateSwapChainForHwnd(
+            queue, dummy, &sc_desc, nullptr, nullptr, &sc1))) {
+            log_dx12("Hook installation failed: CreateSwapChainForHwnd");
+            goto cleanup;
+        }
+    }
+
+    if (FAILED(sc1->QueryInterface(IID_PPV_ARGS(&sc3)))) {
+        log_dx12("Hook installation failed: swapchain QueryInterface");
+        goto cleanup;
+    }
+
+    g_swapchain_vtable = *reinterpret_cast<void***>(sc3);
+    g_cmdqueue_vtable = *reinterpret_cast<void***>(queue);
+
+    // Install ExecuteCommandLists first.
+    execute_installed = patch_vtable_entry(
+        g_cmdqueue_vtable,
+        10,
+        reinterpret_cast<void*>(&hkExecuteCommandLists),
+        reinterpret_cast<void**>(&oExecuteCommandLists)
+    );
+
+    if (!execute_installed) {
+        log_dx12("Hook installation failed: ExecuteCommandLists");
+        goto rollback;
+    }
+
+    // Install Present.
+    present_installed = patch_vtable_entry(
+        g_swapchain_vtable,
+        8,
+        reinterpret_cast<void*>(&hkPresent),
+        reinterpret_cast<void**>(&oPresent)
+    );
+
+    if (!present_installed) {
+        log_dx12("Hook installation failed: Present");
+        goto rollback;
+    }
+
+    // Install Present1.
+    present1_installed = patch_vtable_entry(
+        g_swapchain_vtable,
+        22,
+        reinterpret_cast<void*>(&hkPresent1),
+        reinterpret_cast<void**>(&oPresent1)
+    );
+
+    if (!present1_installed) {
+        log_dx12("Hook installation failed: Present1");
+        goto rollback;
+    }
+
+    g_hooks_installed.store(true);
+    ok = true;
+    log_dx12("All three DX12 hooks installed successfully");
+    goto cleanup;
+
+rollback:
+    // Restore only hooks that were successfully installed.
+    if (present1_installed && oPresent1) {
+        patch_vtable_entry(
+            g_swapchain_vtable, 22,
+            reinterpret_cast<void*>(oPresent1), nullptr
+        );
+    }
+
+    if (present_installed && oPresent) {
+        patch_vtable_entry(
+            g_swapchain_vtable, 8,
+            reinterpret_cast<void*>(oPresent), nullptr
+        );
+    }
+
+    if (execute_installed && oExecuteCommandLists) {
+        patch_vtable_entry(
+            g_cmdqueue_vtable, 10,
+            reinterpret_cast<void*>(oExecuteCommandLists), nullptr
+        );
+    }
+
+    oPresent1 = nullptr;
+    oPresent = nullptr;
+    oExecuteCommandLists = nullptr;
+
+    g_swapchain_vtable = nullptr;
+    g_cmdqueue_vtable = nullptr;
+    g_hooks_installed.store(false);
+
+cleanup:
+    if (sc3) sc3->Release();
+    if (sc1) sc1->Release();
+    if (queue) queue->Release();
+    if (dev) dev->Release();
+    if (factory) factory->Release();
+
+    DestroyWindow(dummy);
+    UnregisterClassA("NovaDummyDX12", g_hInstance);
+
     return ok;
 }
-
 void remove_dx12_hooks() {
     if (g_hooks_installed.exchange(false)) {
         if (g_swapchain_vtable && oPresent) patch_vtable_entry(g_swapchain_vtable, 8, reinterpret_cast<void*>(oPresent), nullptr);
@@ -266,27 +502,92 @@ void init_worker() {
 
 void cleanup() {
     remove_dx12_hooks();
+
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    if (g_input) { g_input->detach(); delete g_input; g_input = nullptr; }
-    if (g_renderer) { g_renderer->shutdown(); delete g_renderer; g_renderer = nullptr; }
-    if (g_cmd_list) { g_cmd_list->Release(); g_cmd_list = nullptr; }
-    if (g_cmd_alloc) { g_cmd_alloc->Release(); g_cmd_alloc = nullptr; }
-    if (g_srv_heap) { g_srv_heap->Release(); g_srv_heap = nullptr; }
-    if (g_d3d_device) { g_d3d_device->Release(); g_d3d_device = nullptr; }
-    delete g_menu_renderer; g_menu_renderer = nullptr; delete g_menu_manager; g_menu_manager = nullptr;
-    delete g_root_menu; g_root_menu = nullptr; delete g_script_hook; g_script_hook = nullptr;
-    delete g_backend; g_backend = nullptr; delete g_registry; g_registry = nullptr;
+
+    // Wait for GPU work to finish.
+    if (g_frame_fence && g_cmd_queue && g_fence_value > 0 && g_fence_event) {
+        const UINT64 cleanup_fence_value = ++g_fence_value;
+
+        if (SUCCEEDED(g_cmd_queue->Signal(g_frame_fence, cleanup_fence_value))) {
+            if (SUCCEEDED(g_frame_fence->SetEventOnCompletion(
+                    cleanup_fence_value, g_fence_event))) {
+                WaitForSingleObject(g_fence_event, INFINITE);
+            }
+        }
+    }
+
+    if (g_input) {
+        g_input->detach();
+        delete g_input;
+        g_input = nullptr;
+    }
+
+    if (g_renderer) {
+        g_renderer->shutdown();
+        delete g_renderer;
+        g_renderer = nullptr;
+    }
+
+    if (g_cmd_list) {
+        g_cmd_list->Release();
+        g_cmd_list = nullptr;
+    }
+
+    if (g_cmd_alloc) {
+        g_cmd_alloc->Release();
+        g_cmd_alloc = nullptr;
+    }
+
+    if (g_srv_heap) {
+        g_srv_heap->Release();
+        g_srv_heap = nullptr;
+    }
+
+    if (g_frame_fence) {
+        g_frame_fence->Release();
+        g_frame_fence = nullptr;
+    }
+
+    if (g_fence_event) {
+        CloseHandle(g_fence_event);
+        g_fence_event = nullptr;
+    }
+
+    if (g_d3d_device) {
+        g_d3d_device->Release();
+        g_d3d_device = nullptr;
+    }
+
+    delete g_menu_renderer;
+    g_menu_renderer = nullptr;
+
+    delete g_menu_manager;
+    g_menu_manager = nullptr;
+
+    delete g_root_menu;
+    g_root_menu = nullptr;
+
+    delete g_script_hook;
+    g_script_hook = nullptr;
+
+    delete g_backend;
+    g_backend = nullptr;
+
+    delete g_registry;
+    g_registry = nullptr;
 }
 
 DWORD WINAPI worker_thread(LPVOID) {
     init_worker();
     while (g_running.load()) {
+
         if (GetAsyncKeyState(VK_END) & 0x8000) { g_running.store(false); break; }
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
+
     cleanup();
     FreeLibraryAndExitThread(g_hInstance, 0);
-    return 0;
 }
 
 } // namespace

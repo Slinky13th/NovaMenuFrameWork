@@ -55,21 +55,21 @@ static void stubInvokeFn(void* ret, std::uint64_t hash, const char* buffer, int3
 static void testBuilderConstruction() {
     resetStub();
     StubInvoker invoker;
-    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xTESTHASHULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0x7E570001ULL);
     CHECK(true); // Just construction.
 }
 
 static void testArgChaining() {
     resetStub();
     StubInvoker invoker;
-    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xCHAINHASHULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0x7E570002ULL);
 
     auto& ret = builder.arg(42).arg(3.14f);
     CHECK(&ret == &builder); // fluent chaining returns self
 
     builder.invoke<void>();
 
-    CHECK(g_stubLastCall.hash == 0xCHAINHASHULL);
+    CHECK(g_stubLastCall.hash == 0x7E570002ULL);
     CHECK(g_stubLastCall.argCount >= 2);
 
     int32_t readInt;
@@ -85,7 +85,7 @@ static void testBuilderEnqueueToRing() {
     nova::gta::NativeRingBuffer<64> rb;
     StubInvoker invoker;
 
-    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xENQHASHULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0x7E570003ULL);
     builder.arg(123).enqueue(rb);
 
     CHECK(rb.size() == 1);
@@ -93,7 +93,7 @@ static void testBuilderEnqueueToRing() {
     nova::gta::NativeCallSlot slot;
     bool got = rb.dequeue(&slot);
     CHECK(got);
-    CHECK(slot.hash == 0xENQHASHULL);
+    CHECK(slot.hash == 0x7E570003ULL);
     CHECK(slot.argumentCount >= sizeof(int32_t));
 
     int32_t val;
@@ -107,7 +107,7 @@ static void testBuilderEnqueueToRing() {
 static void testBuilderOverflowBuffer() {
     resetStub();
     StubInvoker invoker;
-    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xOVERFLOWULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0x7E570004ULL);
 
     for (int i = 0; i < 64; ++i) {
         builder.arg(static_cast<int32_t>(i));
@@ -117,7 +117,7 @@ static void testBuilderOverflowBuffer() {
 
     builder.invoke<void>();
 
-    CHECK(g_stubLastCall.hash == 0xOVERFLOWULL);
+    CHECK(g_stubLastCall.hash == 0x7E570004ULL);
     CHECK(g_stubLastCall.argCount <= 64); // 64 args fit, 65th doesn't
 
     int32_t lastVal;
@@ -128,12 +128,12 @@ static void testBuilderOverflowBuffer() {
 static void testBuilderVoidInvoke() {
     resetStub();
     StubInvoker invoker;
-    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0xVOIDHASHULL);
+    nova::gta::NativeCallBuilder builder(stubInvokeFn, 0x7E570005ULL);
     builder.arg(777);
 
     builder.invoke<void>();
 
-    CHECK(g_stubLastCall.hash == 0xVOIDHASHULL);
+    CHECK(g_stubLastCall.hash == 0x7E570005ULL);
 }
 
 static void testBuilderMultipleChains() {
@@ -141,14 +141,14 @@ static void testBuilderMultipleChains() {
     StubInvoker invoker;
 
     // First chain.
-    nova::gta::NativeCallBuilder b1(stubInvokeFn, 0xCHAIN1ULL);
+    nova::gta::NativeCallBuilder b1(stubInvokeFn, 0x7E570006ULL);
     b1.arg(1).arg(2).invoke<void>();
-    CHECK(g_stubLastCall.hash == 0xCHAIN1ULL);
+    CHECK(g_stubLastCall.hash == 0x7E570006ULL);
 
     // Second chain on same invoker — should overwrite.
-    nova::gta::NativeCallBuilder b2(stubInvokeFn, 0xCHAIN2ULL);
+    nova::gta::NativeCallBuilder b2(stubInvokeFn, 0x7E570009ULL);
     b2.arg(3).arg(4).invoke<void>();
-    CHECK(g_stubLastCall.hash == 0xCHAIN2ULL);
+    CHECK(g_stubLastCall.hash == 0x7E570009ULL);
 
     int32_t v1, v2;
     std::memcpy(&v1, g_stubLastCall.buffer, sizeof(v1));

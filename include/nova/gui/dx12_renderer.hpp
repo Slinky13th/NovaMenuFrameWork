@@ -11,7 +11,6 @@
 
 #include <d3d12.h>
 #include <dxgi1_4.h>
-#include <unordered_map>
 #include <windows.h>
 
 namespace nova::gui {
@@ -107,6 +106,9 @@ public:
 
 private:
     bool ready_ = false;
+    bool win32_initialized_ = false;
+    bool dx12_initialized_ = false;
+    bool owns_imgui_context_ = false;  // ADD
     void* window_handle_ = nullptr;
 
     // D3D12 resources (owned externally, not released by this class)
@@ -114,6 +116,7 @@ private:
     ID3D12Device* device_ = nullptr;
     ID3D12CommandQueue* command_queue_ = nullptr;
     ID3D12DescriptorHeap* srv_heap_ = nullptr;
+    ID3D12DescriptorHeap* rtv_heap_ = nullptr;  // ADD
     int num_frames_in_flight_ = 0;
 
     // Per-frame resources (back buffers)
@@ -121,21 +124,9 @@ private:
     ID3D12Resource* render_targets_[MAX_FRAMES_IN_FLIGHT] = {};
     D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle_heap_[MAX_FRAMES_IN_FLIGHT] = {};
 
-    // ImGui texture tracking — maps ImTextureID to our internal SRV GPU handle
-    struct TextureEntry {
-        void* texture = nullptr;  // original user pointer (for destroy)
-        D3D12_GPU_DESCRIPTOR_HANDLE gpu_srv = {};
-    };
-    std::unordered_map<ImTextureID, TextureEntry> textures_;
-
-    // Helper: allocate an SRV for a texture and return its GPU handle
-    D3D12_GPU_DESCRIPTOR_HANDLE create_srv(const void* data, int width, int height);
-    void destroy_srv(D3D12_GPU_DESCRIPTOR_HANDLE gpu_srv);
-
-    // Next free descriptor index in the shared SRV heap (per-instance)
-    UINT srv_descriptor_index_ = 0;
 };
 
 } // namespace nova::gui
+
 
 #endif // _WIN32

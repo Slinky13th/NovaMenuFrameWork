@@ -17,6 +17,8 @@
 #include <direct.h>
 #endif
 #include <sys/stat.h>
+#include <filesystem>
+#include <system_error>
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -34,12 +36,8 @@ static void ensure_dir(const std::string& path) {
 }
 
 static void remove_dir_recursive(const std::string& path) {
-    // Simple approach: remove all files then the directory.
-    struct stat st;
-    if (stat(path.c_str(), &st) != 0) return; // doesn't exist
-    // Use shell rmdir for safety (avoids deep recursion issues).
-    std::string cmd = "rm -rf \"" + path + "\"";
-    system(cmd.c_str());
+    std::error_code ec;
+    std::filesystem::remove_all(path, ec);
 }
 
 // Create a unique temp directory for each test group.

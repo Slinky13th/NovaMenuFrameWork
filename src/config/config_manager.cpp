@@ -194,7 +194,7 @@ void ConfigManager::merge_from_json(const JsonValue& json) {
         const auto& val = it.value();
 
         if (key == "config_version") {
-            config_version_ = std::max(val.as_int(kConfigVersion), kConfigVersion);
+            config_version_ = (std::max)(val.as_int(kConfigVersion), kConfigVersion);
             continue;
         }
 
@@ -216,7 +216,7 @@ void ConfigManager::merge_from_json(const JsonValue& json) {
                 break;
             }
             case JsonType::Float: {
-                const float new_val = val.as_float();
+                const float new_val = static_cast<float>(val.as_float());
                 if (float_vals_[key] != new_val) {
                     float_vals_[key] = new_val;
                     if (on_change_) on_change_(key);

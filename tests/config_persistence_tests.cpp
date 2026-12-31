@@ -25,6 +25,7 @@
 #include <direct.h>
 #endif
 #include <sys/stat.h>
+#include <filesystem>
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -42,14 +43,13 @@ static void ensure_dir(const std::string& path) {
 }
 
 static void remove_dir_recursive(const std::string& path) {
-    struct stat st;
-    if (stat(path.c_str(), &st) != 0) return;
-    std::string cmd = "rm -rf \"" + path + "\"";
-    system(cmd.c_str());
+    std::error_code ec;
+    std::filesystem::remove_all(path, ec);
 }
 
+// Create a unique temp directory for each test group.
 static std::string make_temp_dir(const std::string& name) {
-    std::string dir = "nova_config_test_cp_" + name + "_" + std::to_string(g_failures);
+    std::string dir = "nova_config_test_" + name + "_" + std::to_string(g_failures);
     ensure_dir(dir);
     return dir;
 }

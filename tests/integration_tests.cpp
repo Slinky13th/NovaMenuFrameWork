@@ -35,49 +35,20 @@
 #ifdef _WIN32
 #include <direct.h>
 #endif
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <unistd.h>
-#include <dirent.h>
-#include <cerrno>
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
 static void ensure_dir(const std::string& path) {
-    struct stat st;
-    if (stat(path.c_str(), &st) != 0) {
-#ifdef _WIN32
-        _mkdir(path.c_str());
-#else
-        mkdir(path.c_str(), 0755);
-#endif
-    }
+    std::error_code ec;
+    std::filesystem::create_directories(path, ec);
 }
 
 static void remove_dir_recursive(const std::string& path) {
-    DIR* d = opendir(path.c_str());
-    if (!d) return;
-    struct dirent* entry;
-    while ((entry = readdir(d)) != nullptr) {
-        std::string name = entry->d_name;
-        if (name == "." || name == "..") continue;
-        std::string full = path + "/" + name;
-#ifdef _WIN32
-        if (std::filesystem::is_directory(full)) {
-#else
-        if (entry->d_type == DT_DIR) {
-#endif
-            remove_dir_recursive(full);
-        } else {
-            remove(full.c_str());
-        }
-    }
-    closedir(d);
-    rmdir(path.c_str());
+    std::error_code ec;
+    std::filesystem::remove_all(path, ec);
 }
-
 static std::string make_temp_dir(const std::string& name) {
     std::string dir = "nova_config_test_int_" + name + "_" + std::to_string(g_failures);
     ensure_dir(dir);

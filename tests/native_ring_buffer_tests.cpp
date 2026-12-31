@@ -74,20 +74,20 @@ static void testNoArgsEnqueue() {
     nova::gta::NativeRingBuffer<64> rb;
 
     const uint8_t dummy = 0;
-    bool ok = rb.enqueue(0xNOARGSULL, &dummy, static_cast<std::int32_t>(1), static_cast<std::int32_t>(3));
+    bool ok = rb.enqueue(0x7E570007ULL, &dummy, static_cast<std::int32_t>(1), static_cast<std::int32_t>(3));
     CHECK(ok);
     CHECK(rb.size() == 1);
 
     // Enqueue with no args using zero-args overload.
-    bool ok2 = rb.enqueue(0xEMPTYULL);
+    bool ok2 = rb.enqueue(0x7E570008ULL);
     CHECK(ok2);
     CHECK(rb.size() == 2);
 
     nova::gta::NativeCallSlot slot;
     rb.dequeue(&slot);
-    CHECK(slot.hash == 0xNOARGSULL);
+    CHECK(slot.hash == 0x7E570007ULL);
     rb.dequeue(&slot);
-    CHECK(slot.hash == 0xEMPTYULL);
+    CHECK(slot.hash == 0x7E570008ULL);
     CHECK(slot.argumentCount == 0);
 }
 
@@ -153,14 +153,14 @@ static void testLargePayload() {
     alignas(8) char payload[500];
     std::memset(payload, 0xAA, sizeof(payload));
 
-    bool ok = rb.enqueue(0xBIGPAYLOADULL, payload, sizeof(payload), 0);
+    bool ok = rb.enqueue(0x7E57000AULL, payload, sizeof(payload), 0);
     CHECK(ok);
     CHECK(rb.size() == 1);
 
     nova::gta::NativeCallSlot slot{};
     bool got = rb.dequeue(&slot);
     CHECK(got);
-    CHECK(slot.hash == 0xBIGPAYLOADULL);
+    CHECK(slot.hash == 0x7E57000AULL);
     CHECK(slot.argumentCount == sizeof(payload));
     for (int i = 0; i < sizeof(payload); ++i) {
         CHECK(static_cast<unsigned char>(slot.arguments[i]) == 0xAA);

@@ -88,9 +88,11 @@ Dx12Renderer::~Dx12Renderer() { shutdown(); }
 // ---------------------------------------------------------------------------
 
 bool Dx12Renderer::init(void* window_handle) {
-    if (ready_) return true;
+    if (win32_initialized_) return true;
+    if (!window_handle) return false;
 
     window_handle_ = window_handle;
+
     if (!ImGui::GetCurrentContext()) {
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
@@ -98,12 +100,12 @@ bool Dx12Renderer::init(void* window_handle) {
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     }
 
-    // Initialise the Win32 platform backend first.
+    // Initialize the Win32 platform backend.
     if (!ImGui_ImplWin32_Init(window_handle)) {
         return false;
     }
 
-    ready_ = true;
+    win32_initialized_ = true;
     return true;
 }
 
@@ -117,12 +119,6 @@ void Dx12Renderer::shutdown() {
             render_targets_[i] = nullptr;
         }
     }
-
-    // Destroy tracked SRVs.
-    for (auto& [id, entry] : textures_) {
-        destroy_srv(entry.gpu_srv);
-    }
-    textures_.clear();
 
     // Shutdown the DX12 backend.
     ImGui_ImplDX12_Shutdown();
@@ -159,7 +155,6 @@ void Dx12Renderer::end_frame() {
 void Dx12Renderer::render() {
     ImGui::Render();
 }
-
 // ---------------------------------------------------------------------------
 // Draw primitives — all delegate to the native ImGui API directly.
 // The DX12 backend handles rasterisation automatically because we are using
@@ -200,195 +195,17 @@ void Dx12Renderer::draw_text(float x, float y, uint32_t color,
 // Texture management
 // ---------------------------------------------------------------------------
 
-D3D12_GPU_DESCRIPTOR_HANDLE Dx12Renderer::create_srv(const void* data, int width, int height) {
-    // Create a minimal 1x1 texture in memory.
-    const uint8_t pixel[4] = { 0xFF, 0xFF, 0xFF, 0xFF };
-
-    D3D12_RESOURCE_DESC textureDesc = {};
-    textureDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-    textureDesc.Alignment = 0;
-    textureDesc.Width = width;
-    textureDesc.Height = height;
-    textureDesc.DepthOrArraySize = 1;
-    textureDesc.MipLevels = 1;
-    textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-    textureDesc.SampleDesc.Count = 1;
-    textureDesc.SampleDesc.Quality = 0;
-    textureDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
-    textureDesc.Flags = D3D12_RESOURCE_FLAG_NONE;
-
-    CD3DX12_HEAP_PROPERTIES heapProps(D3D12_HEAP_TYPE_DEFAULT);
-    CD3DX12_RESOURCE_DESC resDesc(textureDesc);
-
-    ID3D12Resource* tex = nullptr;
-    const HRESULT hr = device_->CreateCommittedResource(
-        &heapProps,
-        D3D12_HEAP_FLAG_NONE,
-        &resDesc,
-        D3D12_RESOURCE_STATE_COPY_DEST,
-        nullptr, // pOptimizedClearValue
-        IID_PPV_ARGS(&tex));
-
-    if (FAILED(hr)) {
-        return {};
-    }
-
-    // Upload the texture data from CPU to GPU.
-    const SIZE_T uploadBufferSize = (((width * height * 4) + 255) & ~255);
-    CD3DX12_HEAP_PROPERTIES uploadHeapProps(D3D12_HEAP_TYPE_UPLOAD);
-    CD3DX12_RESOURCE_DESC uploadResDesc = CD3DX12_RESOURCE_DESC::Buffer(uploadBufferSize);
-
-    ID3D12Resource* uploadBuffer = nullptr;
-    const HRESULT upload_hr = device_->CreateCommittedResource(
-        &uploadHeapProps,
-        D3D12_HEAP_FLAG_NONE,
-        &uploadResDesc,
-        D3D12_RESOURCE_STATE_GENERIC_READ,
-        nullptr,
-        IID_PPV_ARGS(&uploadBuffer));
-
-    if (FAILED(upload_hr)) {
-        tex->Release();
-        return {};
-    }
-
-    // Map and copy the data.
-    void* mapped = nullptr;
-    D3D12_RANGE range = { 0, static_cast<SIZE_T>(uploadBufferSize) };
-    const HRESULT map_hr = uploadBuffer->Map(0, &range, &mapped);
-    if (SUCCEEDED(map_hr)) {
-        const uint8_t* src = static_cast<const uint8_t*>(data);
-        for (int y = 0; y < height; ++y) {
-            memcpy(static_cast<uint8_t*>(mapped) + y * uploadBufferSize / height,
-                   src + y * width * 4,
-                   static_cast<size_t>(width) * 4);
-        }
-        uploadBuffer->Unmap(0, nullptr);
-    }
-
-    // Issue the copy from upload buffer to the actual texture.
-    ID3D12GraphicsCommandList* cmd_list = nullptr;
-    device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT,
-                               nullptr, nullptr, IID_PPV_ARGS(&cmd_list));
-    if (cmd_list) {
-        CD3DX12_TEXTURE_COPY_LOCATION srcLoc(uploadBuffer, D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT);
-        CD3DX12_TEXTURE_COPY_LOCATION dstLoc(tex, 0u);
-
-        srcLoc.PlacedFootprint.Offset = 0;
-        srcLoc.PlacedFootprint.Footprint.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-        srcLoc.PlacedFootprint.Footprint.Width = static_cast<UINT>(width);
-        srcLoc.PlacedFootprint.Footprint.Height = static_cast<UINT>(height);
-        srcLoc.PlacedFootprint.Footprint.Depth = 1;
-        srcLoc.PlacedFootprint.Footprint.RowPitch = static_cast<UINT>(uploadBufferSize / height);
-
-        cmd_list->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, nullptr);
-        auto barrier = CD3DX12_RESOURCE_BARRIER::Transition(
-            tex, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-        cmd_list->ResourceBarrier(1, &barrier);
-
-        cmd_list->Close();
-
-        // Execute immediately on the command queue.
-        ID3D12CommandList* lists[] = { cmd_list };
-        command_queue_->ExecuteCommandLists(1, lists);
-
-        cmd_list->Release();
-    }
-
-    uploadBuffer->Release();
-
-    // Create an SRV for this texture in the shared descriptor heap.
-    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
-    srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-    srvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-    srvDesc.Texture2D.MipLevels = 1;
-    srvDesc.Texture2D.MostDetailedMip = 0;
-    srvDesc.Texture2D.ResourceMinLODClamp = 0.f;
-
-    D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle;
-    D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle;
-
-    if (srv_heap_) {
-        // Use the heap's CPU base.  Advance by one descriptor slot.
-        const UINT descSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-        static UINT next_cpu_index = 0;
-        // We need a persistent allocation — use the first N descriptors from srv_heap_.
-        // For simplicity, allocate one per texture using an offset.
-        // (In production you'd pool these.)
-
-        // Re-allocate each time for simplicity — the backend will handle it.
-        const D3D12_CPU_DESCRIPTOR_HANDLE base = srv_heap_->GetCPUDescriptorHandleForHeapStart();
-        cpuHandle = CD3DX12_CPU_DESCRIPTOR_HANDLE(base, next_cpu_index++, descSize);
-        gpuHandle = CD3DX12_GPU_DESCRIPTOR_HANDLE(base.ptr + static_cast<UINT64>(next_cpu_index - 1) * descSize);
-
-        device_->CreateShaderResourceView(tex, &srvDesc, cpuHandle);
-    } else {
-        // Fallback: create a temporary heap.
-        D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
-        heapDesc.NumDescriptors = 1;
-        heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-        heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-
-        ID3D12DescriptorHeap* temp_heap = nullptr;
-        device_->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&temp_heap));
-        cpuHandle = temp_heap->GetCPUDescriptorHandleForHeapStart();
-        gpuHandle = CD3DX12_GPU_DESCRIPTOR_HANDLE(cpuHandle.ptr);
-
-        device_->CreateShaderResourceView(tex, &srvDesc, cpuHandle);
-        temp_heap->Release();
-    }
-
-    tex->Release();
-
-    return gpuHandle;
+void* Dx12Renderer::create_texture(const void*, int, int) {
+    return nullptr;
 }
 
-void Dx12Renderer::destroy_srv(D3D12_GPU_DESCRIPTOR_HANDLE gpu_srv) {
-    if (!gpu_srv.ptr || !srv_heap_) return;
-    // We don't have the CPU handle stored, but the heap retains it until
-    // ImGui_ImplDX12_Shutdown.  For a clean shutdown we can skip individual
-    // destruction — DX12 will clean up on Shutdown.
+void Dx12Renderer::destroy_texture(void*) {
 }
 
-void* Dx12Renderer::create_texture(const void* data, int width, int height) {
-    if (!device_) return nullptr;
-
-    const D3D12_GPU_DESCRIPTOR_HANDLE gpu_srv = create_srv(data, width, height);
-    if (gpu_srv.ptr == 0) return nullptr;
-
-    ImTextureID tex_id = reinterpret_cast<ImTextureID>(gpu_srv.ptr);
-
-    TextureEntry entry;
-    entry.texture = const_cast<void*>(data); // user data pointer (for destroy tracking)
-    entry.gpu_srv = gpu_srv;
-    textures_[tex_id] = entry;
-
-    return reinterpret_cast<void*>(static_cast<uintptr_t>(tex_id));
+void Dx12Renderer::draw_texture(
+    void*, float, float, float, float,
+    float, float, float, float, uint32_t) {
 }
-
-void Dx12Renderer::destroy_texture(void* texture) {
-    if (!texture) return;
-
-    const ImTextureID tex_id = static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(texture));
-    const auto it = textures_.find(tex_id);
-    if (it != textures_.end()) {
-        destroy_srv(it->second.gpu_srv);
-        textures_.erase(it);
-    }
-}
-
-void Dx12Renderer::draw_texture(void* texture, float x, float y, float w, float h,
-                                float u0, float v0, float u1, float v1,
-                                uint32_t tint_color) {
-    if (!texture) return;
-    ImGui::GetBackgroundDrawList()->AddImage(
-        static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(texture)),
-        ImVec2(x, y), ImVec2(x + w, y + h),
-        ImVec2(u0, v0), ImVec2(u1, v1),
-        tint_color);
-}
-
 // ---------------------------------------------------------------------------
 // DX12-specific helpers
 // ---------------------------------------------------------------------------
@@ -477,8 +294,6 @@ void Dx12Renderer::renderFrame(ID3D12GraphicsCommandList* command_list) {
         render_targets_[idx], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
     command_list->ResourceBarrier(1, &barrier);
     command_list->OMSetRenderTargets(1, &rtv_handle_heap_[idx], FALSE, nullptr);
-
-    ImGui::Render();
     ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), command_list);
 
     barrier = CD3DX12_RESOURCE_BARRIER::Transition(
