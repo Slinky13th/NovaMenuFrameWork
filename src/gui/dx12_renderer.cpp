@@ -77,7 +77,7 @@ struct CD3DX12_RESOURCE_BARRIER {
 namespace nova::gui {
 
 // ---------------------------------------------------------------------------
-// Dx12Renderer — constructor / destructor
+// Dx12Renderer â€” constructor / destructor
 // ---------------------------------------------------------------------------
 
 Dx12Renderer::Dx12Renderer() = default;
@@ -88,20 +88,23 @@ Dx12Renderer::~Dx12Renderer() { shutdown(); }
 // ---------------------------------------------------------------------------
 
 bool Dx12Renderer::init(void* window_handle) {
-    if (win32_initialized_) return true;
-    if (!window_handle) return false;
+    if (!window_handle) {
+        return false;
+    }
+    if (win32_initialized_) {
+        return window_handle_ == window_handle;
+    }
 
     window_handle_ = window_handle;
 
     if (!ImGui::GetCurrentContext()) {
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
-        ImGuiIO& io = ImGui::GetIO();
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+        owns_imgui_context_ = true;
     }
 
-    // Initialize the Win32 platform backend.
-    if (!ImGui_ImplWin32_Init(window_handle)) {
+    if (!ImGui_ImplWin32_Init(window_handle_)) {
+        shutdown();
         return false;
     }
 
@@ -109,27 +112,201 @@ bool Dx12Renderer::init(void* window_handle) {
     return true;
 }
 
-void Dx12Renderer::shutdown() {
-    if (!ready_) return;
+bool Dx12Renderer::initFromSwapChain(
+    IDXGISwapChain3* swap_chain,
+    ID3D12Device* device,
+    ID3D12CommandQueue* command_queue,
+    int num_frames_in_flight,
+    DXGI_FORMAT rtv_format,
+    DXGI_FORMAT dsv_format,
+    ID3D12DescriptorHeap* srv_heap)
+{
+    if (!swap_chain || !device || !command_queue || !srv_heap ||
+        num_frames_in_flight <= 0 ||
+        num_frames_in_flight > MAX_FRAMES_IN_FLIGHT ||
+        !win32_initialized_ || dx12_initialized_) {
+        return false;
+    }
 
-    // Release per-frame render targets.
+    swap_chain_ = swap_chain;
+    device_ = device;
+    command_queue_ = command_queue;
+    srv_heap_ = srv_heap;
+    num_frames_in_flight_ = num_frames_in_flight;
+
+    srv_descriptor_next_index_ = 0;
+    srv_descriptor_capacity_ = srv_heap_->GetDesc().NumDescriptors;
+
+    if (srv_descriptor_capacity_ == 0) {
+        shutdown();
+        return false;
+    }
+
+    // Create the RTV descriptor heap.
+    D3D12_DESCRIPTOR_HEAP_DESC rtv_desc = {};
+    rtv_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+    rtv_desc.NumDescriptors = num_frames_in_flight_;
+    rtv_desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+
+    if (FAILED(device_->CreateDescriptorHeap(
+            &rtv_desc, IID_PPV_ARGS(&rtv_heap_)))) {
+        shutdown();
+        return false;
+    }
+
+    if (FAILED(device_->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence_)))) {
+        shutdown();
+        return false;
+    }
+
+    fence_event_ = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+    if (!fence_event_) {
+        shutdown();
+        return false;
+    }
+
+    UINT rtv_increment =
+        device_->GetDescriptorHandleIncrementSize(
+            D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle =
+        rtv_heap_->GetCPUDescriptorHandleForHeapStart();
+
+    for (int i = 0; i < num_frames_in_flight_; ++i) {
+        if (FAILED(swap_chain_->GetBuffer(
+                i, IID_PPV_ARGS(&render_targets_[i])))) {
+            shutdown();
+            return false;
+        }
+
+        device_->CreateRenderTargetView(
+            render_targets_[i], nullptr, rtv_handle);
+
+        rtv_handle_heap_[i] = rtv_handle;
+        rtv_handle.ptr += rtv_increment;
+    }
+
+    ImGui_ImplDX12_InitInfo init_info = {};
+    init_info.Device = device_;
+    init_info.CommandQueue = command_queue_;
+    init_info.NumFramesInFlight = num_frames_in_flight_;
+    init_info.RTVFormat = rtv_format;
+    init_info.DSVFormat = dsv_format;
+    init_info.SrvDescriptorHeap = srv_heap_;
+    init_info.UserData = this;
+
+    init_info.SrvDescriptorAllocFn =
+        [](ImGui_ImplDX12_InitInfo* info,
+           D3D12_CPU_DESCRIPTOR_HANDLE* out_cpu,
+           D3D12_GPU_DESCRIPTOR_HANDLE* out_gpu)
+    {
+        auto* self = static_cast<Dx12Renderer*>(info->UserData);
+
+        if (!self || !out_cpu || !out_gpu ||
+            self->srv_descriptor_next_index_ >=
+                self->srv_descriptor_capacity_) {
+            return;
+        }
+
+        UINT index = self->srv_descriptor_next_index_++;
+
+        UINT increment =
+            self->device_->GetDescriptorHandleIncrementSize(
+                D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+
+        D3D12_CPU_DESCRIPTOR_HANDLE cpu =
+            self->srv_heap_->GetCPUDescriptorHandleForHeapStart();
+
+        D3D12_GPU_DESCRIPTOR_HANDLE gpu =
+            self->srv_heap_->GetGPUDescriptorHandleForHeapStart();
+
+        cpu.ptr += static_cast<SIZE_T>(index) * increment;
+        gpu.ptr += static_cast<UINT64>(index) * increment;
+
+        *out_cpu = cpu;
+        *out_gpu = gpu;
+    };
+
+    init_info.SrvDescriptorFreeFn =
+        [](ImGui_ImplDX12_InitInfo*,
+           D3D12_CPU_DESCRIPTOR_HANDLE,
+           D3D12_GPU_DESCRIPTOR_HANDLE)
+    {
+        // The application owns the descriptor heap.
+        // Descriptors are reclaimed when the renderer shuts down.
+    };
+
+    if (!ImGui_ImplDX12_Init(&init_info)) {
+        shutdown();
+        return false;
+    }
+
+    dx12_initialized_ = true;
+    ready_ = true;
+
+    return true;
+}
+
+void Dx12Renderer::waitForGpu() {
+    if (!command_queue_ || !fence_ || !fence_event_) {
+        return;
+    }
+
+    const UINT64 current_fence = ++fence_value_;
+    if (SUCCEEDED(command_queue_->Signal(fence_, current_fence))) {
+        if (fence_->GetCompletedValue() < current_fence) {
+            fence_->SetEventOnCompletion(current_fence, fence_event_);
+            WaitForSingleObject(fence_event_, INFINITE);
+        }
+    }
+}
+
+void Dx12Renderer::shutdown() {
+    waitForGpu();
+    ready_ = false;
+
+    if (dx12_initialized_) {
+        ImGui_ImplDX12_Shutdown();
+        dx12_initialized_ = false;
+    }
+
+    if (win32_initialized_) {
+        ImGui_ImplWin32_Shutdown();
+        win32_initialized_ = false;
+    }
+
     for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i) {
         if (render_targets_[i]) {
             render_targets_[i]->Release();
             render_targets_[i] = nullptr;
         }
+
+        rtv_handle_heap_[i] = {};
     }
 
-    // Shutdown the DX12 backend.
-    ImGui_ImplDX12_Shutdown();
-    ImGui_ImplWin32_Shutdown();
+    if (rtv_heap_) {
+        rtv_heap_->Release();
+        rtv_heap_ = nullptr;
+    }
+
+    if (fence_) { fence_->Release(); fence_ = nullptr; }
+    if (fence_event_) { CloseHandle(fence_event_); fence_event_ = nullptr; }
+
+    if (owns_imgui_context_ && ImGui::GetCurrentContext()) {
+        ImGui::DestroyContext();
+    }
+
+    owns_imgui_context_ = false;
 
     swap_chain_ = nullptr;
     device_ = nullptr;
     command_queue_ = nullptr;
     srv_heap_ = nullptr;
+
+    window_handle_ = nullptr;
     num_frames_in_flight_ = 0;
-    ready_ = false;
+    srv_descriptor_next_index_ = 0;
+    srv_descriptor_capacity_ = 0;
 }
 
 void Dx12Renderer::reset() {
@@ -156,7 +333,7 @@ void Dx12Renderer::render() {
     ImGui::Render();
 }
 // ---------------------------------------------------------------------------
-// Draw primitives — all delegate to the native ImGui API directly.
+// Draw primitives â€” all delegate to the native ImGui API directly.
 // The DX12 backend handles rasterisation automatically because we are using
 // the Dear ImGui rendering pipeline (ImGui_ImplDX12_RenderDrawData).
 // ---------------------------------------------------------------------------
@@ -210,81 +387,6 @@ void Dx12Renderer::draw_texture(
 // DX12-specific helpers
 // ---------------------------------------------------------------------------
 
-bool Dx12Renderer::initFromSwapChain(
-    IDXGISwapChain3* swap_chain,
-    ID3D12Device* device,
-    ID3D12CommandQueue* command_queue,
-    int num_frames_in_flight,
-    DXGI_FORMAT rtv_format,
-    DXGI_FORMAT dsv_format,
-    ID3D12DescriptorHeap* srv_heap) {
-
-    if (!swap_chain || !device || !command_queue) return false;
-
-    swap_chain_ = swap_chain;
-    device_ = device;
-    command_queue_ = command_queue;
-    srv_heap_ = srv_heap;
-    num_frames_in_flight_ = num_frames_in_flight;
-
-    // Create RTV descriptor heap for render targets.
-    D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
-    rtvHeapDesc.NumDescriptors = num_frames_in_flight;
-    rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-    rtvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-
-    ID3D12DescriptorHeap* rtv_heap = nullptr;
-    const HRESULT hr = device_->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&rtv_heap));
-    if (FAILED(hr)) {
-        return false;
-    }
-
-    // Create render target views for each back buffer.
-    D3D12_CPU_DESCRIPTOR_HANDLE handle = rtv_heap->GetCPUDescriptorHandleForHeapStart();
-    const UINT descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-
-    for (int i = 0; i < num_frames_in_flight; ++i) {
-        render_targets_[i] = nullptr;
-        swap_chain_->GetBuffer(i, IID_PPV_ARGS(&render_targets_[i]));
-        device_->CreateRenderTargetView(render_targets_[i], nullptr, handle);
-        rtv_handle_heap_[i] = handle;
-        handle = CD3DX12_CPU_DESCRIPTOR_HANDLE(handle, 1, descriptorSize);
-    }
-
-    static ID3D12DescriptorHeap* s_persistent_rtv_heap = nullptr;
-    if (s_persistent_rtv_heap) s_persistent_rtv_heap->Release();
-    s_persistent_rtv_heap = rtv_heap;
-
-    ImGui_ImplDX12_InitInfo init_info = {};
-    init_info.Device = device_;
-    init_info.CommandQueue = command_queue_;
-    init_info.NumFramesInFlight = num_frames_in_flight;
-    init_info.RTVFormat = rtv_format;
-    init_info.DSVFormat = dsv_format;
-    init_info.SrvDescriptorHeap = srv_heap;
-    init_info.UserData = srv_heap;
-    init_info.SrvDescriptorAllocFn = [](ImGui_ImplDX12_InitInfo* info, D3D12_CPU_DESCRIPTOR_HANDLE* out_cpu, D3D12_GPU_DESCRIPTOR_HANDLE* out_gpu) {
-        auto* heap = static_cast<ID3D12DescriptorHeap*>(info->UserData);
-        static UINT next_idx = 0;
-        const UINT inc = info->Device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-        D3D12_CPU_DESCRIPTOR_HANDLE cpu = heap->GetCPUDescriptorHandleForHeapStart();
-        D3D12_GPU_DESCRIPTOR_HANDLE gpu = heap->GetGPUDescriptorHandleForHeapStart();
-        cpu.ptr += static_cast<SIZE_T>(next_idx) * inc;
-        gpu.ptr += static_cast<UINT64>(next_idx) * inc;
-        ++next_idx;
-        *out_cpu = cpu;
-        *out_gpu = gpu;
-    };
-    init_info.SrvDescriptorFreeFn = [](ImGui_ImplDX12_InitInfo*, D3D12_CPU_DESCRIPTOR_HANDLE, D3D12_GPU_DESCRIPTOR_HANDLE) {};
-
-    if (!ImGui_ImplDX12_Init(&init_info)) {
-        return false;
-    }
-
-    ready_ = true;
-    return true;
-}
-
 void Dx12Renderer::renderFrame(ID3D12GraphicsCommandList* command_list) {
     if (!swap_chain_ || !command_list) return;
     UINT idx = swap_chain_->GetCurrentBackBufferIndex();
@@ -294,6 +396,8 @@ void Dx12Renderer::renderFrame(ID3D12GraphicsCommandList* command_list) {
         render_targets_[idx], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
     command_list->ResourceBarrier(1, &barrier);
     command_list->OMSetRenderTargets(1, &rtv_handle_heap_[idx], FALSE, nullptr);
+    ID3D12DescriptorHeap* heaps[] = { srv_heap_ };
+    command_list->SetDescriptorHeaps(1, heaps);
     ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), command_list);
 
     barrier = CD3DX12_RESOURCE_BARRIER::Transition(
@@ -302,46 +406,31 @@ void Dx12Renderer::renderFrame(ID3D12GraphicsCommandList* command_list) {
 }
 
 void Dx12Renderer::onResize(int width, int height) {
-    // Release current back buffers.
+    if (!swap_chain_ || !device_ || !rtv_heap_ || width <= 0 || height <= 0) return;
+    waitForGpu();
+
     for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i) {
         if (render_targets_[i]) {
             render_targets_[i]->Release();
             render_targets_[i] = nullptr;
         }
+        rtv_handle_heap_[i] = {};
     }
 
-    // Resize the swap chain.
-    const HRESULT hr = swap_chain_->ResizeBuffers(
-        num_frames_in_flight_, width, height,
-        DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH);
+    if (FAILED(swap_chain_->ResizeBuffers(num_frames_in_flight_, width, height, DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH))) return;
 
-    if (FAILED(hr)) return;
-
-    // Recreate RTVs for the new back buffers.
-    D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
-    rtvHeapDesc.NumDescriptors = num_frames_in_flight_;
-    rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-    rtvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-
-    ID3D12DescriptorHeap* rtv_heap = nullptr;
-    const HRESULT create_hr = device_->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&rtv_heap));
-    if (FAILED(create_hr)) return;
-
-    D3D12_CPU_DESCRIPTOR_HANDLE handle = rtv_heap->GetCPUDescriptorHandleForHeapStart();
+    D3D12_CPU_DESCRIPTOR_HANDLE handle = rtv_heap_->GetCPUDescriptorHandleForHeapStart();
     const UINT descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
     for (int i = 0; i < num_frames_in_flight_; ++i) {
-        swap_chain_->GetBuffer(i, IID_PPV_ARGS(&render_targets_[i]));
-        device_->CreateRenderTargetView(render_targets_[i], nullptr, handle);
-        rtv_handle_heap_[i] = handle;
+        if (SUCCEEDED(swap_chain_->GetBuffer(i, IID_PPV_ARGS(&render_targets_[i])))) {
+            device_->CreateRenderTargetView(render_targets_[i], nullptr, handle);
+            rtv_handle_heap_[i] = handle;
+        }
         handle = CD3DX12_CPU_DESCRIPTOR_HANDLE(handle, 1, descriptorSize);
     }
 
-    rtv_heap->Release();
-
-    // Notify ImGui of the new viewport size.
-    ImGuiIO& io = ImGui::GetIO();
-    io.DisplaySize = ImVec2(static_cast<float>(width), static_cast<float>(height));
+    ImGui::GetIO().DisplaySize = ImVec2(static_cast<float>(width), static_cast<float>(height));
 }
 
 void Dx12Renderer::present() {
@@ -351,3 +440,4 @@ void Dx12Renderer::present() {
 } // namespace nova::gui
 
 #endif // _WIN32
+

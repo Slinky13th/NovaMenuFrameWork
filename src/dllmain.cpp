@@ -185,28 +185,81 @@ if (!g_renderer) {
 
     g_fence_event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
 
-    if (!g_fence_event) {
-        log_dx12("DX12 initialization failed: CreateEventW");
-        return;
-    }
-                g_cmd_list->Close();
-                g_renderer = new nova::gui::Dx12Renderer();
-                g_renderer->init(reinterpret_cast<void*>(g_game_hwnd));
-                g_renderer->initFromSwapChain(swap_chain, g_d3d_device, g_cmd_queue,
-                    static_cast<int>(sc_desc.BufferCount), sc_desc.BufferDesc.Format, DXGI_FORMAT_D32_FLOAT, g_srv_heap);
-                nova::gui::MenuRenderer::setupDarkTheme();
-                nova::gui::loadCustomFonts(ImGui::GetIO(), 17.0f);
-                g_input = new nova::Win32Input();
-                g_input->attach(g_game_hwnd);
-                g_input->setMenuVisible(g_menu_open.load());
-                build_ingame_menu();
-                g_menu_renderer = new nova::gui::MenuRenderer();
-                g_menu_renderer->setMenuManager(g_menu_manager);
-                g_menu_renderer->bindOnlineErrorNotifications();
-                g_script_hook = new nova::gta::ScriptThreadHook();
-                g_script_hook->setTickCallback([](std::uint64_t) { if (g_backend) g_backend->drainScriptQueue(); });
-                log_dx12("Dx12Renderer + MenuRenderer initialized on swap chain");
-            }
+if (!g_fence_event) {
+    log_dx12("DX12 initialization failed: CreateEventW");
+    return;
+}
+
+if (!g_cmd_list) {
+    log_dx12("DX12 initialization failed: command list is null");
+    return;
+}
+
+if (FAILED(g_cmd_list->Close())) {
+    log_dx12("DX12 initialization failed: command list Close");
+    return;
+}
+
+g_renderer = new nova::gui::Dx12Renderer();
+
+if (!g_renderer->init(reinterpret_cast<void*>(g_game_hwnd))) {
+    log_dx12("ERROR: Win32 renderer initialization failed");
+    delete g_renderer;
+    g_renderer = nullptr;
+    return;
+}
+
+// Initialize the DX12 renderer using the captured swap chain.
+const int frame_count = static_cast<int>(sc_desc.BufferCount);
+
+if (frame_count <= 0 || frame_count > 3) {
+    log_dx12("ERROR: Unsupported DX12 swap chain buffer count");
+    delete g_renderer;
+    g_renderer = nullptr;
+    return;
+}
+
+if (!g_renderer->initFromSwapChain(
+        swap_chain,
+        g_d3d_device,
+        g_cmd_queue,
+        frame_count,
+        sc_desc.BufferDesc.Format,
+        DXGI_FORMAT_UNKNOWN,
+        g_srv_heap)) {
+    log_dx12("ERROR: Dx12Renderer DX12 initialization failed");
+    delete g_renderer;
+    g_renderer = nullptr;
+    return;
+}
+
+log_dx12("DX12 renderer backend initialized successfully");
+
+nova::gui::MenuRenderer::setupDarkTheme();
+nova::gui::loadCustomFonts(ImGui::GetIO(), 17.0f);
+
+g_input = new nova::Win32Input();
+g_input->attach(g_game_hwnd);
+g_input->setMenuVisible(g_menu_open.load());
+
+build_ingame_menu();
+
+g_menu_renderer = new nova::gui::MenuRenderer();
+g_menu_renderer->setMenuManager(g_menu_manager);
+g_menu_renderer->bindOnlineErrorNotifications();
+
+g_script_hook = new nova::gta::ScriptThreadHook();
+
+g_script_hook->setTickCallback(
+    [](std::uint64_t) {
+        if (g_backend) {
+            g_backend->drainScriptQueue();
+        }
+    });
+
+log_dx12("Dx12Renderer + MenuRenderer initialized on swap chain");
+
+		}
         }
     }
     static bool s_prev_toggle = false;
@@ -524,10 +577,10 @@ void cleanup() {
     }
 
     if (g_renderer) {
-        g_renderer->shutdown();
-        delete g_renderer;
-        g_renderer = nullptr;
-    }
+    g_renderer->shutdown();
+    delete g_renderer;
+    g_renderer = nullptr;
+}
 
     if (g_cmd_list) {
         g_cmd_list->Release();

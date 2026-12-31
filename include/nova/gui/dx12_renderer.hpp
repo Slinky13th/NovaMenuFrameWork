@@ -9,14 +9,20 @@
 
 #ifdef _WIN32
 
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #include <d3d12.h>
 #include <dxgi1_4.h>
-#include <windows.h>
 
 namespace nova::gui {
 
 // ---------------------------------------------------------------------------
-// Dx12Renderer — DirectX 12 backend for nova::gui::IRenderer
+// Dx12Renderer â€” DirectX 12 backend for nova::gui::IRenderer
 // ---------------------------------------------------------------------------
 //
 // Uses ImGui_ImplWin32 as the platform backend and ImGui_ImplDX12 as the
@@ -86,7 +92,7 @@ public:
         ID3D12DescriptorHeap* srv_heap);
 
     /**
-     * @brief Render a single frame — calls ImGui_ImplDX12_RenderDrawData.
+     * @brief Render a single frame â€” calls ImGui_ImplDX12_RenderDrawData.
      *
      * Must be called from inside a command-list close / execute sequence.
      * The caller is responsible for beginning/ending the render pass and
@@ -97,7 +103,7 @@ public:
     void renderFrame(ID3D12GraphicsCommandList* command_list);
 
     /**
-     * @brief Handle window resize — present and re-create swap-chain buffers.
+     * @brief Handle window resize â€” present and re-create swap-chain buffers.
      *
      * @param width  New client width in pixels.
      * @param height New client height in pixels.
@@ -112,21 +118,32 @@ private:
     void* window_handle_ = nullptr;
 
     // D3D12 resources (owned externally, not released by this class)
-    IDXGISwapChain3* swap_chain_ = nullptr;
-    ID3D12Device* device_ = nullptr;
-    ID3D12CommandQueue* command_queue_ = nullptr;
-    ID3D12DescriptorHeap* srv_heap_ = nullptr;
-    ID3D12DescriptorHeap* rtv_heap_ = nullptr;  // ADD
-    int num_frames_in_flight_ = 0;
+IDXGISwapChain3* swap_chain_ = nullptr;
+ID3D12Device* device_ = nullptr;
+ID3D12CommandQueue* command_queue_ = nullptr;
+ID3D12DescriptorHeap* srv_heap_ = nullptr;
 
-    // Per-frame resources (back buffers)
-    static constexpr int MAX_FRAMES_IN_FLIGHT = 3;
-    ID3D12Resource* render_targets_[MAX_FRAMES_IN_FLIGHT] = {};
-    D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle_heap_[MAX_FRAMES_IN_FLIGHT] = {};
+// Owned by this renderer.
+ID3D12DescriptorHeap* rtv_heap_ = nullptr;
+ID3D12Fence* fence_ = nullptr;
+HANDLE fence_event_ = nullptr;
+UINT64 fence_value_ = 0;
 
+void waitForGpu();
+
+UINT srv_descriptor_next_index_ = 0;
+UINT srv_descriptor_capacity_ = 0;
+
+int num_frames_in_flight_ = 0;
+
+// Per-frame resources.
+static constexpr int MAX_FRAMES_IN_FLIGHT = 3;
+ID3D12Resource* render_targets_[MAX_FRAMES_IN_FLIGHT] = {};
+D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle_heap_[MAX_FRAMES_IN_FLIGHT] = {};
 };
 
 } // namespace nova::gui
 
 
 #endif // _WIN32
+
