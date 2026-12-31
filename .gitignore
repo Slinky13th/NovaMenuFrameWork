@@ -20,3 +20,27 @@ build_win64/
 build_asan/
 imgui.ini
 build_win64/
+
+# Windows build artifacts
+build_win/
+build_win64/
+build_asan/
+
+# Generated test directories
+nova_config_test_*/
+
+# Backup files
+*.bak
+*.bak2
+*.backup*
+
+# Temporary build and review files
+build_errors.txt
+build_log.txt
+dllmain_review.txt
+
+# Visual Studio
+.vs/
+x64/
+Debug/
+Release/
