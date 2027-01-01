@@ -44,3 +44,5 @@ dllmain_review.txt
 x64/
 Debug/
 Release/
+
+/build_sync/
