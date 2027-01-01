@@ -156,8 +156,8 @@ void build_ingame_menu() {
 
                 nova::Choice* vehicleClassChoice = nullptr;
                 nova::Choice* vehicleModelChoice = nullptr;
-                nova::features::Option* vehicleClassOption = nullptr;
-                nova::features::Option* vehicleModelOption = nullptr;
+                nova::features::FeatureOption* vehicleClassOption = nullptr;
+                nova::features::FeatureOption* vehicleModelOption = nullptr;
 
                 for (auto& opt : feat->options()) {
                     if (opt.kind() == nova::features::OptionKind::IntRange) {

@@ -40,8 +40,8 @@ public:
     void setValue(bool v) { value_ = v; markDirty(); }
     void toggle() { setValue(!value_); }
     void activate() override {
-        if (action_) action_();
         toggle();
+        if (action_) action_();
     }
 private:
     bool value_;

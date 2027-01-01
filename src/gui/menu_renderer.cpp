@@ -1008,11 +1008,7 @@ bool MenuRenderer::draw() {
                         auto* toggle = static_cast<const Toggle*>(item);
                         bool val = const_cast<Toggle*>(toggle)->value();
 
-                        // Sync with MenuState for persistent card control state.
-                        if (vi.catIdx >= 0) {
-                            bool& msVal = getToggleRef(menu_state_, vi.catIdx, vi.localIdx);
-                            if (msVal != val) { const_cast<Toggle*>(toggle)->setValue(msVal); val = msVal; }
-                        }
+
 
                         ImVec2 ctrlPos(cardX + CARD_PAD, bodyY);
 
@@ -1070,9 +1066,7 @@ bool MenuRenderer::draw() {
                         bool hit = (mouse.x >= trackX && mouse.x <= trackX + 52.0f &&
                                     mouse.y >= ctrlPos.y + 18.0f && mouse.y <= ctrlPos.y + 46.0f);
                         if (hit && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-                            bool newVal = !val;
-                            const_cast<Toggle*>(toggle)->setValue(newVal);
-                            if (vi.catIdx >= 0) getToggleRef(menu_state_, vi.catIdx, vi.localIdx) = newVal;
+                            const_cast<Toggle*>(toggle)->activate();
                         }
 
                         // Hover tooltip
