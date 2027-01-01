@@ -23,24 +23,23 @@ DWORD find_pid(const char* exe_name) {
 }
 
 int main() {
-    char dll_path[MAX_PATH] = "C:\\NovaMenu\\libNovaMenu.dll";
+    char dll_path[MAX_PATH] = "C:\\NovaMenu\\NovaMenu.dll";
     char exe_path[MAX_PATH]{};
     if (GetModuleFileNameA(nullptr, exe_path, MAX_PATH) > 0) {
         char* last_slash = std::strrchr(exe_path, '\\');
         if (last_slash) {
             *(last_slash + 1) = '\0';
             char local_dll[MAX_PATH]{};
-            std::snprintf(local_dll, sizeof(local_dll), "%slibNovaMenu.dll", exe_path);
+            std::snprintf(local_dll, sizeof(local_dll), "%sNovaMenu.dll", exe_path);
             if (GetFileAttributesA(local_dll) != INVALID_FILE_ATTRIBUTES) {
-                std::strncpy(dll_path, local_dll, sizeof(dll_path) - 1);
-                dll_path[sizeof(dll_path) - 1] = '\0';
+                strcpy_s(dll_path, sizeof(dll_path), local_dll);
             }
         }
     }
 
     if (GetFileAttributesA(dll_path) == INVALID_FILE_ATTRIBUTES) {
         std::printf("[!] DLL not found at: %s\n", dll_path);
-        std::printf("    Keep libNovaMenu.dll in the same folder as NovaInjector.exe.\n");
+        std::printf("    Keep NovaMenu.dll in the same folder as NovaInjector.exe.\n");
         std::getchar();
         return 1;
     }

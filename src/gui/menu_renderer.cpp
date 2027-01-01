@@ -22,9 +22,50 @@
 #include "imgui.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstring>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+#endif
 
+
+#ifdef _WIN32
+namespace {
+void nova_menu_diag(const char* message) {
+    const char* local_app_data = std::getenv("LOCALAPPDATA");
+    if (!local_app_data || !*local_app_data) {
+        OutputDebugStringA(message);
+        return;
+    }
+
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path dir = fs::path(local_app_data) / "NovaMenu";
+    fs::create_directories(dir, ec);
+    if (ec) {
+        OutputDebugStringA(message);
+        return;
+    }
+
+    std::ofstream file(dir / "novamenu_dx12.log", std::ios::app);
+    if (file.is_open()) file << "[MENU] " << message << "\n";
+    else OutputDebugStringA(message);
+}
+}
+#define NOVA_MENU_DIAG(message) nova_menu_diag(message)
+#else
+#define NOVA_MENU_DIAG(message) ((void)0)
+#endif
 namespace nova::gui {
 
 // ---------------------------------------------------------------------------
@@ -165,6 +206,9 @@ static void setNumericRef(MenuState& ms, int catIdx, int idx, float val);
 
 // ---------------------------------------------------------------------------
 bool MenuRenderer::draw() {
+    static std::atomic<bool> s_menu_diag_done{false};
+    const bool diagnose = !s_menu_diag_done.exchange(true);
+    if (diagnose) NOVA_MENU_DIAG("NOVA MENU: draw entered");
     if (!manager_) return false;
 
     bool closeRequested = false;
@@ -189,6 +233,7 @@ bool MenuRenderer::draw() {
     constexpr float ICON_RADIUS    = 24.0f;
     constexpr float CARD_GAP       = 14.0f;
 
+        if (diagnose) NOVA_MENU_DIAG("CHECKPOINT: before outer glow");
     // --- Outer panel glow (behind everything) -------------------------------
     {
         constexpr int glowSpread = 32;
@@ -218,6 +263,7 @@ bool MenuRenderer::draw() {
             ImVec2(winPos.x + winW + cornerR, gy + cornerR), BLUE_GLOW_STRONG, 14.0f);
     }
 
+        if (diagnose) NOVA_MENU_DIAG("CHECKPOINT: before header");
     // --- Header -------------------------------------------------------------
     {
         float y0 = winPos.y + PAD_LEFT;
@@ -280,6 +326,7 @@ bool MenuRenderer::draw() {
         ImGui::Dummy(ImVec2(0, HEADER_H + 10));
     }
 
+        if (diagnose) NOVA_MENU_DIAG("CHECKPOINT: before sub-tabs");
     // --- Sub-tabs: horizontal tab bar below header --------------------------
     {
         auto* sub = manager_->getRoot() ? manager_->getRoot() : manager_->currentSubmenu();
@@ -360,6 +407,7 @@ bool MenuRenderer::draw() {
         }
     }
 
+        if (diagnose) NOVA_MENU_DIAG("CHECKPOINT: before search bar");
     // --- Search bar ---------------------------------------------------------
     {
         float y0 = winPos.y + PAD_LEFT + HEADER_H + 10 + SUBTAB_H + 6;
@@ -412,6 +460,7 @@ bool MenuRenderer::draw() {
         ImGui::Dummy(ImVec2(0, SEARCH_H + 14));
     }
 
+        if (diagnose) NOVA_MENU_DIAG("CHECKPOINT: before sidebar and content");
     // --- Sidebar + Content --------------------------------------------------
     {
         auto* sub = manager_->currentSubmenu();
@@ -516,9 +565,14 @@ bool MenuRenderer::draw() {
 
             int currentIdx = manager_->depth() > 0 ? manager_->selectedIndex() : -1;
 
+            if (diagnose) {
+                NOVA_MENU_DIAG((std::string("SIDEBAR: submenu size = ") + std::to_string(sub ? sub->size() : 0)).c_str());
+            }
             if (sub && sub->size() != 0) {
                 // Pre-fetch category counts and names for badge display.
+                NOVA_MENU_DIAG("SIDEBAR: before getCategoryCounts");
                 auto counts = getCategoryCounts();
+                NOVA_MENU_DIAG("SIDEBAR: after getCategoryCounts");
                 const auto& names = category_names_;
                 if (names.empty()) {
                     // Fallback category names for badges.
@@ -531,6 +585,8 @@ bool MenuRenderer::draw() {
                 for (size_t i = 0; i < sub->size(); ++i) {
                     const Item* item = sub->at(i);
                     if (!item || item->type() != MenuItemType::Submenu) continue;
+
+                    const char* iconGlyph = (i < (sizeof(iconChars) / sizeof(iconChars[0]))) ? iconChars[i] : ICON_INFO;
 
                     bool isCurrent = (static_cast<int>(i) == currentIdx);
                     ImVec2 iconCenter(
@@ -554,10 +610,10 @@ bool MenuRenderer::draw() {
                     }
 
                     // Icon text (Lucide glyph) -- centered on the sidebar line
-                    ImVec2 iconTextPos(ImVec2(iconCenter.x - ImGui::CalcTextSize(iconChars[i]).x / 2.0f,
+                    ImVec2 iconTextPos(ImVec2(iconCenter.x - ImGui::CalcTextSize(iconGlyph).x / 2.0f,
                                               iconCenter.y - 7.0f));
                     ImGui::GetWindowDrawList()->AddText(iconTextPos,
-                        isCurrent ? BLUE_BRIGHT : TEXT_SECONDARY, iconChars[i]);
+                        isCurrent ? BLUE_BRIGHT : TEXT_SECONDARY, iconGlyph);
 
                     // Feature count badge (right side of sidebar, beside icon)
                     auto countIt = counts.find(catName);

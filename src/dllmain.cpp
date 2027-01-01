@@ -1,4 +1,4 @@
-﻿#ifndef _WIN32
+#ifndef _WIN32
 #error "dllmain.cpp requires Windows (_WIN32)"
 #endif
 
@@ -82,7 +82,6 @@ void log_dx12(const std::string& msg) {
 
     std::error_code ec;
     fs::path log_dir = fs::path(local_app_data) / L"NovaMenu";
-
     fs::create_directories(log_dir, ec);
 
     if (ec) {
@@ -90,10 +89,21 @@ void log_dx12(const std::string& msg) {
         return;
     }
 
+    SYSTEMTIME st{};
+    GetLocalTime(&st);
+
     std::ofstream log_file(log_dir / L"novamenu_dx12.log", std::ios::app);
 
     if (log_file.is_open()) {
-        log_file << msg << "\n";
+        log_file
+            << "[" << st.wYear << "-"
+            << st.wMonth << "-"
+            << st.wDay << " "
+            << st.wHour << ":"
+            << st.wMinute << ":"
+            << st.wSecond << "."
+            << st.wMilliseconds << "] "
+            << msg << "\n";
     } else {
         OutputDebugStringA((msg + "\n").c_str());
     }
@@ -112,6 +122,7 @@ void build_ingame_menu() {
     g_root_menu = new nova::Submenu("Nova Menu");
     g_menu_manager = new nova::MenuManager();
     g_menu_manager->setRoot(g_root_menu);
+
     const std::pair<nova::features::FeatureCategory, const char*> cats[] = {
         {nova::features::FeatureCategory::Self, "Self"},
         {nova::features::FeatureCategory::Vehicle, "Vehicle"},
@@ -121,50 +132,156 @@ void build_ingame_menu() {
         {nova::features::FeatureCategory::Protections, "Protections"},
         {nova::features::FeatureCategory::Online, "Online"},
     };
+
     for (const auto& [cat, label] : cats) {
         auto* sub = new nova::Submenu(label);
+
         if (g_registry) {
             for (const auto& f : g_registry->allFeatures()) {
                 if (!f || f->category() != cat) continue;
+
                 nova::features::Feature* feat = f.get();
-                auto* tog = sub->add<nova::Toggle>(feat->name(), feat->isEnabled());
+
+                auto* tog = sub->add<nova::Toggle>(
+                    feat->name(), feat->isEnabled()
+                );
+
                 tog->setAction([feat, tog]() {
                     bool next = !feat->isEnabled();
                     feat->setEnabled(next);
-                    if (next) feat->onInit(); else feat->onShutdown();
+                    if (next) feat->onInit();
+                    else feat->onShutdown();
                     tog->setValue(feat->isEnabled());
                 });
+
+                nova::Choice* vehicleClassChoice = nullptr;
+                nova::Choice* vehicleModelChoice = nullptr;
+                nova::features::Option* vehicleClassOption = nullptr;
+                nova::features::Option* vehicleModelOption = nullptr;
+
                 for (auto& opt : feat->options()) {
                     if (opt.kind() == nova::features::OptionKind::IntRange) {
-                        auto* r = sub->add<nova::IntRange>(opt.label(), opt.intMin(), opt.intMax(), opt.getInt());
-                        r->setAction([feat, &opt, r]() { opt.setInt(r->value()); feat->execute(0.016f); });
-                    } else if (opt.kind() == nova::features::OptionKind::FloatRange) {
-                        auto* r = sub->add<nova::FloatRange>(opt.label(), opt.floatMin(), opt.floatMax(), opt.getFloat());
-                        r->setAction([feat, &opt, r]() { opt.setFloat(static_cast<float>(r->value())); feat->execute(0.016f); });
-                    } else if (opt.kind() == nova::features::OptionKind::Choice) {
-                        auto* c = sub->add<nova::Choice>(opt.label(), opt.options());
-                        c->setAction([feat, &opt, c]() {
-                            if (c->index() < opt.options().size()) { opt.setChoiceIndex(c->index()); feat->execute(0.016f); }
+                        auto* r = sub->add<nova::IntRange>(
+                            opt.label(), opt.intMin(), opt.intMax(), opt.getInt()
+                        );
+                        r->setAction([feat, &opt, r]() {
+                            opt.setInt(r->value());
+                            feat->execute(0.016f);
                         });
                     }
+                    else if (opt.kind() == nova::features::OptionKind::FloatRange) {
+                        auto* r = sub->add<nova::FloatRange>(
+                            opt.label(), opt.floatMin(), opt.floatMax(), opt.getFloat()
+                        );
+                        r->setAction([feat, &opt, r]() {
+                            opt.setFloat(static_cast<float>(r->value()));
+                            feat->execute(0.016f);
+                        });
+                    }
+                    else if (opt.kind() == nova::features::OptionKind::Choice) {
+                        auto* c = sub->add<nova::Choice>(
+                            opt.label(), opt.options()
+                        );
+
+                        if (opt.name() == "vehicle_class") {
+                            vehicleClassChoice = c;
+                            vehicleClassOption = &opt;
+                        }
+                        else if (opt.name() == "vehicle_model") {
+                            vehicleModelChoice = c;
+                            vehicleModelOption = &opt;
+                        }
+                        else {
+                            c->setAction([feat, &opt, c]() {
+                                if (c->index() < opt.options().size()) {
+                                    opt.setChoiceIndex(c->index());
+                                    feat->execute(0.016f);
+                                }
+                            });
+                        }
+                    }
+                }
+
+                // Keep the live vehicle dropdowns synchronized with the feature options.
+                if (vehicleClassChoice && vehicleModelChoice &&
+                    vehicleClassOption && vehicleModelOption) {
+
+                    vehicleClassChoice->setAction([
+                        vehicleClassChoice,
+                        vehicleModelChoice,
+                        vehicleClassOption,
+                        vehicleModelOption
+                    ]() {
+                        if (vehicleClassChoice->index() >=
+                            vehicleClassOption->options().size()) {
+                            return;
+                        }
+
+                        vehicleClassOption->setChoiceIndex(
+                            vehicleClassChoice->index()
+                        );
+
+                        vehicleModelChoice->setOptions(
+                            vehicleModelOption->options()
+                        );
+                    });
+
+                    vehicleModelChoice->setAction([
+                        vehicleModelChoice,
+                        vehicleModelOption
+                    ]() {
+                        if (vehicleModelChoice->index() <
+                            vehicleModelOption->options().size()) {
+                            vehicleModelOption->setChoiceIndex(
+                                vehicleModelChoice->index()
+                            );
+                        }
+                    });
                 }
             }
         }
+
         g_root_menu->addRaw(sub);
     }
 }
+void STDMETHODCALLTYPE hkExecuteCommandLists(
+    ID3D12CommandQueue* queue,
+    UINT num_lists,
+    ID3D12CommandList* const* lists
+) {
+    static std::atomic<bool> first_call{false};
+    const bool diagnose = !first_call.exchange(true);
 
-void STDMETHODCALLTYPE hkExecuteCommandLists(ID3D12CommandQueue* queue, UINT num_lists, ID3D12CommandList* const* lists) {
-    if (!g_cmd_queue && queue && queue->GetDesc().Type == D3D12_COMMAND_LIST_TYPE_DIRECT) {
+    if (diagnose) {
+        log_dx12("EXECUTE HOOK: entered");
+    }
+
+    if (!g_cmd_queue && queue &&
+        queue->GetDesc().Type == D3D12_COMMAND_LIST_TYPE_DIRECT) {
         g_cmd_queue = queue;
         log_dx12("Captured D3D12 DIRECT command queue");
     }
+
+    if (diagnose) {
+        log_dx12("EXECUTE HOOK: before original");
+    }
+
     oExecuteCommandLists(queue, num_lists, lists);
+
+    if (diagnose) {
+        log_dx12("EXECUTE HOOK: returned from original");
+    }
 }
 
 void render_overlay_frame(IDXGISwapChain3* swap_chain) {
    if (!g_running.load() || !swap_chain || !g_cmd_queue) return;
+static std::atomic<bool> s_frame_diagnostics_done{false};
+const bool diagnose_frame = !s_frame_diagnostics_done.exchange(true);
+    auto frame_log = [diagnose_frame](const char* message) {
+        if (diagnose_frame) log_dx12(message);
+    };
 
+    frame_log("FRAME DIAGNOSTIC: entered render_overlay_frame");
 if (!g_renderer) {
     log_dx12("Entering renderer initialization");
 
@@ -287,17 +404,40 @@ log_dx12("Dx12Renderer + MenuRenderer initialized on swap chain");
         else if ((GetAsyncKeyState(VK_RETURN) & 1) || (GetAsyncKeyState(VK_SPACE) & 1)) g_menu_manager->select();
         else if (GetAsyncKeyState(VK_ESCAPE) & 1) { g_menu_open.store(false); if (g_input) g_input->setMenuVisible(false); }
 
+        frame_log("FRAME: before new_frame");
         g_renderer->new_frame();
+        frame_log("FRAME: after new_frame");
+
         ImVec2 disp = ImGui::GetIO().DisplaySize;
         ImGui::SetNextWindowPos(ImVec2(disp.x * 0.5f, disp.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
         ImGui::SetNextWindowSize(ImVec2(disp.x * 0.78f, disp.y * 0.82f), ImGuiCond_Always);
+
         ImGuiWindowFlags flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
             ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground;
-        if (ImGui::Begin("NovaMenu", nullptr, flags)) g_menu_renderer->draw();
-        ImGui::End();
-g_renderer->render();
 
+        frame_log("FRAME: before ImGui Begin");
+        const bool menu_visible = ImGui::Begin("NovaMenu", nullptr, flags);
+        frame_log("FRAME: after ImGui Begin");
+
+        if (menu_visible) {
+            frame_log("FRAME: before MenuRenderer draw");
+            g_menu_renderer->draw();
+            frame_log("FRAME: after MenuRenderer draw");
+        }
+
+        ImGui::End();
+        frame_log("FRAME: after ImGui End");
+
+        g_renderer->render();
+        frame_log("FRAME: after ImGui Render");
+frame_log("FRAME: before DX12 resource validation");
 // Wait until the GPU has finished using the previous command allocator.
+if (!g_frame_fence || !g_fence_event || !g_cmd_alloc ||
+    !g_cmd_list || !g_srv_heap || !g_cmd_queue) {
+    log_dx12("GPU submission aborted: required DX12 resource is null");
+    return;
+}
+
 if (g_fence_value > 0 &&
     g_frame_fence->GetCompletedValue() < g_fence_value) {
 
@@ -309,38 +449,72 @@ if (g_fence_value > 0 &&
         return;
     }
 
-    WaitForSingleObject(g_fence_event, INFINITE);
+    DWORD wait_result = WaitForSingleObject(g_fence_event, 5000);
+
+    if (wait_result != WAIT_OBJECT_0) {
+        log_dx12("DX12 fence wait timed out or failed");
+        return;
+    }
 }
 
-// The previous GPU work is complete. It is now safe to reset.
-if (SUCCEEDED(g_cmd_alloc->Reset()) &&
-    SUCCEEDED(g_cmd_list->Reset(g_cmd_alloc, nullptr))) {
+// Previous GPU work is complete. Reset the command allocator and list.
+frame_log("FRAME: before allocator Reset");
+HRESULT alloc_hr = g_cmd_alloc->Reset();
+frame_log("FRAME: after allocator Reset");
 
-    ID3D12DescriptorHeap* heaps[] = { g_srv_heap };
-    g_cmd_list->SetDescriptorHeaps(1, heaps);
+if (FAILED(alloc_hr)) {
+    log_dx12("DX12 command allocator reset failed");
+    return;
+}
 
-    g_renderer->renderFrame(g_cmd_list);
+frame_log("FRAME: before command list Reset");
+HRESULT list_hr = g_cmd_list->Reset(g_cmd_alloc, nullptr);
+frame_log("FRAME: after command list Reset");
 
-    if (SUCCEEDED(g_cmd_list->Close())) {
-        ID3D12CommandList* lists[] = { g_cmd_list };
+if (FAILED(list_hr)) {
+    log_dx12("DX12 command list reset failed");
+    return;
+}
 
-        g_cmd_queue->ExecuteCommandLists(1, lists);
+ID3D12DescriptorHeap* heaps[] = { g_srv_heap };
+g_cmd_list->SetDescriptorHeaps(1, heaps);
+frame_log("FRAME: after SetDescriptorHeaps");
 
-        // Signal completion of this submission.
-        const UINT64 next_fence_value = g_fence_value + 1;
+log_dx12("Submitting NovaMenu GPU command list");
 
-        if (SUCCEEDED(g_cmd_queue->Signal(
-                g_frame_fence, next_fence_value))) {
-            g_fence_value = next_fence_value;
-       } else {
-            log_dx12("DX12 queue fence signal failed");
-        }
-    }
+g_renderer->renderFrame(g_cmd_list);
+frame_log("FRAME: after renderFrame");
+
+HRESULT close_hr = g_cmd_list->Close();
+frame_log("FRAME: after command list Close");
+
+if (FAILED(close_hr)) {
+    log_dx12("DX12 command list close failed");
+    return;
+}
+
+ID3D12CommandList* lists[] = { g_cmd_list };
+g_cmd_queue->ExecuteCommandLists(1, lists);
+
+const UINT64 next_fence_value = g_fence_value + 1;
+
+HRESULT signal_hr = g_cmd_queue->Signal(
+    g_frame_fence, next_fence_value);
+
+if (SUCCEEDED(signal_hr)) {
+    g_fence_value = next_fence_value;
+    log_dx12("NovaMenu GPU command list submitted successfully");
+} else {
+    log_dx12("DX12 queue fence signal failed");
 }
 
     } // Close renderer/menu rendering block
 } // Close render_overlay_frame
-HRESULT STDMETHODCALLTYPE hkPresent(IDXGISwapChain3* swap_chain, UINT sync_interval, UINT flags) {
+HRESULT STDMETHODCALLTYPE hkPresent(
+    IDXGISwapChain3* swap_chain,
+    UINT sync_interval,
+    UINT flags
+) {
     render_overlay_frame(swap_chain);
     return oPresent(swap_chain, sync_interval, flags);
 }
@@ -351,15 +525,8 @@ HRESULT STDMETHODCALLTYPE hkPresent1(
     UINT flags,
     const DXGI_PRESENT_PARAMETERS* present_parameters
 ) {
-    render_overlay_frame(swap_chain);
-    return oPresent1(
-        swap_chain,
-        sync_interval,
-        flags,
-        present_parameters
-    );
+    return oPresent1(swap_chain, sync_interval, flags, present_parameters);
 }
-
 bool install_dx12_hooks() {
     WNDCLASSEXA wc = {
         sizeof(wc), 0, DefWindowProcA, 0, 0, g_hInstance,
